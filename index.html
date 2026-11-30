@@ -1566,7 +1566,12 @@ button { font:inherit; background:none; border:none; cursor:pointer; color:inher
 .ln-bg-img img {
   width:100%; height:100%; object-fit:cover;
   object-position:center bottom; mix-blend-mode:multiply;
+  transition:opacity 1.4s ease;
 }
+/* live 3D city + figure (home/scene.js) cross-fades over the photograph */
+.ln-bg-img .ln-3d { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity 1.4s ease; }
+.ln-bg-img.ln-bg--3d .ln-3d { opacity:1; }
+.ln-bg-img.ln-bg--3d img { opacity:0; }
 
 
 /* ═══════════════ ASCENT PAGE ═══════════════ */
@@ -3546,6 +3551,20 @@ var navigateBack = showNav;
 
 /* ── ASCENT: crumpled paper records ──
    Three.js and the paper module load on the first visit to ASCENT. */
+/* Three.js is shared by the home scene and ASCENT; load it once. */
+var _threePromise = null;
+window.loadThreeOnce = function() {
+  if (window.THREE) return Promise.resolve(window.THREE);
+  if (_threePromise) return _threePromise;
+  _threePromise = new Promise(function(resolve, reject) {
+    var s = document.createElement('script');
+    s.src = '/vendor/three.min.js'; s.async = true;
+    s.onload = function(){ resolve(window.THREE); };
+    s.onerror = function(){ _threePromise = null; reject(new Error('three.js failed to load')); };
+    document.head.appendChild(s);
+  });
+  return _threePromise;
+};
 var _ascentPapersLoading = null;
 function loadAscentPapers() {
   if (window.AscentPapers && window.AscentPapers.ready) {
@@ -3560,7 +3579,7 @@ function loadAscentPapers() {
     document.head.appendChild(s);
   }
   _ascentPapersLoading = true;
-  add('/vendor/three.min.js', function(){ add('/ascent/papers.js'); });
+  window.loadThreeOnce().then(function(){ add('/ascent/papers.js'); }, function(){ document.getElementById('cpStage').classList.add('cp-ready', 'cp-failed'); });
 }
 
 /* ── Scramble text utility (ported from Claude Code version) ── */
@@ -5127,6 +5146,7 @@ function renderFragments_UNUSED() {
 
 </script>
 <script defer src="/signal-archive/archive.js"></script>
+<script defer src="/home/scene.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 

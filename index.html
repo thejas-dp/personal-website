@@ -1874,292 +1874,64 @@ button { font:inherit; background:none; border:none; cursor:pointer; color:inher
   max-width:42ch;
 }
 
-/* ═══════════════ ASCENT — 2-state layout ═══════════════ */
+/* ═══════════════ ASCENT — crumpled paper records ═══════════════ */
+@font-face { font-family:'Caveat'; font-style:normal; font-weight:600; font-display:swap; src:url(/fonts/caveat-latin-600.woff2) format('woff2'); }
 #page-ascent .asp-right {
   background:#0c0c0c; overflow:hidden;
   flex-direction:row; padding:0;
 }
-
-/* ── outer container ── */
-.ascent-outer {
-  display:flex; width:100%; height:100%; overflow:hidden;
+.cp-stage { position:relative; flex:1; min-width:0; height:100%; overflow:hidden; touch-action:manipulation; }
+.cp-canvas {
+  position:absolute; inset:0; width:100%; height:100%; display:block;
+  pointer-events:none; opacity:0; transition:opacity .6s ease;
 }
-
-/* ── OVERVIEW wrap ── */
-.ao-wrap {
-  flex:1; min-width:0;
-  display:flex; flex-direction:column;
-  transition:flex 0.85s cubic-bezier(0.76,0,0.24,1);
-  overflow:hidden;
+.cp-stage.cp-ready .cp-canvas { opacity:1; }
+.cp-head {
+  position:absolute; left:2.8rem; top:2.6rem; z-index:0; pointer-events:none;
+  transition:opacity .45s ease;
 }
-.ascent-outer.ascent-open .ao-wrap { flex:0 0 40%; }
-
-.ao-inner {
-  display:flex; flex-direction:column;
-  height:100%; padding:2.8rem 2.8rem 2.8rem;
-  overflow:hidden;
-  transition:padding 0.85s cubic-bezier(0.76,0,0.24,1);
-}
-.ascent-outer.ascent-open .ao-inner { padding:2rem 1.6rem; }
-
-/* ── Big heading — collapses smoothly, never display:none ── */
-.ao-head {
-  flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-end;
-  padding-bottom:2rem; overflow:hidden;
-  opacity:1;
-  transition:flex 0.85s cubic-bezier(0.76,0,0.24,1),
-             opacity 0.12s ease,
-             padding-bottom 0.6s cubic-bezier(0.76,0,0.24,1);
-}
-.ascent-outer.ascent-open .ao-head {
-  flex:0 0 0px;
-  opacity:0;
-  padding-bottom:0;
-}
-.ao-head-title {
+.cp-title {
   font-family:'Antonio',sans-serif; font-weight:600;
-  font-size:clamp(3.2rem,6.5vw,8.5rem);
-  line-height:0.88; text-transform:uppercase;
-  letter-spacing:-0.03em; color:#ffffff; margin-bottom:1rem;
+  font-size:clamp(2.6rem,4.6vw,5.5rem); line-height:.95;
+  letter-spacing:-0.02em; color:#ffffff; margin:0 0 1.1rem;
 }
-.ao-head-sub {
-  font-family:'Inter',sans-serif; font-size:0.72rem;
-  line-height:1.7; color:rgba(255,255,255,0.32); max-width:40ch;
+.cp-sub {
+  font-family:'Courier New',Courier,monospace; font-size:.9rem;
+  color:rgba(255,255,255,0.72); margin:0;
 }
-
-/* ── Job rows ── */
-.ao-list { display:flex; flex-direction:column; flex-shrink:0; }
-.ao-divider {
-  height:1px; background:rgba(255,255,255,0.09);
-  transform-origin:right center; transform:scaleX(0);
-  transition:transform 0.7s cubic-bezier(0.76,0,0.24,1);
+.cp-sub-tap { display:none; }
+@media (hover:none) { .cp-sub-hover { display:none; } .cp-sub-tap { display:inline; } }
+.cp-stage.cp-open .cp-head { opacity:.18; }
+/* Keyboard access: the records are reachable as buttons that sit under each ball */
+.cp-labels { position:absolute; inset:0; pointer-events:none; }
+.cp-label {
+  position:absolute; transform:translate(-50%,0);
+  font-family:'Courier New',Courier,monospace; font-size:.8rem; color:#fff;
+  background:none; border:0; padding:.3rem .5rem; opacity:0;
 }
-.ao-divider.ao-in { transform:scaleX(1); }
-
-.ao-row {
-  padding:1.4rem 0; cursor:pointer;
-  opacity:0; transform:translateX(1.5rem);
-  transition:opacity 0.5s ease, transform 0.5s cubic-bezier(0.16,1,0.3,1),
-             padding 0.85s cubic-bezier(0.76,0,0.24,1);
+.cp-label:focus-visible { opacity:1; outline:2px solid #fff; outline-offset:2px; }
+.cp-loading {
+  position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); margin:0;
+  font-family:'Courier New',Courier,monospace; font-size:.8rem; color:rgba(255,255,255,.4);
+  transition:opacity .4s ease;
 }
-.ao-row.ao-in { opacity:1; transform:translateX(0); }
-.ascent-outer.ascent-open .ao-row { padding:1.1rem 0; }
-
-/* ── Full row layout (state 1) ── */
-.ao-row-full {
-  display:flex; flex-direction:column; gap:0;
+.cp-stage.cp-ready .cp-loading { opacity:0; }
+.cp-fallback-doc {
+  position:absolute; left:50%; top:50%; width:min(90%,62vh); transform:translate(-50%,-50%) scale(.96);
+  opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
 }
-.ao-row-full-top {
-  display:flex; flex-direction:column; gap:0.1rem;
-  margin-bottom:0.45rem;
-}
-.ao-row-date {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.54rem; letter-spacing:0.18em; text-transform:uppercase;
-  color:rgba(255,255,255,0.28);
-}
-.ao-row-role-label {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.54rem; letter-spacing:0.16em; text-transform:uppercase;
-  color:rgba(255,255,255,0.22);
-}
-.ao-row-name {
-  font-family:'Antonio',sans-serif; font-weight:600;
-  font-size:clamp(3.2rem,7vw,9rem);
-  line-height:0.88; text-transform:uppercase; letter-spacing:-0.03em;
-  color:rgba(255,255,255,0.82);
-  transition:color 0.3s;
-}
-.ao-row:hover .ao-row-name { color:#ffffff; }
-.ao-row.ao-active .ao-row-name { color:#ffffff; }
-
-/* ── Compact row layout (state 2 – narrow) ── */
-.ao-row-compact {
-  display:none; flex-direction:column; gap:0;
-  position:relative;
-}
-.ao-row-compact-top {
-  display:flex; flex-direction:column; gap:0.12rem;
-  margin-bottom:0.5rem;
-}
-.ao-row-compact-year {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.5rem; letter-spacing:0.18em; text-transform:uppercase;
-  color:rgba(255,255,255,0.22);
-  transition:color 0.3s;
-}
-.ao-row-compact-role {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.5rem; letter-spacing:0.16em; text-transform:uppercase;
-  color:rgba(255,255,255,0.22);
-}
-.ao-row-compact-bottom {
-  display:flex; align-items:flex-end; justify-content:space-between;
-}
-.ao-row-compact-name {
-  font-family:'Antonio',sans-serif; font-weight:600;
-  font-size:clamp(2.4rem,4.5vw,5.5rem);
-  line-height:0.88; text-transform:uppercase; letter-spacing:-0.025em;
-  color:rgba(255,255,255,0.14);
-  transition:color 0.3s;
-}
-.ao-row-compact-arrow {
-  font-size:1.1rem; color:rgba(255,255,255,0.2);
-  display:none; padding-bottom:0.2rem;
-  transition:color 0.3s;
-}
-/* swap layouts when open */
-.ascent-outer.ascent-open .ao-row-full    { display:none; }
-.ascent-outer.ascent-open .ao-row-compact { display:flex; }
-.ascent-outer.ascent-open .ao-row { padding:1.4rem 0; }
-/* active row: coral year, white name, show arrow */
-.ascent-outer.ascent-open .ao-row.ao-active .ao-row-compact-year { color:var(--coral); }
-.ascent-outer.ascent-open .ao-row.ao-active .ao-row-compact-name { color:#ffffff; }
-.ascent-outer.ascent-open .ao-row.ao-active .ao-row-compact-arrow { display:block; color:rgba(255,255,255,0.5); }
-/* hover */
-.ascent-outer.ascent-open .ao-row:hover .ao-row-compact-name { color:rgba(255,255,255,0.55); }
-
-/* ── DETAIL PANEL ── */
-.ad-wrap {
-  width:0; flex-shrink:0; overflow:hidden;
-  display:flex; flex-direction:column;
-  border-left:0px solid rgba(255,255,255,0.06);
-  transition:width 0.85s cubic-bezier(0.76,0,0.24,1),
-             border-left-width 0s linear 0.85s;
-}
-.ascent-outer.ascent-open .ad-wrap {
-  width:60%;
-  border-left-width:1px;
-  transition:width 0.85s cubic-bezier(0.76,0,0.24,1),
-             border-left-width 0s linear 0s;
-}
-.ad-inner {
-  width:100%; flex:1;
-  display:flex; flex-direction:column; overflow:hidden;
-  opacity:0; transform:translateX(100%);
-  transition:opacity 0.4s ease 0.25s, transform 0.65s cubic-bezier(0.16,1,0.3,1) 0.1s;
-}
-.ascent-outer.ascent-open  .ad-inner { opacity:1 !important; transform:translateX(0) !important; }
-.ascent-outer.ascent-closing .ad-inner {
-  opacity:0; transform:translateX(100%);
-  transition:opacity 0.2s ease, transform 0.35s cubic-bezier(0.76,0,0.24,1);
+.cp-fallback-doc.on { opacity:1; transform:translate(-50%,-50%) scale(1); }
+.cp-fallback-doc canvas { width:100%; height:auto; display:block; box-shadow:0 30px 60px rgba(0,0,0,.6); }
+.cp-stage.cp-fallback .cp-label, .cp-stage.cp-failed .cp-label { opacity:1; pointer-events:auto; position:static; transform:none; font-size:1.4rem; }
+.cp-stage.cp-fallback .cp-labels, .cp-stage.cp-failed .cp-labels { display:flex; gap:2rem; align-items:center; justify-content:center; top:55%; bottom:auto; pointer-events:auto; }
+.cp-stage.cp-failed .cp-records { position:absolute !important; width:auto; height:auto; clip:auto; margin:0; white-space:normal; overflow:auto;
+  left:2.8rem; right:2.8rem; top:40%; bottom:2rem; color:#ddd; font:.85rem/1.5 'Courier New',monospace; }
+@media (max-width:768px) {
+  .cp-head { left:1.4rem; top:1.6rem; }
+  .cp-title { font-size:clamp(2.4rem,11vw,3.4rem); }
+  .cp-sub { font-size:.8rem; }
 }
 
-/* Top bar */
-.ad-topbar {
-  padding:1.1rem 2.8rem;
-  display:flex; align-items:center; justify-content:space-between;
-  border-bottom:1px solid rgba(255,255,255,0.06);
-  flex-shrink:0;
-}
-.ad-topbar-label {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.5rem; letter-spacing:0.2em; text-transform:uppercase;
-  color:rgba(255,255,255,0.2);
-}
-.ad-back {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.5rem; letter-spacing:0.18em; text-transform:uppercase;
-  color:rgba(255,255,255,0.3); background:none; border:none;
-  cursor:pointer; padding:0;
-  transition:color 0.2s;
-}
-.ad-back:hover { color:rgba(255,255,255,0.75); }
-
-/* Ghost logo text */
-.ad-logo-ghost {
-  padding:2rem 2.8rem 0; flex-shrink:0;
-}
-.ad-logo-ghost-text {
-  font-family:'Antonio',sans-serif; font-weight:600;
-  font-size:clamp(3.5rem,7vw,9.5rem);
-  line-height:0.88; text-transform:uppercase; letter-spacing:-0.04em;
-  color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,0.08);
-  user-select:none;
-}
-
-/* Scrollable content */
-.ad-content {
-  flex:1; overflow-y:auto;
-  padding:1.8rem 2.8rem 3rem;
-  scrollbar-width:none;
-}
-.ad-content::-webkit-scrollbar { display:none; }
-
-/* Role heading */
-.ad-heading {
-  font-family:'Antonio',sans-serif; font-weight:600;
-  font-size:clamp(2.8rem,5.5vw,7.5rem);
-  line-height:1.02; color:#ffffff; text-transform:uppercase;
-  letter-spacing:-0.03em; margin-bottom:1rem;
-}
-
-/* One-liner */
-.ad-desc {
-  font-family:'Inter',sans-serif; font-size:0.76rem;
-  line-height:1.72; color:rgba(255,255,255,0.45);
-  max-width:48ch; margin-bottom:1.8rem;
-}
-
-/* Three-column meta */
-.ad-meta-cols {
-  display:grid; grid-template-columns:repeat(3,1fr);
-  border-top:1px solid rgba(255,255,255,0.07);
-  border-bottom:1px solid rgba(255,255,255,0.07);
-  padding:1.1rem 0; margin-bottom:2.2rem;
-}
-.ad-meta-label {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.46rem; letter-spacing:0.22em; text-transform:uppercase;
-  color:rgba(255,255,255,0.22); margin-bottom:0.32rem;
-}
-.ad-meta-value {
-  font-family:'Antonio',sans-serif; font-weight:600;
-  font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase;
-  color:#ffffff;
-}
-
-/* Section label */
-.ad-section-label {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.46rem; letter-spacing:0.22em; text-transform:uppercase;
-  color:rgba(255,255,255,0.22); margin-bottom:0.7rem;
-}
-
-/* Role history table */
-.ad-history { display:flex; flex-direction:column; margin-bottom:2.2rem; }
-.ad-history-row {
-  display:flex; align-items:center; justify-content:space-between;
-  padding:0.65rem 0;
-  border-top:1px solid rgba(255,255,255,0.06);
-}
-.ad-history-row:first-child { border-top:none; }
-.ad-history-title {
-  font-family:'Inter',sans-serif; font-size:0.7rem;
-  color:rgba(255,255,255,0.65); font-weight:400;
-}
-.ad-history-date {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.58rem; letter-spacing:0.1em; text-transform:uppercase;
-  color:rgba(255,255,255,0.26); white-space:nowrap;
-}
-
-/* Numbered "What I Did" list */
-.ad-did { display:flex; flex-direction:column; gap:1.1rem; }
-.ad-did-row {
-  display:grid; grid-template-columns:2.2rem 1fr;
-  align-items:start; gap:0 0.6rem;
-}
-.ad-did-num {
-  font-family:'Barlow Condensed',sans-serif; font-weight:400;
-  font-size:0.54rem; letter-spacing:0.14em; text-transform:uppercase;
-  color:rgba(255,255,255,0.2); padding-top:0.1rem;
-}
-.ad-did-text {
-  font-family:'Inter',sans-serif; font-size:0.72rem;
-  line-height:1.65; color:rgba(255,255,255,0.44);
-}
 
 /* DOWNLOAD */
 .asp-download {
@@ -2859,29 +2631,6 @@ button { font:inherit; background:none; border:none; cursor:pointer; color:inher
     opacity:1 !important; transform:none !important;
   }
 
-  /* ── Ascent ── */
-  .ascent-outer { overflow:hidden; position:relative; }
-  .ao-wrap, .ad-wrap {
-    position:relative; inset:auto;
-    flex:0 0 50% !important; width:50% !important;
-    transform:none !important;
-    transition:none !important;
-    border-left:none !important;
-  }
-  .ao-track {
-    flex:none !important;
-    display:flex; width:200% !important; height:100%;
-    transition:transform 0.72s cubic-bezier(0.76,0,0.24,1);
-  }
-  .ascent-outer.ascent-open .ao-track { transform:translateX(-50%); }
-  .ad-inner {
-    opacity:1 !important; transform:none !important;
-    transition:none !important;
-  }
-  .ascent-outer.ascent-closing .ad-inner {
-    opacity:1 !important; transform:none !important;
-  }
-
   /* Back button — bigger tap target */
   .md-back, .ad-back {
     font-size:0.85rem; padding:0.5rem 0; letter-spacing:0.14em;
@@ -2967,26 +2716,6 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
 @media(max-width:768px){.portfolio-intro{padding:1rem 1.4rem}.portfolio-intro .intro-summary{font-size:.72rem}.ln-rows .ln-main-text{font-size:clamp(2.5rem,10vw,4rem)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ln-char{opacity:1!important;transform:none!important}}
 .static-work-links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}.static-work-links a{color:#ddd;border:1px solid #777;padding:.35rem .7rem;font-size:.8rem;text-decoration:underline}.desktop-note{font-size:.65rem!important;opacity:.75;margin-top:.2rem}
-/* Ascent list: horizontal rows */
-.ao-row-full{display:grid;grid-template-columns:3.5rem minmax(0,1.3fr) minmax(0,1fr) 11rem 2.5rem;align-items:center;column-gap:1rem}
-.ao-row-num{font-family:'Courier New',monospace;font-size:.7rem;letter-spacing:.1em;color:rgba(255,255,255,.4)}
-.ao-row-full .ao-row-name{font-size:clamp(2.4rem,4.2vw,4.5rem)}
-.ao-row-full .ao-row-role-label{font-size:1rem;letter-spacing:.06em;color:rgba(255,255,255,.55)}
-.ao-row-full .ao-row-date{font-family:'Courier New',monospace;font-size:.8rem;letter-spacing:.1em;text-transform:none;color:rgba(255,255,255,.6);text-align:right}
-.ao-row-arrow{justify-self:end;font-size:1.3rem;color:rgba(255,255,255,.5)}
-.ao-row:hover .ao-row-arrow{color:#fff}
-.ao-row{padding:.9rem 0}
-.ao-row-full .ao-row-role-label{justify-self:start}
-.ao-row-full .ao-row-name{line-height:1}
-.ascent-outer:not(.ascent-open) .ao-head-title{font-size:clamp(2.6rem,4.6vw,5.5rem);line-height:.95}
-@media (max-width:768px){
-.ao-row-full{grid-template-columns:2rem minmax(0,1fr) 1.5rem;row-gap:.3rem}
-.ao-row-num{grid-row:1/4;align-self:start;padding-top:.5rem}
-.ao-row-full .ao-row-name{grid-column:2;font-size:clamp(2.4rem,11vw,3.4rem)}
-.ao-row-full .ao-row-role-label{grid-column:2;font-size:.85rem}
-.ao-row-full .ao-row-date{grid-column:2;text-align:left;font-size:.72rem}
-.ao-row-arrow{grid-column:3;grid-row:1/4;align-self:center}
-}
 .seo-faq{margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgba(128,128,128,.3);font-size:.8rem;line-height:1.5;opacity:.7;max-width:60ch}.seo-faq h2{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .75rem;font-weight:600}.seo-faq dt{font-weight:600;margin-top:.6rem}.seo-faq dd{margin:0}.seo-faq a{color:inherit;text-decoration:underline}
 </style>
 <noscript><style>.ln-topbar,.ln-rows,.ln-bottom,.ln-bg-img{opacity:1!important}.landing-nav{height:auto!important}.ln-rows{min-height:65vh}.ln-row{min-height:15vh}.ln-main-text{font-size:2.5rem!important}.ln-row-inner{min-height:15vh}.spage{display:none!important}.landing-nav{min-height:100vh!important}.no-js-overview{position:relative;padding:2rem;color:#ddd;background:#0d0d0d}.no-js-overview a{color:#ddd;display:block;margin:.7rem 0}.loader,.mobile-block,#custom-cursor{display:none!important}*{cursor:auto!important}.ln-char{opacity:1!important;transform:none!important}.ln-revealed,.landing-nav{opacity:1!important}body{overflow:auto;height:auto}.spage{position:relative;pointer-events:auto;height:auto;min-height:100vh}.spage .asp-left,.spage .asp-right{transform:none!important;opacity:1!important}.asp-layout{min-height:100vh}.asp-right{overflow:visible}.static-work-links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}.static-work-links a{color:#ddd;border:1px solid #777;padding:.35rem .7rem;font-size:.8rem;text-decoration:underline}</style></noscript><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"></head>
@@ -3268,120 +2997,56 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
       <div class="asp-left-footer">© THEJAS DP 2024</div>
     </div>
     <div class="asp-right">
-      <div class="ascent-outer" id="ascentOuter">
-        <div class="ao-track" id="aoTrack">
-        <!-- OVERVIEW — full width state 1, compresses to left in state 2 -->
-        <div class="ao-wrap">
-          <div class="ao-inner">
-            <!-- Big heading (state 1 only) -->
-            <div class="ao-head">
-              <div class="ao-head-title">WHERE I<br>HAVE WORKED.</div>
-              <p class="ao-head-sub">Three companies. Click any role to open the full record.</p>
-            </div>
-            <!-- Job rows (both states) -->
-            <div class="ao-list">
-              <div class="ao-divider"></div>
-              <div class="ao-row" onclick="ascentSelect(this,0)">
-                <div class="ao-row-full">
-                  <span class="ao-row-num">01</span>
-                  <span class="ao-row-name">NITI AI</span>
-                  <span class="ao-row-role-label">FOUNDING MEMBER</span>
-                  <span class="ao-row-date">2022 — Oct 2026</span>
-                  <span class="ao-row-arrow">→</span>
-                </div>
-                <div class="ao-row-compact">
-                  <div class="ao-row-compact-top">
-                    <span class="ao-row-compact-year">2022 — Oct 2026</span>
-                    <span class="ao-row-compact-role">FOUNDING MEMBER</span>
-                  </div>
-                  <div class="ao-row-compact-bottom">
-                    <span class="ao-row-compact-name">NITI AI</span>
-                    <span class="ao-row-compact-arrow">↓</span>
-                  </div>
-                </div>
-              </div>
-              <div class="ao-divider"></div>
-              <div class="ao-row" onclick="ascentSelect(this,1)">
-                <div class="ao-row-full">
-                  <span class="ao-row-num">02</span>
-                  <span class="ao-row-name">PROCIAL</span>
-                  <span class="ao-row-role-label">PRODUCT DESIGN INTERN</span>
-                  <span class="ao-row-date">Aug — Oct 2022</span>
-                  <span class="ao-row-arrow">→</span>
-                </div>
-                <div class="ao-row-compact">
-                  <div class="ao-row-compact-top">
-                    <span class="ao-row-compact-year">AUG — OCT 2022</span>
-                    <span class="ao-row-compact-role">PRODUCT DESIGN INTERN</span>
-                  </div>
-                  <div class="ao-row-compact-bottom">
-                    <span class="ao-row-compact-name">PROCIAL</span>
-                    <span class="ao-row-compact-arrow">↓</span>
-                  </div>
-                </div>
-              </div>
-              <div class="ao-divider"></div>
-              <div class="ao-row" onclick="ascentSelect(this,2)">
-                <div class="ao-row-full">
-                  <span class="ao-row-num">03</span>
-                  <span class="ao-row-name">FABRIK</span>
-                  <span class="ao-row-role-label">UX DESIGNER</span>
-                  <span class="ao-row-date">May — Jul 2022</span>
-                  <span class="ao-row-arrow">→</span>
-                </div>
-                <div class="ao-row-compact">
-                  <div class="ao-row-compact-top">
-                    <span class="ao-row-compact-year">MAY — JUL 2022</span>
-                    <span class="ao-row-compact-role">UX DESIGNER</span>
-                  </div>
-                  <div class="ao-row-compact-bottom">
-                    <span class="ao-row-compact-name">FABRIK</span>
-                    <span class="ao-row-compact-arrow">↓</span>
-                  </div>
-                </div>
-              </div>
-              <div class="ao-divider"></div>
-            </div>
-          </div>
+      <div class="cp-stage" id="cpStage">
+        <div class="cp-head">
+          <h2 class="cp-title">WHERE I<br>HAVE WORKED.</h2>
+          <p class="cp-sub">Three companies. <span class="cp-sub-hover">Hover</span><span class="cp-sub-tap">Tap</span> to unfold.</p>
         </div>
-
-        <!-- DETAIL — opens right on job click -->
-        <div class="ad-wrap">
-          <div class="ad-inner" id="adInner">
-            <!-- Top bar -->
-            <div class="ad-topbar">
-              <span class="ad-topbar-label" id="adTopbarLabel"></span>
-              <button class="ad-back" onclick="ascentClose()">← OVERVIEW</button>
-            </div>
-            <!-- Ghost logo -->
-            <div class="ad-logo-ghost">
-              <div class="ad-logo-ghost-text" id="adLogoGhost"></div>
-            </div>
-            <!-- Scrollable content -->
-            <div class="ad-content">
-              <div class="ad-heading" id="adHeading"></div>
-              <div class="ad-desc" id="adDesc"></div>
-              <div class="ad-meta-cols">
-                <div class="ad-meta-col">
-                  <div class="ad-meta-label">PERIOD</div>
-                  <div class="ad-meta-value" id="adPeriod"></div>
-                </div>
-                <div class="ad-meta-col">
-                  <div class="ad-meta-label">LOCATION</div>
-                  <div class="ad-meta-value" id="adLocation"></div>
-                </div>
-                <div class="ad-meta-col">
-                  <div class="ad-meta-label">DISCIPLINE</div>
-                  <div class="ad-meta-value" id="adDiscipline"></div>
-                </div>
-              </div>
-              <div class="ad-section-label">ROLE HISTORY</div>
-              <div class="ad-history" id="adHistory"></div>
-              <div class="ad-section-label">WHAT I DID</div>
-              <div class="ad-did" id="adDid"></div>
-            </div>
-          </div>
+        <canvas class="cp-canvas" id="cpCanvas" aria-hidden="true"></canvas>
+        <div class="cp-labels">
+          <button type="button" class="cp-label" aria-expanded="false" aria-controls="cpRecord0">Niti AI</button>
+          <button type="button" class="cp-label" aria-expanded="false" aria-controls="cpRecord1">Procial</button>
+          <button type="button" class="cp-label" aria-expanded="false" aria-controls="cpRecord2">Fabrik</button>
         </div>
+        <p class="cp-loading" aria-hidden="true">Unpacking records…</p>
+        <div class="cp-records sr-only">
+          <article id="cpRecord0">
+            <h3>Niti AI</h3>
+            <p>Founding Member — Product &amp; Growth. Mar 2024 – Jun 2026. Bengaluru.</p>
+            <p>Partnered with the founders to translate ambiguous AI capabilities into revenue-generating systems for enterprise NBFCs and banks.</p>
+            <p>Earlier: Founding Product Designer, Jun 2023 – Mar 2024. UX Design Intern, Nov 2022 – May 2023.</p>
+            <ul>
+              <li>Partnered directly with the CEO on enterprise sales and deployments with NBFCs, converting ambiguous AI capabilities into revenue.</li>
+              <li>Worked with the CTO to shape product direction, translating real customer workflows into shipped features.</li>
+              <li>Led end-to-end rollout of AI systems for enterprise clients, from problem definition to live performance.</li>
+              <li>Built a loan growth product for an NBFC.</li>
+              <li>Built and deployed a task-resolution product for a banking client.</li>
+              <li>Defined product workflows, agent behaviours and system logic for a multi-agent AI platform (6 agents).</li>
+              <li>Drove weekly execution rhythms aligning product, engineering and business around measurable outcomes.</li>
+            </ul>
+          </article>
+          <article id="cpRecord1">
+            <h3>Procial</h3>
+            <p>Product Design Intern. Aug 2022 – Oct 2022. Bengaluru.</p>
+            <p>Built the complete product experience from scratch, shipping the core app and a conversion-focused web presence for a growing startup.</p>
+            <ul>
+              <li>Designed and shipped the core product across 50+ screens, overseeing development for fidelity and usability.</li>
+              <li>Built the end-to-end product experience, balancing business requirements with user clarity.</li>
+              <li>Designed and launched 4 live websites, translating brand and product into conversion-focused interfaces.</li>
+              <li>Drove a 12% increase in activation through the product experience.</li>
+              <li>Delivered 3x conversion on the web presence.</li>
+            </ul>
+          </article>
+          <article id="cpRecord2">
+            <h3>Fabrik</h3>
+            <p>UX Designer. May 2022 – Jul 2022. Bengaluru.</p>
+            <p>Improved core user journeys, reworking the website and onboarding flows to drive better activation and early engagement.</p>
+            <ul>
+              <li>Redesigned the core website to better communicate value and improve user navigation.</li>
+              <li>Reworked onboarding flows, leading to a measurable increase in activation and early user engagement.</li>
+              <li>Contributed to 5 key product features, refining usability and aligning design with real user behaviour.</li>
+            </ul>
+          </article>
         </div>
       </div>
     </div>
@@ -3585,12 +3250,8 @@ function navigateTo(pageId) {
   var target = document.getElementById(pageId);
   if (target) {
     target.scrollTop = 0;
-    /* reset ASCENT state whenever navigating to it */
-    if (pageId === 'page-ascent') {
-      var _ao = document.getElementById('ascentOuter');
-      if (_ao) _ao.classList.remove('ascent-open','ascent-closing');
-      target.querySelectorAll('.ao-row').forEach(function(r){ r.classList.remove('ao-active'); });
-    }
+    /* reset ASCENT papers to crumpled whenever navigating to it */
+    if (pageId === 'page-ascent' && window.AscentPapers && window.AscentPapers.reset) window.AscentPapers.reset();
     setTimeout(function(){
       target.classList.remove('sp-exit');
       target.classList.add('sp-active');
@@ -3626,123 +3287,23 @@ function showNav() {
 /* alias so inline onclick="navigateBack()" still works */
 var navigateBack = showNav;
 
-/* ── ASCENT: 2-state job selector ── */
-var ASCENT_JOBS = [
-  { name:'NITI AI',
-    role:'FOUNDING MEMBER',
-    topbar:'03 EXPERIENCES — ALMOST 4 YEARS',
-    period:'NOV 2022 — OCT 2026',
-    location:'BENGALURU',
-    discipline:'PRODUCT & GROWTH',
-    desc:'Partnered with the founders to translate ambiguous AI capabilities into revenue-generating systems for enterprise NBFCs and banks.',
-    history:[
-      { title:'Founding Member — Product & Growth', date:'Mar 2024 — Oct 2026' },
-      { title:'Founding Product Designer',          date:'Jun 2023 — Mar 2024' },
-      { title:'UX Design Intern',                   date:'Nov 2022 — May 2023' }
-    ],
-    bullets:[
-      'Partnered directly with the CEO on enterprise sales and deployments with NBFCs — converting ambiguous AI capabilities into revenue.',
-      'Worked with the CTO to shape product direction — translating real customer workflows into shipped features, not theoretical roadmaps.',
-      'Led end-to-end rollout of AI systems for enterprise clients — owning everything from problem definition to live performance.',
-      'Built a loan growth product for an NBFC.',
-      'Built and deployed a task-resolution product for a banking client.',
-      'Defined product workflows, agent behaviors and system logic for a multi-agent AI platform (6 agents).',
-      'Drove weekly execution rhythms across teams — aligning product, engineering and business around measurable outcomes.'
-    ]
-  },
-  { name:'PROCIAL',
-    role:'PRODUCT DESIGN INTERN',
-    topbar:'01 EXPERIENCE — AUG–OCT 2022',
-    period:'AUG — OCT 2022',
-    location:'BENGALURU',
-    discipline:'PRODUCT DESIGN',
-    desc:'Built the complete product experience from scratch — shipping the core app and a conversion-focused web presence for a growing startup.',
-    history:[
-      { title:'Product Design Intern', date:'Aug 2022 — Oct 2022' }
-    ],
-    bullets:[
-      'Designed and shipped the core product across 50+ screens, overseeing development to ensure fidelity and usability.',
-      'Built the end-to-end product experience, balancing business requirements with user clarity.',
-      'Designed and launched 4 live websites, translating brand and product into conversion-focused interfaces.',
-      'Drove a 12% increase in activation through the product experience.',
-      'Delivered 3x conversion on the web presence.'
-    ]
-  },
-  { name:'FABRIK',
-    role:'UX DESIGNER',
-    topbar:'01 EXPERIENCE — MAY–JUL 2022',
-    period:'MAY — JUL 2022',
-    location:'BENGALURU',
-    discipline:'UX DESIGN',
-    desc:'Improved core user journeys — reworking the website and onboarding flows to drive better activation and early engagement.',
-    history:[
-      { title:'UX Designer', date:'May 2022 — Jul 2022' }
-    ],
-    bullets:[
-      'Redesigned the core website to better communicate value and improve user navigation.',
-      'Reworked onboarding flows, leading to a measurable increase in activation and early user engagement.',
-      'Contributed to 5 key product features, refining usability and aligning design with real user behaviour.'
-    ]
+/* ── ASCENT: crumpled paper records ──
+   Three.js and the paper module load on the first visit to ASCENT. */
+var _ascentPapersLoading = null;
+function loadAscentPapers() {
+  if (window.AscentPapers && window.AscentPapers.ready) {
+    window.AscentPapers.ready.then(function(){ window.AscentPapers.enter(); });
+    return;
   }
-];
-
-function ascentSelect(rowEl, idx) {
-  var outer = document.getElementById('ascentOuter');
-  var job   = ASCENT_JOBS[idx];
-  var wasOpen = outer.classList.contains('ascent-open');
-
-  document.querySelectorAll('.ao-row').forEach(function(r){ r.classList.remove('ao-active'); });
-  rowEl.classList.add('ao-active');
-
-  var populate = function() {
-    (function(){
-      var gh = document.querySelector('#adInner .ad-logo-ghost');
-      if (gh) {
-        var ab = job.name === 'NITI AI' ? BRAND_LOGOS['growx'] : null;
-        var nm = job.name.charAt(0) + job.name.slice(1).toLowerCase();
-        gh.innerHTML = ab
-          ? '<span class="md-ghost-brand"><img class="md-ghost-logo md-ghost-logo--wm" src="' + ab.src + '"' + imageDimensions(ab.src) + ' alt="' + ab.name + '"/></span>'
-          : '<span class="md-ghost-brand"><span class="md-ghost-name">' + nm + '</span></span>';
-      }
-    })();
-    document.getElementById('adTopbarLabel').textContent = job.topbar;
-    document.getElementById('adHeading').textContent    = job.role;
-    document.getElementById('adDesc').textContent       = job.desc;
-    document.getElementById('adPeriod').textContent     = job.period;
-    document.getElementById('adLocation').textContent   = job.location;
-    document.getElementById('adDiscipline').textContent = job.discipline;
-    document.getElementById('adHistory').innerHTML = job.history.map(function(h){
-      return '<div class="ad-history-row">'
-           + '<span class="ad-history-title">'+h.title+'</span>'
-           + '<span class="ad-history-date">'+h.date+'</span>'
-           + '</div>';
-    }).join('');
-    document.getElementById('adDid').innerHTML = job.bullets.map(function(b, i){
-      var n = i < 9 ? '0'+(i+1) : ''+(i+1);
-      return '<div class="ad-did-row">'
-           + '<span class="ad-did-num">'+n+'</span>'
-           + '<span class="ad-did-text">'+b+'</span>'
-           + '</div>';
-    }).join('');
-    outer.classList.remove('ascent-closing');
-    outer.classList.add('ascent-open');
-  };
-
-  if (wasOpen) {
-    outer.classList.add('ascent-closing');
-    setTimeout(populate, 240);
-  } else {
-    populate();
+  if (_ascentPapersLoading) return;
+  function add(src, cb) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true; s.onload = cb;
+    s.onerror = function(){ document.getElementById('cpStage').classList.add('cp-ready', 'cp-failed'); };
+    document.head.appendChild(s);
   }
-}
-
-function ascentClose() {
-  var outer = document.getElementById('ascentOuter');
-  outer.classList.add('ascent-closing');
-  setTimeout(function(){
-    outer.classList.remove('ascent-open','ascent-closing');
-    document.querySelectorAll('.ao-row').forEach(function(r){ r.classList.remove('ao-active'); });
-  }, 260);
+  _ascentPapersLoading = true;
+  add('/vendor/three.min.js', function(){ add('/ascent/papers.js'); });
 }
 
 /* ── Scramble text utility (ported from Claude Code version) ── */
@@ -3770,25 +3331,6 @@ function scrambleEl(el) {
     el.textContent = original;
   };
 }
-
-function initAscentScramble() {
-  document.querySelectorAll('.ao-row').forEach(function(row) {
-    var cancel = null;
-    row.addEventListener('mouseenter', function() {
-      if (cancel) { cancel(); cancel = null; }
-      var outer = document.getElementById('ascentOuter');
-      var isOpen = outer && outer.classList.contains('ascent-open');
-      var el = isOpen
-        ? row.querySelector('.ao-row-compact-name')
-        : row.querySelector('.ao-row-name');
-      if (el) cancel = scrambleEl(el);
-    });
-    row.addEventListener('mouseleave', function() {
-      if (cancel) { cancel(); cancel = null; }
-    });
-  });
-}
-initAscentScramble();
 
 /* ── Landing nav row clicks → navigate ── */
 document.querySelectorAll('.ln-row').forEach(function(row){
@@ -3967,23 +3509,8 @@ document.querySelectorAll('.ln-row').forEach(function(row){
     navItems.forEach(function(item, i){ fadeUp(item, 430 + i * 60); });
 
     if (pageEl.id === 'page-ascent') {
-      /* ── ASCENT: 2-state overview ── */
-      var outer    = pageEl.querySelector('#ascentOuter');
-      var aoRows   = pageEl.querySelectorAll('.ao-row');
-      var aoDivs   = pageEl.querySelectorAll('.ao-divider');
-      var aoIntro  = pageEl.querySelector('.ao-intro-block');
-      /* reset to state 1 on re-entry */
-      if (outer) outer.classList.remove('ascent-open','ascent-closing');
-      aoRows.forEach(function(r){ r.classList.remove('ao-active','ao-in'); });
-      aoDivs.forEach(function(d){ d.classList.remove('ao-in'); });
-      /* entrance: intro fades up, dividers draw, rows slide in from right */
-      if (aoIntro) fadeUp(aoIntro, 140);
-      aoDivs.forEach(function(d, i){
-        setTimeout(function(){ d.classList.add('ao-in'); }, 240 + i * 130);
-      });
-      aoRows.forEach(function(row, i){
-        setTimeout(function(){ row.classList.add('ao-in'); }, 300 + i * 130);
-      });
+      /* ── ASCENT: crumpled paper records (Three.js, loaded on first visit) ── */
+      loadAscentPapers();
     } else if (pageEl.id === 'page-signal') {
       /* ── SIGNAL: same 2-state system ── */
       var mOuter  = pageEl.querySelector('#matOuter');

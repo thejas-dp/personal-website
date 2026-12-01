@@ -2943,6 +2943,82 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   .sg-br { display:none; }
 }
 .seo-faq{margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgba(128,128,128,.3);font-size:.8rem;line-height:1.5;opacity:.7;max-width:60ch}.seo-faq h2{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .75rem;font-weight:600}.seo-faq dt{font-weight:600;margin-top:.6rem}.seo-faq dd{margin:0}.seo-faq a{color:inherit;text-decoration:underline}
+/* ═══════════════ TYPE & SPACING SYSTEM ═══════════════
+   One scale for the whole site. Labels are readable (never under ~11px),
+   body copy has one size and rhythm, stacked headings never touch, and
+   controls have comfortable tap targets. */
+:root {
+  --lbl-size: .72rem; --lbl-track: .2em; --lbl-dark: rgba(255,255,255,.5); --lbl-red: rgba(0,0,0,.62);
+  --body-size: 1rem; --body-lh: 1.7; --body-col: rgba(255,255,255,.7);
+  --small-size: .875rem; --small-lh: 1.6; --small-col: rgba(255,255,255,.56);
+  --gap-label: .9rem; --gap-section: 3rem;
+}
+
+/* sidebar: controls and small print */
+.asp-close { font-size:1.7rem; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; margin:-.4rem 0 0 -.7rem; opacity:.7; }
+.asp-close:hover, .asp-close:focus-visible { opacity:1; }
+.asp-hero-back { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:clamp(.95rem,1.25vw,1.15rem); letter-spacing:.08em;
+  color:rgba(0,0,0,.62); background:none; border:0; padding:.5rem 0; margin-top:1.1rem; text-align:left; align-self:flex-start; }
+.asp-hero-back span { margin-right:.25rem; }
+.asp-hero-back:hover, .asp-hero-back:focus-visible { color:#1a1a1a; }
+.asp-close:focus-visible, .asp-hero-back:focus-visible, .asp-nav-item:focus-visible { outline:2px solid #1a1a1a; outline-offset:3px; }
+.asp-hero-num { margin-bottom:.12em; }
+.asp-left-nav { gap:.5rem; padding-bottom:1.2rem; }
+.asp-nav-num { font-size:clamp(.72rem,1vw,.9rem); }
+.asp-nav-home { display:none; }
+.asp-left-footer { font-size:.68rem; letter-spacing:.14em; color:rgba(0,0,0,.55); padding:1rem 1.5rem 1.2rem; }
+
+/* home: row labels and the tags over the ledge */
+.ln-label { font-size:var(--lbl-size); letter-spacing:.06em; line-height:1.4; color:var(--lbl-red); }
+.ln-back { font-size:var(--lbl-size); color:var(--lbl-red); }
+.ln-disc-item { font-size:.7rem; letter-spacing:.16em; color:rgba(255,255,255,.78); }
+
+/* identity */
+.id-topbar { font-size:var(--lbl-size); letter-spacing:.24em; color:var(--lbl-dark); }
+.id-stat-label, .id-section-label, .id-connect-label { font-size:var(--lbl-size); letter-spacing:var(--lbl-track); color:var(--lbl-dark); margin-bottom:var(--gap-label); }
+.id-tagline { line-height:1.55; letter-spacing:.05em; }
+.id-bio { font-size:clamp(1rem,1.2vw,1.08rem); line-height:var(--body-lh); color:var(--body-col); max-width:44ch; }
+.id-bg-text { font-size:var(--body-size); line-height:var(--body-lh); color:var(--body-col); max-width:52ch; }
+.id-stat { padding:1.4rem 0; }
+.id-stat-value { line-height:1; }
+.id-stat-sub { font-size:var(--small-size); line-height:var(--small-lh); color:var(--small-col); margin-top:.5rem; }
+.id-stat-list { gap:.35rem; margin-top:.2rem; }
+.id-drives { gap:.35rem; }
+.id-drive-item { line-height:1.08; }
+.id-drives-sub { font-size:var(--small-size); line-height:var(--small-lh); color:var(--small-col); margin-top:1rem; }
+.id-hero, .id-mid { margin-bottom:var(--gap-section); padding-bottom:var(--gap-section); }
+.id-connect { margin-bottom:var(--gap-section); padding:1.8rem 0; }
+.id-do-item { padding:1.3rem 0; }
+.id-do-num { font-size:.75rem; }
+.id-do-title { margin-bottom:.45rem; }
+.id-do-desc, .id-fw-desc { font-size:var(--small-size); line-height:var(--small-lh); color:var(--small-col); }
+.id-fw-grid { gap:2rem 1.5rem; padding-top:1.4rem; }
+.id-fw-title { margin-bottom:.45rem; }
+
+/* connect */
+.cn-hero { margin-bottom:3.5rem; }
+.cn-label { font-size:var(--lbl-size); letter-spacing:var(--lbl-track); color:var(--lbl-dark); margin-bottom:.55rem; }
+.cn-row { padding:1.6rem 0; }
+
+/* signal detail sheet */
+.md-topbar-label, .md-back { font-size:var(--lbl-size); letter-spacing:.18em; }
+.md-sec-label, .md-section-label, .md-role, .md-platform-name, .md-platform-label { font-size:var(--lbl-size); letter-spacing:var(--lbl-track); }
+.md-metric-label, .md-stat-label { font-size:.74rem; letter-spacing:.1em; line-height:1.4; }
+.md-metric-sub, .md-fig-cap { font-size:.8rem; line-height:1.5; }
+
+/* the SEO answers block reads as part of the page, not a footnote */
+.seo-faq { font-size:var(--small-size); line-height:var(--small-lh); opacity:1; color:var(--small-col); margin-top:var(--gap-section); padding-top:2rem; }
+.seo-faq h2 { font-size:var(--lbl-size); letter-spacing:var(--lbl-track); color:var(--lbl-dark); margin-bottom:1rem; }
+.seo-faq dt { color:rgba(255,255,255,.82); margin-top:1rem; }
+.seo-faq dd { margin-top:.3rem; }
+
+@media (max-width:768px) {
+  .asp-nav-home { display:flex; }
+  .asp-nav-home .asp-nav-num { opacity:.8; }
+  .ln-label, .ln-back { font-size:.62rem; white-space:nowrap; letter-spacing:.03em; }
+  .id-bio, .id-bg-text { font-size:1rem; }
+  .id-hero, .id-mid { margin-bottom:2.2rem; padding-bottom:2.2rem; }
+}
 </style>
 <noscript><style>.ln-topbar,.ln-rows,.ln-bottom,.ln-bg-img{opacity:1!important}.landing-nav{height:auto!important}.ln-rows{min-height:65vh}.ln-row{min-height:15vh}.ln-main-text{font-size:2.5rem!important}.ln-row-inner{min-height:15vh}.spage{display:none!important}.landing-nav{min-height:100vh!important}.no-js-overview{position:relative;padding:2rem;color:#ddd;background:#0d0d0d}.no-js-overview a{color:#ddd;display:block;margin:.7rem 0}.loader,.mobile-block,#custom-cursor{display:none!important}*{cursor:auto!important}.ln-char{opacity:1!important;transform:none!important}.ln-revealed,.landing-nav{opacity:1!important}body{overflow:auto;height:auto}.spage{position:relative;pointer-events:auto;height:auto;min-height:100vh}.spage .asp-left,.spage .asp-right{transform:none!important;opacity:1!important}.asp-layout{min-height:100vh}.asp-right{overflow:visible}.static-work-links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}.static-work-links a{color:#ddd;border:1px solid #777;padding:.35rem .7rem;font-size:.8rem;text-decoration:underline}</style></noscript><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2"></head>
 <body>
@@ -3060,14 +3136,15 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   <div class="asp-layout">
     <div class="asp-left">
       <div class="asp-left-top">
-        <button class="asp-close" onclick="showNav()">×</button>
+        <button type="button" class="asp-close" onclick="showNav()" aria-label="Close and go home">×</button>
       </div>
       <div class="asp-left-hero">
         <div class="asp-hero-num">(01)</div>
         <div class="asp-hero-title">IDENTITY</div>
-        <div class="asp-hero-back" onclick="showNav()">(←)</div>
+        <button type="button" class="asp-hero-back" onclick="showNav()"><span aria-hidden="true">(←)</span> HOME</button>
       </div>
       <nav class="asp-left-nav">
+        <a class="asp-nav-item asp-nav-home" href="#page-home" onclick="event.preventDefault();showNav()"><span class="asp-nav-num">(←)</span><span class="asp-nav-label">HOME</span></a>
         <div class="asp-nav-item asp-nav-item--active">
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
@@ -3081,7 +3158,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
         </div>
       </nav>
-      <div class="asp-left-footer">© THEJAS DP 2024</div>
+      <div class="asp-left-footer">© THEJAS DP 2026</div>
     </div>
     <div class="asp-right">
       <div class="id-wrap">
@@ -3199,14 +3276,15 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   <div class="asp-layout">
     <div class="asp-left">
       <div class="asp-left-top">
-        <button class="asp-close" onclick="showNav()">×</button>
+        <button type="button" class="asp-close" onclick="showNav()" aria-label="Close and go home">×</button>
       </div>
       <div class="asp-left-hero">
         <div class="asp-hero-num">(02)</div>
         <div class="asp-hero-title">ASCENT</div>
-        <div class="asp-hero-back" onclick="showNav()">(←)</div>
+        <button type="button" class="asp-hero-back" onclick="showNav()"><span aria-hidden="true">(←)</span> HOME</button>
       </div>
       <nav class="asp-left-nav">
+        <a class="asp-nav-item asp-nav-home" href="#page-home" onclick="event.preventDefault();showNav()"><span class="asp-nav-num">(←)</span><span class="asp-nav-label">HOME</span></a>
         <div class="asp-nav-item" onclick="navigateTo('page-about')">
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
@@ -3220,7 +3298,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
         </div>
       </nav>
-      <div class="asp-left-footer">© THEJAS DP 2024</div>
+      <div class="asp-left-footer">© THEJAS DP 2026</div>
     </div>
     <div class="asp-right">
       <div class="cp-stage" id="cpStage">
@@ -3285,14 +3363,15 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   <div class="asp-layout">
     <div class="asp-left">
       <div class="asp-left-top">
-        <button class="asp-close" onclick="showNav()">×</button>
+        <button type="button" class="asp-close" onclick="showNav()" aria-label="Close and go home">×</button>
       </div>
       <div class="asp-left-hero">
         <div class="asp-hero-num">(03)</div>
         <div class="asp-hero-title">SIGNAL</div>
-        <div class="asp-hero-back" onclick="showNav()">(←)</div>
+        <button type="button" class="asp-hero-back" onclick="showNav()"><span aria-hidden="true">(←)</span> HOME</button>
       </div>
       <nav class="asp-left-nav">
+        <a class="asp-nav-item asp-nav-home" href="#page-home" onclick="event.preventDefault();showNav()"><span class="asp-nav-num">(←)</span><span class="asp-nav-label">HOME</span></a>
         <div class="asp-nav-item" onclick="navigateTo('page-about')">
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
@@ -3306,7 +3385,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
         </div>
       </nav>
-      <div class="asp-left-footer">© THEJAS DP 2024</div>
+      <div class="asp-left-footer">© THEJAS DP 2026</div>
     </div>
     <div class="asp-right">
       <div class="mat-outer" id="matOuter">
@@ -3363,7 +3442,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <div class="md-inner" id="mdInner">
             <div class="md-topbar">
               <span class="md-topbar-label" id="mdTopbarLabel"></span>
-              <button class="md-back" onclick="matClose()">← OVERVIEW</button>
+              <button type="button" class="md-back" onclick="matClose()">← BACK TO FILE</button>
             </div>
             <div class="md-ghost">
               <div class="md-ghost-text" id="mdGhostText"></div>
@@ -3383,14 +3462,15 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   <div class="asp-layout">
     <div class="asp-left">
       <div class="asp-left-top">
-        <button class="asp-close" onclick="showNav()">×</button>
+        <button type="button" class="asp-close" onclick="showNav()" aria-label="Close and go home">×</button>
       </div>
       <div class="asp-left-hero">
         <div class="asp-hero-num">(04)</div>
         <div class="asp-hero-title">CONNECT</div>
-        <div class="asp-hero-back" onclick="showNav()">(←)</div>
+        <button type="button" class="asp-hero-back" onclick="showNav()"><span aria-hidden="true">(←)</span> HOME</button>
       </div>
       <nav class="asp-left-nav">
+        <a class="asp-nav-item asp-nav-home" href="#page-home" onclick="event.preventDefault();showNav()"><span class="asp-nav-num">(←)</span><span class="asp-nav-label">HOME</span></a>
         <div class="asp-nav-item" onclick="navigateTo('page-about')">
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
@@ -3404,7 +3484,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
         </div>
       </nav>
-      <div class="asp-left-footer">© THEJAS DP 2024</div>
+      <div class="asp-left-footer">© THEJAS DP 2026</div>
     </div>
     <div class="asp-right" id="siteFooter">
       <div class="cn-hero">
@@ -5261,10 +5341,40 @@ function renderFragments_UNUSED() {
 </script>
 <script>
 (function(){
+ /* ── Navigation: every page change goes through history, so the URL, the browser
+    Back/Forward buttons, reloads and the on-page controls always agree. ── */
  const allowed=['page-home','page-about','page-ascent','page-signal','page-contact'];
- function route(){const id=location.hash.slice(1);if(allowed.includes(id)){if(id==='page-home')showNav();else navigateTo(id);}}
- window.addEventListener('hashchange',route);route();
+ let routing=false;
+ const goPage=window.navigateTo, goHome=window.showNav;
+ window.navigateTo=function(id){
+   goPage(id);
+   if(!routing && location.hash!=='#'+id) history.pushState({page:id},'','#'+id);
+ };
+ window.showNav=function(){
+   const fromPage=typeof _currentPage!=='undefined' && _currentPage && _currentPage!=='page-home';
+   goHome();
+   if(!routing && fromPage && location.hash && location.hash!=='#page-home') history.pushState({page:'page-home'},'','#page-home');
+ };
+ window.navigateBack=window.showNav;
+ function route(){
+   routing=true;
+   const id=location.hash.slice(1)||'page-home';
+   if(allowed.includes(id)){ if(id==='page-home') window.showNav(); else window.navigateTo(id); }
+   routing=false;
+ }
+ window.addEventListener('popstate',route);
+ window.addEventListener('hashchange',route);
+ route();
  document.querySelectorAll('.asp-nav-item[onclick]').forEach(function(el){const m=el.getAttribute('onclick').match(/navigateTo\('([^']+)'\)/);if(!m)return;const a=document.createElement('a');a.className=el.className;a.href='#'+m[1];a.innerHTML=el.innerHTML;el.replaceWith(a);});
+ /* Esc: close whatever is open inside a page first, then leave the page */
+ document.addEventListener('keydown',function(e){
+   if(e.key!=='Escape' || typeof _currentPage==='undefined' || !_currentPage || _currentPage==='page-home') return;
+   const mat=document.getElementById('matOuter');
+   if(mat && mat.classList.contains('mat-open')){ if(typeof matClose==='function') matClose(); e.stopImmediatePropagation(); return; }
+   if(window.SignalArchive && SignalArchive.isOpen && SignalArchive.isOpen()) return;   // it closes its own file
+   if(window.AscentPapers && AscentPapers.isOpen && AscentPapers.isOpen()) return;     // it crumples its own paper
+   window.showNav();
+ },true);
 })();
 </script>
 <noscript><section class="no-js-overview"><h2>About and work</h2><p>I'm Thejas dp, a product manager based in Bengaluru with founding-team experience at Niti AI. My work spans product, growth and multi-agent AI workflows for martech. I hold a B.E. in Computer Science.</p><a href="/work/growx/">GrowX</a><a href="/work/loopx/">LoopX</a><a href="/work/consumer-flows/">Consumer User Flows</a><a href="/work/performance-motivation/">Performance Powered Motivation System</a><a href="/work/trust/">TRUST</a><a href="/work/statement-analyzer/">Statement Analyzer</a><a href="/work/hitha-agritech/">Hitha AgriTech</a><a href="mailto:poonthotathilthejas@gmail.com">Contact Thejas</a></section></noscript></body>

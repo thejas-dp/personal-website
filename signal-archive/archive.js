@@ -469,6 +469,6 @@
     kick();
   }
 
-  window.SignalArchive = { enter: enter, select: select, close: closeFile, setFilter: setFilter };
+  window.SignalArchive = { enter: enter, select: select, close: closeFile, setFilter: setFilter, isOpen: function () { return !!(S && S.open); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

@@ -808,6 +808,7 @@
       start();
     },
     reset: reset,
+    isOpen: function () { return !!(S && S.active >= 0); },
     // test hook: force a paper to a given unfold progress
     _debugSet: function (i, t) {
       if (!S) return;

@@ -1569,7 +1569,7 @@ button { font:inherit; background:none; border:none; cursor:pointer; color:inher
   transition:opacity 1.4s ease;
 }
 /* live 3D city + figure (home/scene.js) cross-fades over the photograph */
-.ln-bg-img .ln-3d { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity 1.4s ease; }
+.ln-bg-img .ln-3d { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity 1.4s ease; mix-blend-mode:multiply; }
 .ln-bg-img.ln-bg--3d .ln-3d { opacity:1; }
 .ln-bg-img.ln-bg--3d img { opacity:0; }
 

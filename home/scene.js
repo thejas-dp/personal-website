@@ -1,444 +1,198 @@
 /* ═══════════════════════════════════════════════════════════════════
-   HOME — 3D gothic city and figure behind the landing nav (Three.js)
+   HOME — the hero photograph in depth (Three.js)
 
-   A dark gothic city under red haze, a wet stone rooftop with the
-   parapet receding on the right, and a rigged human figure (mocap walk
-   and idle; the sit is posed on the real skeleton) who walks in, turns
-   to the city, sits on the ledge and idles. Bloom carries the glow.
-   The page layout above is untouched; the photo stays as first paint
-   and fallback.
+   The original hero image, split into layers (sky, city + haze, ledge,
+   figure) that sit at their own depths. At rest they line up exactly
+   with the photograph; the camera follows the pointer for parallax.
+   Drifting mist, light rain, flickering city lights and subtle
+   breathing on the figure bring it to life. The page layout above is
+   untouched; the flat photo stays as first paint and fallback.
+   Layers: images/hero3d/ (generated from images/new hero sitting.png).
    ═══════════════════════════════════════════════════════════════════ */
 import * as THREE from 'three';
-import { GLTFLoader } from '/vendor/jsm/loaders/GLTFLoader.js';
-import { EffectComposer } from '/vendor/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from '/vendor/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from '/vendor/jsm/postprocessing/UnrealBloomPass.js';
 
 if (!window.THREE) window.THREE = THREE;          // ASCENT reuses this copy
 
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+const coarse = window.matchMedia && window.matchMedia('(hover: none)').matches;
+const BASE = '/images/hero3d/';
+const IMG_W = 1536, IMG_H = 1024, ASPECT = IMG_W / IMG_H;
+
+// depth of each layer (distance from the camera); the photo is composed at REF
+const REF = 10;
+const DEPTH = { sky: 60, city: 26, mistFar: 18, ledge: 9.2, figure: 8.6, mistNear: 6, rain: 4 };
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
-const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-const easeInOut = t => { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-const lerp = (a, b, t) => a + (b - a) * t;
 
-/* ═══════════════ textures ═══════════════ */
-function canvasTex(w, h, draw, repeat) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
-  t.anisotropy = 4;
-  return t;
+function loadTex(url) {
+  return new Promise((res, rej) => new THREE.TextureLoader().load(url, (t) => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; res(t); }, undefined, rej));
 }
-const skyTex = () => canvasTex(4, 512, (g) => {
-  const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0.0, '#d40d09'); gr.addColorStop(0.38, '#ef150d');
-  gr.addColorStop(0.58, '#ff3a22'); gr.addColorStop(0.7, '#b8130c'); gr.addColorStop(1.0, '#2a0504');
-  g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
-});
-// gothic facade: stone courses and pointed-arch windows, a few lit
-function gothicWindows(seed, lit) {
-  return canvasTex(128, 256, (g, w, h) => {
-    const r = rng(seed);
-    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-    for (let y = 10; y < h - 10; y += 26) for (let x = 6; x < w - 6; x += 16) {
-      if (r() > lit) continue;
-      const hot = r() > 0.75;
-      g.fillStyle = hot ? `rgba(255,150,90,${0.55 + r() * 0.4})` : `rgba(255,55,35,${0.25 + r() * 0.45})`;
-      g.beginPath();                         // lancet: rectangle with a pointed arch
-      g.moveTo(x, y + 18); g.lineTo(x, y + 7);
-      g.quadraticCurveTo(x, y + 1, x + 4, y); g.quadraticCurveTo(x + 8, y + 1, x + 8, y + 7);
-      g.lineTo(x + 8, y + 18); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(x + 3.5, y + 4, 1, 14);   // mullion
-    }
-  }, true);
-}
-function stoneTex(seed, tone) {
-  return canvasTex(256, 256, (g, w, h) => {
-    const r = rng(seed), img = g.createImageData(w, h);
-    for (let k = 0; k < img.data.length; k += 4) { const v = tone + (r() - 0.5) * 46; img.data[k] = v; img.data[k + 1] = v * 0.94; img.data[k + 2] = v * 0.9; img.data[k + 3] = 255; }
-    g.putImageData(img, 0, 0);
-    g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2;
-    for (let y = 0; y < h; y += 32) {            // ashlar courses
-      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-      const off = (y / 32) % 2 ? 0 : 32;
-      for (let x = off; x < w; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); }
-    }
-    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${r() * 0.18})`; g.beginPath(); g.arc(r() * w, r() * h, 3 + r() * 22, 0, 6.28); g.fill(); }
-  }, true);
-}
-const dotTex = (soft) => canvasTex(64, 64, (g) => {
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(soft ? 0.2 : 0.35, `rgba(255,255,255,${soft ? 0.3 : 0.8})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-});
-const mistTex = (seed) => canvasTex(512, 256, (g) => {
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
+const mistTex = (seed) => canvasTex(1024, 256, (g) => {
   const r = rng(seed);
-  for (let i = 0; i < 70; i++) {
-    const x = r() * 512, y = 60 + r() * 140, rad = 40 + r() * 120;
-    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-    gr.addColorStop(0, `rgba(255,80,60,${0.05 + r() * 0.07})`); gr.addColorStop(1, 'rgba(255,80,60,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 90; i++) {
+    const x = r() * 1024, y = 70 + r() * 120, rx = 60 + r() * 200, ry = 20 + r() * 50;
+    g.save(); g.translate(x, y); g.scale(1, ry / rx);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, `rgba(255,70,50,${0.05 + r() * 0.07})`); gr.addColorStop(1, 'rgba(255,70,50,0)');
+    g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
   }
+  // wrap: copy the left edge onto the right so the strip scrolls without a seam
+  g.globalCompositeOperation = 'source-over';
+  const edge = g.getImageData(0, 0, 64, 256);
+  const fade = document.createElement('canvas'); fade.width = 64; fade.height = 256; fade.getContext('2d').putImageData(edge, 0, 0);
+  g.globalAlpha = 0.5; g.drawImage(fade, 960, 0);
 });
 
-/* red fresnel rim for the backlit silhouette (works on skinned materials too) */
-function addRim(mat, strength) {
-  mat.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
-      `float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.4);
-       gl_FragColor.rgb += vec3(1.0, 0.14, 0.07) * rimF * ${strength.toFixed(2)};
-       #include <dithering_fragment>`);
-  };
-  mat.customProgramCacheKey = () => 'rim' + strength;
-  return mat;
+/* a plane showing a full-frame layer, sized so that at depth D it projects exactly like the photo at REF */
+function layerMaterial(tex, extra) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: Object.assign({ map: { value: tex }, uTime: { value: 0 }, uOpacity: { value: 1 } }, extra && extra.uniforms),
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: (extra && extra.fragment) || 'uniform sampler2D map; uniform float uOpacity; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); gl_FragColor = vec4(c.rgb, c.a * uOpacity); }'
+  });
 }
 
-/* ═══════════════ scene ═══════════════ */
+/* breathing: the body above the seat line rises and settles; the head drifts a touch */
+function figureMaterial(tex, meta) {
+  const seatV = 1 - meta.seatY / IMG_H;                // seat line in uv space
+  const neckV = 1 - (meta.figure.y0 + (meta.figure.y1 - meta.figure.y0) * 0.24) / IMG_H;
+  const cx = ((meta.figure.x0 + meta.figure.x1) / 2) / IMG_W;
+  return layerMaterial(tex, {
+    uniforms: { uSeat: { value: seatV }, uNeck: { value: neckV }, uCx: { value: cx }, uBreath: { value: 0 }, uHead: { value: 0 } },
+    fragment: `
+      uniform sampler2D map; uniform float uOpacity, uSeat, uNeck, uCx, uBreath, uHead; varying vec2 vUv;
+      void main(){
+        vec2 uv = vUv;
+        float above = max(uv.y - uSeat, 0.0);
+        // chest swells slightly: scale the body vertically about the seat line
+        if (vUv.y > uSeat) uv.y = uSeat + above / (1.0 + uBreath);   // only the body above the seat moves
+        // the head drifts sideways a hair, hinged at the neck
+        float h = smoothstep(uNeck - 0.01, uNeck + 0.03, vUv.y);
+        uv.x -= uHead * h * (vUv.y - uNeck) * 4.0;
+        // shoulders widen a whisker on the in-breath
+        float sh = smoothstep(uSeat, uNeck, vUv.y) * (1.0 - h);
+        uv.x = uCx + (uv.x - uCx) / (1.0 + uBreath * 0.6 * sh);
+        vec4 c = texture2D(map, uv);
+        gl_FragColor = vec4(c.rgb, c.a * uOpacity);
+      }`
+  });
+}
+
 let S = null;
 
-function buildCity(scene, seat) {
-  const r = rng(11), cityY = -200;
-  const N = small ? 650 : 1300;
-  const body = new THREE.BoxGeometry(1, 1, 1); body.translate(0, 0.5, 0);
-  const pyramid = new THREE.ConeGeometry(0.71, 1, 4, 1, false, Math.PI / 4); pyramid.translate(0, 0.5, 0);
-  const spire = new THREE.ConeGeometry(0.5, 1, 8); spire.translate(0, 0.5, 0);
-  const winTex = gothicWindows(5, 0.33);
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e0605, roughness: 0.92, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: 0.85 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x140303, roughness: 0.6, metalness: 0.2 });
-  const bodies = new THREE.InstancedMesh(body, wallMat, N);
-  const roofs = new THREE.InstancedMesh(pyramid, roofMat, N);
-  const SP = small ? 70 : 150;
-  const spires = new THREE.InstancedMesh(spire, roofMat, SP * 5);
-  const shafts = new THREE.InstancedMesh(body, wallMat, SP);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-  let si = 0;
-  const place = (mesh, i, x, y, z, sx, sy, sz, rot) => { q.setFromAxisAngle(up, rot); p.set(x, y, z); sc.set(sx, sy, sz); m.compose(p, q, sc); mesh.setMatrixAt(i, m); };
-  for (let i = 0; i < N; i++) {
-    const dist = 70 + Math.pow(r(), 0.75) * 850, side = -0.55 + (r() - 0.5) * 2.4;
-    const x = dist * Math.sin(side) + seat.x, z = -dist * Math.cos(side) + seat.z;
-    const w = 9 + r() * 18, d = w * (0.7 + r() * 0.6), h = 30 + Math.pow(r(), 2) * 120, rot = r() * 1.5;
-    place(bodies, i, x, cityY, z, w, h, d, rot);
-    const roofH = w * (0.6 + r() * 1.1);                         // steep gothic roofs
-    place(roofs, i, x, cityY + h, z, w * 1.02, roofH, d * 1.02, rot);
-    bodies.setColorAt(i, new THREE.Color().setScalar(0.55 + r() * 0.6));
-    // church towers: a tall shaft, an octagonal spire and corner pinnacles
-    if (si < SP && r() < 0.14) {
-      const tw = 6 + r() * 6, th = h + 30 + r() * 70, sh = tw * (2.6 + r() * 2);
-      const tx = x + (r() - 0.5) * w * 0.4, tz = z + (r() - 0.5) * d * 0.4;
-      place(spires, si * 5, tx, cityY + th, tz, tw * 1.25, sh, tw * 1.25, 0);
-      for (let c = 0; c < 4; c++) {
-        const a = Math.PI / 4 + c * Math.PI / 2;
-        place(spires, si * 5 + 1 + c, tx + Math.cos(a) * tw * 0.62, cityY + th, tz + Math.sin(a) * tw * 0.62, tw * 0.22, tw * 1.1, tw * 0.22, 0);
-      }
-      place(shafts, si, tx, cityY, tz, tw, th, tw, 0);
-      si++;
-    }
-  }
-  spires.count = si * 5; shafts.count = si;
-  [bodies, roofs, spires, shafts].forEach(o => { o.instanceMatrix.needsUpdate = true; scene.add(o); });
+async function init(host) {
+  const meta = await (await fetch(BASE + 'layers.json')).json();
+  const [skyT, cityT, ledgeT, figT] = await Promise.all(['sky.png', 'city.webp', 'ledge.webp', 'figure.webp'].map(f => loadTex(BASE + f)));
 
-  // two cathedrals: nave, gabled roof, twin west towers with spires, a glowing rose window
-  const stone = new THREE.MeshStandardMaterial({ color: 0x220707, roughness: 0.9, emissive: 0xffffff, emissiveMap: gothicWindows(9, 0.45), emissiveIntensity: 0.8 });
-  const roofDark = roofMat;
-  const rose = dotTex(true);
-  [[-0.95, 260, 1.0], [-0.25, 430, 1.25]].forEach(([ang, dist, s], ci) => {
-    const g = new THREE.Group();
-    const naveL = 70 * s, naveW = 22 * s, naveH = 55 * s;
-    const nave = new THREE.Mesh(new THREE.BoxGeometry(naveW, naveH, naveL), stone); nave.position.y = naveH / 2; g.add(nave);
-    const gable = new THREE.Mesh(new THREE.CylinderGeometry(naveW * 0.72, naveW * 0.72, naveL, 3), roofDark);
-    gable.rotation.x = Math.PI / 2; gable.rotation.z = Math.PI; gable.scale.set(1, 1, 0.9); gable.position.y = naveH + naveW * 0.18; g.add(gable);
-    [-1, 1].forEach((sd) => {
-      const tH = naveH * 1.9, tW = naveW * 0.42;
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(tW, tH, tW), stone); tower.position.set(sd * naveW * 0.36, tH / 2, naveL / 2); g.add(tower);
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(tW * 0.62, tW * 3.4, 8), roofDark); sp.position.set(sd * naveW * 0.36, tH + tW * 1.7, naveL / 2); g.add(sp);
-      for (let c = 0; c < 4; c++) {
-        const a = Math.PI / 4 + c * Math.PI / 2;
-        const pn = new THREE.Mesh(new THREE.ConeGeometry(tW * 0.1, tW * 0.9, 4), roofDark);
-        pn.position.set(sd * naveW * 0.36 + Math.cos(a) * tW * 0.5, tH + tW * 0.45, naveL / 2 + Math.sin(a) * tW * 0.5); g.add(pn);
-      }
-    });
-    const rw = new THREE.Sprite(new THREE.SpriteMaterial({ map: rose, color: 0xff6a3a, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
-    rw.position.set(0, naveH * 0.72, naveL / 2 + 0.5); rw.scale.setScalar(naveW * 0.55); g.add(rw);
-    g.position.set(dist * Math.sin(ang) + seat.x, cityY, -dist * Math.cos(ang) + seat.z);
-    g.rotation.y = 0.6 + ci * 0.9;
-    scene.add(g);
-  });
-
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshBasicMaterial({ color: 0x240303 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = cityY; scene.add(ground);
-
-  // street lamps and stray windows as glowing points
-  const LP = small ? 1600 : 3600, lp = new Float32Array(LP * 3), lc = new Float32Array(LP * 3);
-  for (let i = 0; i < LP; i++) {
-    const dd = 60 + Math.pow(r(), 0.7) * 850, sd = -0.55 + (r() - 0.5) * 2.6;
-    lp[i * 3] = dd * Math.sin(sd) + seat.x; lp[i * 3 + 1] = cityY + 0.5 + r() * (r() < 0.25 ? 90 : 3); lp[i * 3 + 2] = -dd * Math.cos(sd) + seat.z;
-    const hot = r() > 0.85; lc[i * 3] = 1; lc[i * 3 + 1] = hot ? 0.6 : 0.18 + r() * 0.15; lc[i * 3 + 2] = hot ? 0.42 : 0.08;
-  }
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.BufferAttribute(lc, 3));
-  const lights = new THREE.Points(lg, new THREE.PointsMaterial({ size: 2.4, map: dotTex(false), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(lights);
-
-  // a searchlight sweeping the haze
-  const beamMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uColor: { value: new THREE.Color(1.0, 0.55, 0.42) } },
-    vertexShader: 'varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uColor; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(vN, vV)), 1.6); float a = (1.0 - vY) * 0.22 * edge; gl_FragColor = vec4(uColor * a, a); }'
-  });
-  const beamGeo = new THREE.CylinderGeometry(26, 1.2, 520, 24, 1, true); beamGeo.translate(0, 260, 0);
-  const beam = new THREE.Mesh(beamGeo, beamMat);
-  beam.position.set(-330 + seat.x, cityY + 150, -560 + seat.z);
-  scene.add(beam);
-  return { lights, beam };
-}
-
-function buildRoof(scene, seat, d, n) {
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a2a1e, roughness: 0.75, map: stoneTex(19, 120) });
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x9a3024, roughness: 0.7, metalness: 0.0, map: stoneTex(23, 140) });
-  const yaw = -Math.atan2(d.z, d.x);
-  const along = (t, off = 0) => seat.clone().addScaledVector(d, t).addScaledVector(n, off);
-
-  const L = 12, ledge = new THREE.Mesh(new THREE.BoxGeometry(L, 0.62, 0.52), stoneMat);
-  ledge.rotation.y = yaw; ledge.position.copy(along(1.2 - L / 2)); ledge.position.y = 0.31; scene.add(ledge);
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(L, 0.07, 0.62), capMat);
-  cap.rotation.y = yaw; cap.position.copy(ledge.position); cap.position.y = 0.655; scene.add(cap);
-  // merlons along the parapet, leaving room where he sits
-  for (let t = -9.5; t < -20; t += 1.25) {   // merlons removed: from this low angle they read as boxes
-    const mer = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.52), stoneMat);
-    mer.rotation.y = yaw; mer.position.copy(along(t)); mer.position.y = 0.9; scene.add(mer);
-  }
-  // a gothic pinnacle post at the end of the ledge
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.05, 0.5), stoneMat);
-  post.rotation.y = yaw; post.position.copy(along(1.5)); post.position.y = 0.525; scene.add(post);
-  const crown = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.85, 4, 1, false, Math.PI / 4), capMat);
-  crown.rotation.y = yaw; crown.position.copy(along(1.5)); crown.position.y = 1.47; scene.add(crown);
-  for (let c = 0; c < 4; c++) {
-    const a = yaw + Math.PI / 4 + c * Math.PI / 2;
-    const pn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.36, 4), capMat);
-    pn.position.copy(along(1.5)).add(new THREE.Vector3(Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3)); pn.position.y = 1.2; scene.add(pn);
-  }
-  // wet stone floor
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 24), new THREE.MeshStandardMaterial({ color: 0x3a0e0a, roughness: 0.18, metalness: 0.35, map: stoneTex(29, 90) }));
-  floor.material.map.repeat.set(8, 6);
-  floor.rotation.x = -Math.PI / 2; floor.rotation.z = yaw;
-  floor.position.copy(along(1.4 - 12, -12.2)); floor.position.y = 0; scene.add(floor);
-  // the building under the roof
-  const wallTex = gothicWindows(41, 0.25); wallTex.repeat.set(3, 10);
-  const building = new THREE.Mesh(new THREE.BoxGeometry(26, 240, 30),
-    new THREE.MeshStandardMaterial({ color: 0x2a0806, roughness: 0.9, emissive: 0xffffff, emissiveMap: wallTex, emissiveIntensity: 0.4, map: stoneTex(31, 80) }));
-  building.rotation.y = yaw; building.position.copy(along(1.65 - 13, 0.25 - 15)); building.position.y = -120.4; scene.add(building);
-}
-
-/* ═══════════════ the figure ═══════════════ */
-function prepareFigure(gltf) {
-  const model = gltf.scene;
-  model.traverse((o) => {
-    if (!o.isMesh) return;
-    o.frustumCulled = false;
-    const src = o.material;
-    const mat = new THREE.MeshStandardMaterial({ map: src.map || null, normalMap: src.normalMap || null, color: 0x1c1110, roughness: 0.9, metalness: 0.0 });
-    if (/visor/i.test(o.name)) { o.visible = false; }
-    o.material = addRim(mat, 0.95);
-  });
-  const bones = {};
-  model.traverse((o) => { if (o.isBone) bones[o.name] = o; });
-
-  // a hood: a soft shell around the head with a drape over the shoulders
-  const head = bones.mixamorigHead;
-  if (head) {
-    model.updateMatrixWorld(true);
-    const ws = new THREE.Vector3(); head.getWorldScale(ws);
-    const hoodMat = addRim(new THREE.MeshStandardMaterial({ color: 0x0c0606, roughness: 0.85, side: THREE.DoubleSide }), 1.1);
-    const hood = new THREE.Group();
-    // a deep cowl: a shell open at the face, drawn up into a soft peak at the back
-    const cowlG = new THREE.SphereGeometry(0.17, 32, 20, Math.PI * 0.7, Math.PI * 1.6, 0, Math.PI * 0.8), cp = cowlG.attributes.position;
-    for (let i = 0; i < cp.count; i++) {
-      const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
-      const peak = Math.max(0, y / 0.17) * Math.max(0, -z / 0.17);   // top-back quadrant rises and trails
-      cp.setXYZ(i, x * (1 - 0.12 * peak), y + peak * 0.07, z - peak * 0.06);
-    }
-    cowlG.computeVertexNormals();
-    const shell = new THREE.Mesh(cowlG, hoodMat);
-    shell.scale.set(0.98, 1.12, 1.12); shell.position.set(0, 0.085, -0.025);
-    hood.add(shell);
-    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 0.28, 24, 1, true, Math.PI * 0.62, Math.PI * 1.76), hoodMat);
-    drape.position.set(0, -0.09, -0.035); hood.add(drape);
-    hood.scale.set(1 / ws.x, 1 / ws.y, 1 / ws.z);
-    head.add(hood);
-    // a long cloak hanging from the upper back
-    const chest = bones.mixamorigSpine2;
-    if (chest) {
-      const cs = new THREE.Vector3(); chest.getWorldScale(cs);
-      const cloakG = new THREE.CylinderGeometry(0.2, 0.46, 1.05, 30, 8, true, Math.PI * 0.55, Math.PI * 0.9), kp = cloakG.attributes.position;
-      for (let i = 0; i < kp.count; i++) {                      // soft vertical folds
-        const x = kp.getX(i), y = kp.getY(i), z = kp.getZ(i), a = Math.atan2(x, z);
-        const f = 1 + 0.06 * Math.sin(a * 9) * (0.5 - y);
-        kp.setXYZ(i, x * f, y, z * f);
-      }
-      cloakG.computeVertexNormals();
-      const cloak = new THREE.Mesh(cloakG, hoodMat);
-      cloak.rotation.y = Math.PI;                              // hang behind
-      cloak.position.set(0, -0.42, -0.06);
-      const cg = new THREE.Group(); cg.add(cloak); cg.scale.set(1 / cs.x, 1 / cs.y, 1 / cs.z);
-      chest.add(cg);
-    }
-  }
-  return { model, bones };
-}
-
-function init(host, gltf) {
   const canvas = document.createElement('canvas');
   canvas.className = 'ln-3d'; canvas.setAttribute('aria-hidden', 'true');
   host.appendChild(canvas);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); }
   catch (e) { canvas.remove(); return null; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0xf10000, 1);
 
   const scene = new THREE.Scene();
-  scene.background = skyTex();
-  scene.fog = new THREE.FogExp2(0xe0200f, 0.0021);
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 3000);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  const layers = {};
+  const plane = (name, mat, order) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    m.renderOrder = order; scene.add(m); layers[name] = m; return m;
+  };
+  skyT.magFilter = THREE.LinearFilter;
+  plane('sky', layerMaterial(skyT), 0);
+  plane('city', layerMaterial(cityT), 1);
 
-  scene.add(new THREE.HemisphereLight(0xff3a26, 0x3a0a06, 0.7));
-  const back = new THREE.DirectionalLight(0xff4a30, 1.6); back.position.set(-8, 7, -30); scene.add(back);
-  const kick = new THREE.DirectionalLight(0xff7a5a, 0.5); kick.position.set(6, 3, 6); scene.add(kick);
+  // far mist drifting over the city, a glow on the horizon behind him
+  const mistFar = plane('mistFar', layerMaterial(mistTex(3), {
+    uniforms: { uOff: { value: 0 } },
+    fragment: 'uniform sampler2D map; uniform float uOpacity, uOff; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vec2(fract(vUv.x * 1.6 + uOff), vUv.y)); gl_FragColor = vec4(c.rgb, c.a * uOpacity * 0.7); }'
+  }), 2);
+  mistFar.material.map = mistFar.material.uniforms.map.value; mistFar.material.map.wrapS = THREE.RepeatWrapping;
 
-  const d = new THREE.Vector3(-0.24, 0, -0.97).normalize();      // along the ledge, away from the camera
-  const n = new THREE.Vector3(-0.97, 0, 0.24).normalize();        // outward: the drop and the city
-  const seat = new THREE.Vector3(1.9, 0, -2.2);
-  const glow = new THREE.PointLight(0xff2a18, 0.45, 26, 1.6);
-  glow.position.copy(seat).addScaledVector(n, 3).addScaledVector(d, 2); glow.position.y = 2.5; scene.add(glow);
+  // flickering city lights on the city layer
+  const r = rng(21), L = meta.lights.length;
+  const lp = new Float32Array(L * 3), ph = new Float32Array(L), sz = new Float32Array(L), hue = new Float32Array(L);
+  meta.lights.forEach(([x, y], i) => { lp[i * 3] = x / IMG_W - 0.5; lp[i * 3 + 1] = 0.5 - y / IMG_H; lp[i * 3 + 2] = 0; ph[i] = r() * 6.28; sz[i] = 1.6 + r() * 2.6; hue[i] = r(); });
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  lg.setAttribute('aSize', new THREE.BufferAttribute(sz, 1)); lg.setAttribute('aHue', new THREE.BufferAttribute(hue, 1));
+  const lightMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPx: { value: 1 } },
+    vertexShader: `attribute float aPhase, aSize, aHue; uniform float uTime, uPx; varying float vA; varying float vHue;
+      void main(){ float f = 0.55 + 0.45 * sin(uTime * (0.6 + aHue * 1.7) + aPhase) * sin(uTime * 0.37 + aPhase * 2.1);
+        vA = clamp(f, 0.0, 1.0); vHue = aHue; gl_PointSize = aSize * uPx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying float vA; varying float vHue; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d) * vA;
+        vec3 col = mix(vec3(1.0, 0.25, 0.12), vec3(1.0, 0.62, 0.4), step(0.82, vHue)); gl_FragColor = vec4(col * a, a); }`
+  });
+  const lights = new THREE.Points(lg, lightMat); lights.renderOrder = 1.5;
+  layers.city.add(lights);                  // rides with the city layer
 
-  buildRoof(scene, seat, d, n);
-  const city = buildCity(scene, seat);
+  plane('ledge', layerMaterial(ledgeT), 3);
+  const figure = plane('figure', figureMaterial(figT, meta), 4);
 
-  const mists = [];
-  for (let i = 0; i < 4; i++) {
-    const mm = new THREE.Mesh(new THREE.PlaneGeometry(400, 90), new THREE.MeshBasicMaterial({ map: mistTex(40 + i), transparent: true, opacity: 0.75, depthWrite: false, fog: false }));
-    mm.position.set(seat.x - 80 + i * 25, -200 + 120 + i * 18, seat.z - 160 - i * 90); mm.scale.setScalar(1.5 + i * 0.4);
-    scene.add(mm); mists.push(mm);
-  }
-  const r = rng(77), RN = reduceMotion ? 0 : (small ? 260 : 600), rp = new Float32Array(RN * 6), rv = new Float32Array(RN);
+  // near mist low over the rooftop
+  const mistNear = plane('mistNear', layerMaterial(mistTex(9), {
+    uniforms: { uOff: { value: 0 } },
+    fragment: 'uniform sampler2D map; uniform float uOpacity, uOff; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vec2(fract(vUv.x * 1.2 - uOff), vUv.y * 1.1 - 0.05)); gl_FragColor = vec4(c.rgb, c.a * uOpacity * 0.22); }'
+  }), 5);
+  mistNear.material.uniforms.map.value.wrapS = THREE.RepeatWrapping;
+
+  // rain: thin streaks close to the camera
+  const RN = reduceMotion ? 0 : (coarse ? 220 : 480), rp = new Float32Array(RN * 6), rv = new Float32Array(RN);
   for (let i = 0; i < RN; i++) {
-    const x = seat.x + (r() - 0.5) * 16, y = r() * 9, z = seat.z + 4 - r() * 14;
-    rp.set([x, y, z, x + 0.02, y - 0.35, z], i * 6); rv[i] = 7 + r() * 5;
+    const x = (r() - 0.5) * 9, y = (r() - 0.5) * 5, z = -DEPTH.rain - r() * 3;
+    rp.set([x, y, z, x + 0.008, y - 0.13, z], i * 6); rv[i] = 4.5 + r() * 3;
   }
   const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rp, 3));
-  const rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: 0xff9a8a, transparent: true, opacity: 0.2, depthWrite: false }));
-  scene.add(rain);
+  const rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: 0xffb0a0, transparent: true, opacity: 0.16, depthWrite: false }));
+  rain.renderOrder = 6; scene.add(rain);
 
-  // the figure
-  const fig = prepareFigure(gltf);
-  const root = new THREE.Group(); root.add(fig.model); scene.add(root);
-  const mixer = new THREE.AnimationMixer(fig.model);
-  const clip = (name) => gltf.animations.find(a => a.name === name);
-  const walk = mixer.clipAction(clip('Walk')), idle = mixer.clipAction(clip('Idle'));
-  walk.play(); idle.play(); walk.setEffectiveWeight(1); idle.setEffectiveWeight(0);
-
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.55, 0.62);
-  composer.addPass(bloom);
-
-  S = { renderer, composer, bloom, scene, camera, canvas, host, d, n, seat, rain, rv, mists, city,
-    root, fig, mixer, walk, idle, time: 0, last: 0, running: false, started: false };
+  S = { renderer, scene, camera, canvas, host, layers, lights, rain, rv, figure, meta,
+    time: 0, last: 0, running: false, started: false,
+    ptr: new THREE.Vector2(), cam: new THREE.Vector2(), camV: new THREE.Vector2() };
   resize();
   window.addEventListener('resize', () => { clearTimeout(S.rt); S.rt = setTimeout(resize, 120); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    S.ptr.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+  }, { passive: true });
   return S;
 }
 
+/* size every layer like the photo did (object-fit: cover; object-position: center bottom), with a margin for parallax */
 function resize() {
-  const w = S.host.clientWidth, h = S.host.clientHeight;
+  const w = S.host.clientWidth, h = S.host.clientHeight, a = w / h;
   S.renderer.setSize(w, h, false);
-  S.composer.setSize(w, h);
-  S.camera.aspect = w / h;
-  const portrait = w / h < 0.9;
-  S.camBase = portrait ? new THREE.Vector3(2.9, 1.05, 6.8) : new THREE.Vector3(2.2, 0.8, 3.9);
-  S.lookBase = portrait ? new THREE.Vector3(-0.8, 2.6, -12) : new THREE.Vector3(-1.5, 1.7, -12);
-  S.fovBase = portrait ? 50 : 34;
-  S.camera.updateProjectionMatrix();
-}
-
-/* timeline (s): empty frame → walk in → slow + turn → sit → idle */
-const T_WALK = 0.9, T_STOP = 4.1, T_TURN = 4.85, T_SIT = 6.05, WALK_DIST = 4.0;
-const HIP_DROP = 0.17, SEAT_IN = 0.42;
-
-function figureAt(t, dt) {
-  const { root, d, n, seat, walk, idle, mixer } = S;
-  if (reduceMotion) t = Math.max(t, T_SIT + 1);
-  const stand = seat.clone().addScaledVector(n, -0.42);
-  const face = n.clone().add(d.clone().multiplyScalar(0.75)).normalize();
-  const yawWalk = Math.atan2(n.x, n.z), yawCity = Math.atan2(face.x, face.z);
-  let sitW = 0, walkW = 0, yaw = yawWalk, pos;
-
-  if (t < T_STOP) {
-    const u = clamp((t - T_WALK) / (T_STOP - T_WALK), 0, 1);
-    const s = u < 0.8 ? u / 0.8 * 0.86 : 0.86 + (1 - Math.pow(1 - (u - 0.8) / 0.2, 2)) * 0.14;
-    pos = stand.clone().addScaledVector(n, -WALK_DIST * (1 - s));
-    walkW = t < T_WALK ? 0 : (u < 0.8 ? 1 : 1 - (u - 0.8) / 0.2);
-    walk.timeScale = u < 0.8 ? 1 : 0.6 + 0.4 * (1 - (u - 0.8) / 0.2);
-    root.visible = t >= T_WALK - 0.05;
-  } else if (t < T_TURN) {
-    const v = easeInOut((t - T_STOP) / (T_TURN - T_STOP));
-    pos = stand.clone();
-    let dy = yawCity - yawWalk; if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI;
-    yaw = yawWalk + dy * v; root.visible = true;
-  } else {
-    const w = easeInOut((t - T_TURN) / (T_SIT - T_TURN));
-    sitW = w; yaw = yawCity; root.visible = true;
-    pos = stand.clone().addScaledVector(n, SEAT_IN * ease(w * 1.15));
-    pos.y = -HIP_DROP * w + Math.sin(w * Math.PI) * -0.04;
-  }
-  walk.setEffectiveWeight(walkW); idle.setEffectiveWeight(1 - walkW);
-  mixer.update(dt);
-
-  root.position.copy(pos);
-  root.rotation.y = yaw;
-  if (sitW > 0) sitPose(sitW, face, t);
-}
-
-/* ── world-space bone aiming: point a bone at a direction, whatever the rig's local axes ── */
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _dir = new THREE.Vector3(), _qd = new THREE.Quaternion(),
-      _qw = new THREE.Quaternion(), _qp = new THREE.Quaternion();
-function aim(bone, child, target, w) {
-  if (!bone || !child) return;
-  bone.getWorldPosition(_a); child.getWorldPosition(_b);
-  const cur = _dir.subVectors(_b, _a).normalize();
-  const want = cur.clone().lerp(target, w).normalize();
-  _qd.setFromUnitVectors(cur, want);
-  bone.getWorldQuaternion(_qw);
-  _qw.premultiply(_qd);
-  bone.parent.getWorldQuaternion(_qp);
-  bone.quaternion.copy(_qp.invert().multiply(_qw));
-  bone.updateMatrixWorld(true);
-}
-function sitPose(w, f, t) {
-  const B = S.fig.bones, up = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, 0);
-  const left = new THREE.Vector3().crossVectors(up, f).normalize();
-  const v = (...parts) => { const o = new THREE.Vector3(); for (let i = 0; i < parts.length; i += 2) o.addScaledVector(parts[i], parts[i + 1]); return o.normalize(); };
-  S.fig.model.updateMatrixWorld(true);
-  const it = Math.max(0, t - T_SIT), breath = Math.sin(it * 1.5) * 0.02;
-  // torso leans a little toward the city, breathing
-  aim(B.mixamorigSpine, B.mixamorigSpine1, v(up, 1, f, 0.32 + breath), w);
-  aim(B.mixamorigSpine2, B.mixamorigNeck, v(up, 1, f, 0.22 + breath), w);
-  aim(B.mixamorigNeck, B.mixamorigHead, v(up, 1, f, 0.38), w);
-  // legs over the edge: thighs forward, shins hanging, feet relaxed
-  for (const [s, side] of [['Left', 1], ['Right', -1]]) {
-    aim(B['mixamorig' + s + 'UpLeg'], B['mixamorig' + s + 'Leg'], v(f, 1, down, 0.14, left, 0.1 * side), w);
-    aim(B['mixamorig' + s + 'Leg'], B['mixamorig' + s + 'Foot'], v(down, 1, f, 0.18 + (side > 0 ? 0.08 : 0)), w);
-    // arms: upper arms forward and down, forearms resting toward the knees
-    aim(B['mixamorig' + s + 'Arm'], B['mixamorig' + s + 'ForeArm'], v(down, 0.85, f, 0.45, left, 0.16 * side), w);
-    aim(B['mixamorig' + s + 'ForeArm'], B['mixamorig' + s + 'Hand'], v(f, 0.9, down, 0.38, left, -0.08 * side), w);
-  }
-  // a slow look over the city once settled
-  if (B.mixamorigHead && it > 0) B.mixamorigHead.rotateY((0.2 * Math.sin(it * 0.21) + 0.05 * Math.sin(it * 0.63)) * ease(it));
+  S.camera.aspect = a; S.camera.updateProjectionMatrix();
+  const visH = 2 * REF * Math.tan(THREE.MathUtils.degToRad(S.camera.fov / 2)), visW = visH * a;
+  const over = 1.06;                                  // headroom so edges never show while panning
+  let pw, ph;
+  if (a > ASPECT) { pw = visW * over; ph = pw / ASPECT; } else { ph = visH * over; pw = ph * ASPECT; }
+  const cy = -visH / 2 + ph / 2 - (ph - visH) * 0.0 - (over - 1) * visH * 0.5;  // bottom-anchored
+  // on narrow screens, slide the crop toward him (the photo's centred crop cut him off)
+  const figU = ((S.meta.figure.x0 + S.meta.figure.x1) / 2) / IMG_W;
+  const slack = Math.max(0, (pw - visW) / 2);
+  const cx = a < 1 ? clamp(-(figU - 0.5) * pw, -slack, slack) * 0.92 : 0;
+  const place = (m, depth, sx = 1, sy = 1, dy = 0) => {
+    const k = depth / REF;
+    m.scale.set(pw * k * sx, ph * k * sy, 1);
+    m.position.set(cx * k, (cy + dy) * k, -depth);
+  };
+  const L = S.layers;
+  place(L.sky, DEPTH.sky, 1.15, 1.15);
+  place(L.city, DEPTH.city);
+  place(L.ledge, DEPTH.ledge);
+  place(L.figure, DEPTH.figure);
+  place(L.mistFar, DEPTH.mistFar, 1.3, 0.34, -ph * 0.36);
+  place(L.mistNear, DEPTH.mistNear, 1.3, 0.22, -ph * 0.47);
+  S.lights.material.uniforms.uPx.value = S.renderer.getPixelRatio() * Math.max(0.6, Math.min(1.4, w / 1600));
 }
 
 function frame(now) {
@@ -449,47 +203,51 @@ function frame(now) {
   S.time += dt;
   const t = S.time;
 
-  figureAt(t, dt);
-
-  const push = reduceMotion ? 1 : easeInOut(clamp(t / 22, 0, 1));
+  // camera: follows the pointer on a spring; on touch it drifts slowly by itself
+  const target = reduceMotion ? new THREE.Vector2() : (coarse ? new THREE.Vector2(Math.sin(t * 0.17) * 0.6, Math.sin(t * 0.11) * 0.3) : S.ptr);
+  const k = 18, c = 2 * 0.9 * Math.sqrt(k);
+  S.camV.x += (k * (target.x - S.cam.x) - c * S.camV.x) * dt; S.camV.y += (k * (target.y - S.cam.y) - c * S.camV.y) * dt;
+  S.cam.x += S.camV.x * dt; S.cam.y += S.camV.y * dt;
+  const push = reduceMotion ? 0 : Math.min(1, t / 24);                  // slow push-in, about 4%
   const cam = S.camera;
-  cam.position.copy(S.camBase).add(new THREE.Vector3(0, Math.sin(t * 0.25) * 0.01, -0.35 * push));
-  cam.fov = S.fovBase * (1 - 0.04 * push); cam.updateProjectionMatrix();
-  cam.lookAt(S.lookBase);
-  if (S.debugCam) { cam.position.copy(S.debugCam[0]); cam.fov = 30; cam.updateProjectionMatrix(); cam.lookAt(S.debugCam[1]); }
+  cam.position.set(S.cam.x * 0.22, -S.cam.y * 0.1, -push * 0.4);
+  cam.lookAt(S.cam.x * 0.22 * 0.4, -S.cam.y * 0.1 * 0.4, -REF);
+
+  // breathing and a slow head drift
+  const fu = S.figure.material.uniforms;
+  fu.uBreath.value = reduceMotion ? 0 : 0.0065 * (0.5 + 0.5 * Math.sin(t * 1.35));
+  fu.uHead.value = reduceMotion ? 0 : 0.0016 * Math.sin(t * 0.23) + 0.0006 * Math.sin(t * 0.71);
+
+  S.layers.mistFar.material.uniforms.uOff.value = (t * 0.006) % 1;
+  S.layers.mistNear.material.uniforms.uOff.value = (t * 0.011) % 1;
+  S.lights.material.uniforms.uTime.value = t;
 
   const rp = S.rain.geometry.attributes.position.array;
   for (let i = 0; i < S.rv.length; i++) {
     const o = i * 6, fall = S.rv[i] * dt;
     rp[o + 1] -= fall; rp[o + 4] -= fall;
-    if (rp[o + 4] < 0) { rp[o + 1] += 9; rp[o + 4] += 9; }
+    if (rp[o + 4] < -2.6) { rp[o + 1] += 5.2; rp[o + 4] += 5.2; }
   }
-  S.rain.geometry.attributes.position.needsUpdate = true;
-  S.mists.forEach((m, k) => { m.position.x += dt * (0.6 + k * 0.25); if (m.position.x > S.seat.x + 120) m.position.x -= 240; });
-  S.city.beam.rotation.z = 0.32 + Math.sin(t * 0.18) * 0.28;
-  S.city.beam.rotation.x = -0.12 + Math.sin(t * 0.11) * 0.08;
+  if (S.rv.length) S.rain.geometry.attributes.position.needsUpdate = true;
 
-  S.composer.render();
+  S.renderer.render(S.scene, cam);
   if (!S.started) { S.started = true; S.host.classList.add('ln-bg--3d'); }
   requestAnimationFrame(frame);
 }
 function start() { if (S && !S.running) { S.running = true; S.last = 0; requestAnimationFrame(frame); } }
 
 window.HomeScene = {
-  replay() { if (S) { S.time = 0; start(); } },
   _seek(t) { if (S) S.time = t; },
-  _debugCam(p, l) { if (S) S.debugCam = p ? [new THREE.Vector3(...p), new THREE.Vector3(...l)] : null; }
+  _pointer(x, y) { if (S) S.ptr.set(x, y); }
 };
 
-function boot() {
+async function boot() {
   const host = document.querySelector('#page-home .ln-bg-img');
   if (!host) return;
-  new GLTFLoader().load('/home/models/soldier.glb', (gltf) => {
-    if (!init(host, gltf)) return;
-    start();
-    const home = document.getElementById('page-home');
-    new MutationObserver(() => { if (!home.classList.contains('sp-away')) start(); }).observe(home, { attributes: true, attributeFilter: ['class'] });
-  }, undefined, () => { /* keep the photograph */ });
+  try { if (!(await init(host))) return; } catch (e) { return; }     // keep the photograph
+  start();
+  const home = document.getElementById('page-home');
+  new MutationObserver(() => { if (!home.classList.contains('sp-away')) start(); }).observe(home, { attributes: true, attributeFilter: ['class'] });
 }
 if (document.readyState === 'complete') setTimeout(boot, 150);
 else window.addEventListener('load', () => setTimeout(boot, 150));

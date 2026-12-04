@@ -18,7 +18,7 @@ export default function Blockers() {
   const totalPerDay = blocked.reduce((s, x) => s + x.perDay, 0);
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
+    <div className="px-8 py-7 space-y-4 max-w-[1600px] mx-auto">
       <ModuleHeader title="Deal Blocker Centre" sub="Every stuck deal in one queue, ranked by what waiting costs, with the actor type that owns the unblock." />
 
       <div className="grid grid-cols-6 gap-3">

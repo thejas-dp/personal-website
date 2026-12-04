@@ -82,8 +82,8 @@ export default function Inbox() {
     task?.evidence ?? (task?.autonomyAction === 'approve_concession' ? events.find((e) => e.autonomyAction === 'concession_recommendation')?.evidence : undefined);
 
   return (
-    <div className="p-5 grid grid-cols-[360px_minmax(0,1fr)] gap-4 max-w-[1600px] mx-auto">
-      <div className="space-y-4">
+    <div className="px-8 py-7 grid grid-cols-[360px_minmax(0,1fr)] gap-5 max-w-[1600px] mx-auto">
+      <div className="space-y-5">
         <Card title={task && !allowed ? `Waiting on ${owner?.name}` : "Waiting for you"}>
           {task && t ? (
             <button className="w-full text-left rounded-lg border-2 border-human/50 bg-[#FFFBEB] p-3 space-y-1.5">
@@ -133,7 +133,7 @@ export default function Inbox() {
       <div>
         {task && t ? (
           <Card title="Task detail">
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="flex items-start gap-3">
                 <div className="flex-1">
                   <h1 className="text-[20px] font-semibold">{t.kind}</h1>
@@ -180,7 +180,7 @@ export default function Inbox() {
               {!allowed && owner ? (
                 <Callout tone="warn">
                   <Lock size={12} className="inline mr-1" />
-                  <span className="font-medium">Waiting on {owner.name} ({owner.role.toLowerCase()}).</span> Your role cannot {PERMISSION_LABEL[permissionFor(task)].toLowerCase()}, so the buttons are hidden for you.
+                  <span className="font-medium">Waiting on {owner.name} ({owner.role.split(',')[0].toLowerCase()}).</span> This step needs the permission “{PERMISSION_LABEL[permissionFor(task)].toLowerCase()}”, which your role does not have, so you can see it but not act on it.
                   <button className="btn !py-1 ml-2" onClick={() => setPersona(owner.id)}>Switch to {owner.name.split(' ')[0]}</button>
                 </Callout>
               ) : (

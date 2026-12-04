@@ -51,7 +51,11 @@ export function similarity(a: string, b: string) {
 
 export const DUPLICATE_THRESHOLD = 0.85;
 
-export function runLeadRules(input: NewLeadInput, repLoad: (r: Rep) => number) {
+export function runLeadRules(
+  input: NewLeadInput,
+  repLoad: (r: Rep) => number,
+  existing: { companies: string[]; contacts: { email: string; name: string }[] } = { companies: DEALS.map((d) => d.company), contacts: CONTACTS },
+) {
   const results: RuleResult[] = [];
 
   // 1. Field checks
@@ -69,13 +73,13 @@ export function runLeadRules(input: NewLeadInput, repLoad: (r: Rep) => number) {
   if (problems.length) return { results, saved: false as const };
 
   // 2. Duplicate check
-  const companies = DEALS.map((d) => d.company);
+  const companies = existing.companies;
   let best = { name: '', score: 0 };
   for (const c of companies) {
     const s = similarity(input.company, c);
     if (s > best.score) best = { name: c, score: s };
   }
-  const emailHit = input.email && CONTACTS.find((c) => c.email.toLowerCase() === input.email.toLowerCase());
+  const emailHit = input.email && existing.contacts.find((c) => c.email.toLowerCase() === input.email.toLowerCase());
   if (best.score >= DUPLICATE_THRESHOLD || emailHit) {
     results.push({
       rule: 'Duplicate check',

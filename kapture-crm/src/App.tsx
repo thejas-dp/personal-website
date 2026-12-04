@@ -12,6 +12,10 @@ import Blockers from './pages/modules/Blockers';
 import Onboarding from './pages/modules/Onboarding';
 import Coaching from './pages/modules/Coaching';
 import Mobile from './pages/modules/Mobile';
+import Pipeline from './pages/crm/Pipeline';
+import Contacts from './pages/crm/Contacts';
+import Companies from './pages/crm/Companies';
+import Tasks from './pages/crm/Tasks';
 
 export default function App() {
   return (
@@ -19,6 +23,10 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/lead" element={<Lead />} />
+        <Route path="/pipeline" element={<Pipeline />} />
+        <Route path="/contacts" element={<Contacts />} />
+        <Route path="/companies" element={<Companies />} />
+        <Route path="/tasks" element={<Tasks />} />
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/autonomy" element={<Autonomy />} />
         <Route path="/notes" element={<Notes />} />

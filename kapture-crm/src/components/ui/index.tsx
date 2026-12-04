@@ -98,12 +98,30 @@ export function Card({ title, right, children, className = '' }: { title?: React
   return (
     <section className={`card ${className}`}>
       {title && (
-        <header className="flex items-center justify-between px-4 pt-3 pb-2">
+        <header className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
           <h2 className="label">{title}</h2>
           {right}
         </header>
       )}
-      <div className="px-4 pb-4">{children}</div>
+      <div className={`px-6 pb-6 ${title ? '' : 'pt-5'}`}>{children}</div>
     </section>
+  );
+}
+
+/** Thick horizontal bar with the value in a pill at the end of the fill. */
+export function Bar({ label, value, max, display, color = '#3BB273', sub }: { label: string; value: number; max: number; display: string; color?: string; sub?: string }) {
+  const w = max > 0 ? Math.max(6, Math.min(100, (value / max) * 100)) : 0;
+  return (
+    <div className="grid grid-cols-[minmax(110px,40%)_1fr] items-center gap-3">
+      <div className="text-[13.5px] leading-snug min-w-0">
+        <div className="truncate">{label}</div>
+        {sub && <div className="text-[12px] text-muted truncate">{sub}</div>}
+      </div>
+      <div className="h-7 rounded-full bg-[#F0F1ED] relative" role="img" aria-label={`${label}: ${display}`}>
+        <div className="h-full rounded-full flex items-center justify-end pr-1 transition-all" style={{ width: `${w}%`, minWidth: value > 0 ? 64 : 0, background: color }}>
+          <span className="rounded-full bg-[#17302A] text-white text-[11.5px] font-semibold tnum px-2 leading-5 whitespace-nowrap">{display}</span>
+        </div>
+      </div>
+    </div>
   );
 }

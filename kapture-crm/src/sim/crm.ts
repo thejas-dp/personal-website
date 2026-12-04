@@ -7,6 +7,7 @@ import type { Deal } from '../data/org';
 import { REPS } from '../data/org';
 import type { StageId } from './types';
 import { useDeals } from './intel';
+import { useSampleData } from './sampleStore';
 
 // Base-CRM state a person changes in this session: new leads, stage moves, logged activity, finished tasks.
 interface CrmState {
@@ -21,6 +22,8 @@ interface CrmState {
   tasks: CrmTask[];
   doneTasks: string[];
   hiddenIntros: string[];
+  openDealId: string | null;
+  openDeal: (id: string | null) => void;
   addLead: (deal: Deal, contact: Contact, company: CompanyInfo, extraTasks: CrmTask[], activity: Activity) => void;
   moveStage: (dealId: string, stage: StageId | 'won') => void;
   logActivity: (a: Omit<Activity, 'id' | 'order'>) => void;
@@ -42,6 +45,8 @@ export const useCrm = create<CrmState>((set, get) => ({
   tasks: [],
   doneTasks: [],
   hiddenIntros: [],
+  openDealId: null,
+  openDeal: (openDealId) => set({ openDealId }),
   addLead: (deal, contact, company, extraTasks, activity) =>
     set((s) => ({
       newDeals: [deal, ...s.newDeals],
@@ -103,20 +108,24 @@ export function useScopedReps() {
 
 export function useContacts() {
   const added = useCrm((s) => s.newContacts);
-  return useMemo(() => [...added, ...CONTACTS], [added]);
+  const extra = useSampleData().contacts;
+  return useMemo(() => [...added, ...CONTACTS, ...extra], [added, extra]);
 }
 
 export function useCompanyInfo() {
   const added = useCrm((s) => s.newCompanies);
-  return useMemo(() => [...added, ...COMPANY_INFO], [added]);
+  const extra = useSampleData().companies;
+  return useMemo(() => [...added, ...COMPANY_INFO, ...extra], [added, extra]);
 }
 
 export function useActivities() {
   const added = useCrm((s) => s.activities);
-  return useMemo(() => [...added, ...ACTIVITIES], [added]);
+  const extra = useSampleData().activities;
+  return useMemo(() => [...added, ...ACTIVITIES, ...extra], [added, extra]);
 }
 
 export function useTasks() {
   const added = useCrm((s) => s.tasks);
-  return useMemo(() => [...added, ...TASKS], [added]);
+  const extra = useSampleData().tasks;
+  return useMemo(() => [...added, ...TASKS, ...extra], [added, extra]);
 }

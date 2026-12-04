@@ -52,9 +52,9 @@ export default function Coaching() {
   const cur = rows.find((x) => x.r.id === sel)!;
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
+    <div className="px-8 py-7 space-y-5 max-w-[1600px] mx-auto">
       <ModuleHeader title="Coaching" sub="For managers: rules spot the pattern, an agent drafts a talking point, the manager decides what to say. No rep scoring." />
-      <div className="grid grid-cols-[minmax(0,1fr)_420px] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_420px] gap-5">
         <Card title="Signals by rep">
           <table className="w-full text-[13px]">
             <thead><tr className="text-left text-xs text-muted"><th className="py-2 font-medium">Rep</th><th className="py-2 font-medium">Strengths</th><th className="py-2 font-medium">Worth a conversation</th></tr></thead>
@@ -72,7 +72,7 @@ export default function Coaching() {
             </tbody>
           </table>
         </Card>
-        <aside className="space-y-4">
+        <aside className="space-y-5">
           <Card title={`Talking points · ${cur.r.name}`} right={<Illustrative />}>
             <div className="flex items-center gap-1.5 mb-2"><ActorTag actor="rule" size="sm" /><span className="text-xs text-muted">detects</span><ActorTag actor="agent" size="sm" /><span className="text-xs text-muted">drafts</span><ActorTag actor="human" size="sm" /><span className="text-xs text-muted">decides</span></div>
             <p className="text-[13px] leading-relaxed">{note(cur.r, cur.s, deals)}</p>

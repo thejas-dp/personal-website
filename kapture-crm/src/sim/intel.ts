@@ -4,6 +4,7 @@ import { formatINR, scenario } from '../config/scenario';
 import { livePlan, type PlanParams } from './plan';
 import { DEALS, REPS, ZONES, type Deal, type Rep, type ZoneId } from '../data/org';
 import { useBlocked, useRecord } from './hooks';
+import { useSampleData } from './sampleStore';
 import { valueAtRiskPerDay } from './cost';
 import type { LeadRecord } from './types';
 
@@ -47,10 +48,11 @@ export function useDeals(): Deal[] {
   const rec = useRecord();
   const blocked = useBlocked();
   const gate = blocked?.kind === 'gate';
+  const extra = useSampleData().deals;
   return useMemo(() => {
     const demo = rec.stage === 'capture' && rec.state === 'New' ? null : demoDeal(rec, gate);
-    return demo ? [demo, ...DEALS] : DEALS;
-  }, [rec, gate]);
+    return demo ? [demo, ...DEALS, ...extra] : [...DEALS, ...extra];
+  }, [rec, gate, extra]);
 }
 
 export const repById = (id: string) => REPS.find((r) => r.id === id) as Rep;
@@ -185,13 +187,14 @@ export function statement(rep: Rep, deals: Deal[], demoCommissionApproved: boole
 }
 
 /** Template-written explanation of a rules-engine result. The numbers come from the engine, not the text. */
-export function explainCommission(l: CommissionLine, repName: string, p: PlanParams = livePlan()) {
-  const first = repName.split(' ')[0];
-  const parts = [`${l.deal.company} took a loan of ${formatINR(l.deal.ask)}. You earn ${p.baseRatePct}% of that as base: ${formatINR(l.base)}.`];
+export function explainCommission(l: CommissionLine, repName: string, p: PlanParams = livePlan(), asYou = false) {
+  const first = asYou ? 'You' : repName.split(' ')[0];
+  const was = asYou ? 'were' : 'was';
+  const parts = [`${l.deal.company} took a loan of ${formatINR(l.deal.ask)}. The base is ${p.baseRatePct}% of that: ${formatINR(l.base)}.`];
   parts.push(
     l.accelerator
-      ? `${first} was already at ${Math.round(l.attainmentBefore * 100)}% of quota when it closed (bonus starts at ${p.acceleratorThresholdPct}%), so a ${p.acceleratorPct}% bonus adds ${formatINR(l.accelerator)}.`
-      : `${first} was at ${Math.round(l.attainmentBefore * 100)}% of quota before this deal, below the ${p.acceleratorThresholdPct}% bonus line, so no bonus.`,
+      ? `${first} ${was} already at ${Math.round(l.attainmentBefore * 100)}% of quota when it closed (bonus starts at ${p.acceleratorThresholdPct}%), so a ${p.acceleratorPct}% bonus adds ${formatINR(l.accelerator)}.`
+      : `${first} ${was} at ${Math.round(l.attainmentBefore * 100)}% of quota before this deal, below the ${p.acceleratorThresholdPct}% bonus line, so no bonus.`,
   );
   parts.push(
     l.concessionAdj

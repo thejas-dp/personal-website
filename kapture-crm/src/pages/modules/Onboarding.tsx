@@ -14,10 +14,10 @@ export default function Onboarding() {
   const avg = accepted.length ? accepted.reduce((s, d) => s + d.onboarding!.acceptedDay!, 0) / accepted.length : 0;
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
+    <div className="px-8 py-7 space-y-5 max-w-[1600px] mx-auto">
       <ModuleHeader title="Onboarding Queue" sub="Won deals arrive with a packet built from the record. A rule blocks incomplete packets; a named person accepts complete ones." />
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-5">
         <div className="card p-4"><Stat label="Won deals in handoff" value={String(won.length)} /></div>
         <div className="card p-4"><Stat label="Blocked by completeness gate" value={String(blocked.length)} tone={blocked.length ? '#B91C1C' : undefined} /></div>
         <div className="card p-4"><Stat label="Awaiting owner acceptance" value={String(waiting.length)} tone={waiting.length ? '#B45309' : undefined} /></div>
@@ -68,7 +68,7 @@ export default function Onboarding() {
         {!won.some((d) => d.demo) && <p className="text-xs text-muted mt-2">Menon Agro Traders joins this queue when the simulation reaches Closed-Won. <Link to="/lead" className="text-accent underline">Play it on Lead 360</Link>.</p>}
       </Card>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-5">
         <Callout><span className="inline-flex gap-1.5 items-center mb-1"><ActorTag actor="agent" size="sm" /></span><br />Compiles the packet: commitments, concession terms, documents, risks.</Callout>
         <Callout><span className="inline-flex gap-1.5 items-center mb-1"><ActorTag actor="rule" size="sm" /></span><br />Blocks the handoff if any commitment lacks an owner or a document is missing.</Callout>
         <Callout><span className="inline-flex gap-1.5 items-center mb-1"><ActorTag actor="human" size="sm" /></span><br />The onboarding owner accepts, and accountability moves to a named person. Support context is seeded (illustrative stub).</Callout>

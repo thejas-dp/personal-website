@@ -20,7 +20,7 @@ export default function Mobile() {
   const forPriya = task && (blocked.event.actorName === scenario.people.rep.name || (blocked.event.actor !== 'human' && !(blocked.event.autonomyAction && isLocked(blocked.event.autonomyAction))));
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
+    <div className="px-8 py-7 space-y-4 max-w-[1600px] mx-auto">
       <ModuleHeader title="Mobile companion" sub="The rep’s day on a phone: one next action, deals ranked by cost of waiting, and what they have earned. Same record, smaller screen." />
       <div className="flex gap-8 items-start">
         <div className="w-[340px] h-[660px] shrink-0 rounded-[40px] border-[10px] border-ink bg-bg overflow-hidden shadow-xl flex flex-col" role="img" aria-label="Phone preview of the rep's brief">

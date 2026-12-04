@@ -8,7 +8,7 @@ const TABS = ['Overview', 'AI vs rules', 'Evidence and assumptions', 'What I’d
 export default function Notes() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Overview');
   return (
-    <div className="p-5 max-w-5xl mx-auto space-y-4">
+    <div className="px-8 py-7 max-w-5xl mx-auto space-y-4">
       <div>
         <h1 className="text-[20px] font-semibold">Product notes</h1>
         <p className="text-[13px] text-muted">Written to be read without a presenter.</p>

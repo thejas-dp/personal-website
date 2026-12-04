@@ -15,7 +15,7 @@ const SERIES = [
 function ZoneBars({ rows }: { rows: ForecastRow[] }) {
   const max = Math.max(...rows.map((r) => Math.max(r.quota, r.committed, r.predicted)));
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {rows.map((r) => (
         <div key={r.key}>
           <div className="flex justify-between text-[13px] mb-1">
@@ -35,7 +35,7 @@ function ZoneBars({ rows }: { rows: ForecastRow[] }) {
           </div>
         </div>
       ))}
-      <div className="flex gap-4 text-xs text-muted pt-1">
+      <div className="flex gap-5 text-xs text-muted pt-1">
         {SERIES.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />{s.label}</span>
         ))}
@@ -58,10 +58,10 @@ export default function Forecast() {
   const selected = open.find((x) => x.d.id === (sel ?? open[0]?.d.id));
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
+    <div className="px-8 py-7 space-y-5 max-w-[1600px] mx-auto">
       <ModuleHeader title="Forecast" sub="Three numbers, kept separate so trust can be audited. The AI number never overwrites the human commit." />
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-5">
         {SERIES.map((s) => (
           <div key={s.key} className="card p-4">
             <div className="flex items-center justify-between">
@@ -79,7 +79,7 @@ export default function Forecast() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5">
         <Card title="By zone" right={<SimBadge />}>
           <ZoneBars rows={rows} />
         </Card>
@@ -105,7 +105,7 @@ export default function Forecast() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_360px] gap-5">
         <Card title="Open deals by expected value">
           <table className="w-full text-[13px]">
             <thead>

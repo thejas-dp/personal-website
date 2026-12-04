@@ -82,7 +82,7 @@ function TimelineItem({ e, meta }: { e: SimEvent; meta?: AppliedMeta }) {
         </div>
         <h3 className="mt-1.5 font-medium text-[14px]">{e.title}</h3>
         <p className="text-[13px] text-muted mt-0.5">{e.detail}</p>
-        <div className="flex items-center gap-4 mt-2">
+        <div className="flex items-center gap-5 mt-2">
           {e.confidence !== undefined && <ConfidenceBar value={e.confidence} />}
           <Popover label="Why this actor?" trigger="Why this actor?">
             <span className="block label mb-1">Why {e.actor === 'system' ? 'an external event' : `a ${e.actor}`}</span>
@@ -132,8 +132,8 @@ export default function Lead() {
   }, [cursor]);
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
-      <section className="card p-4 space-y-4">
+    <div className="px-8 py-7 space-y-5 max-w-[1600px] mx-auto">
+      <section className="card p-4 space-y-5">
         <div className="flex items-start gap-6">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -160,9 +160,9 @@ export default function Lead() {
         <StageTracker stage={rec.stage} done={cursor >= events.length} />
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] gap-4">
-        <div className="space-y-4 min-w-0">
-          <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] gap-5">
+        <div className="space-y-5 min-w-0">
+          <div className="grid grid-cols-2 gap-5">
             <Card title="Next best action" className={blocked ? 'ring-2 ring-human/40' : ''}><NextBestAction /></Card>
             <Card title="Cost of waiting">
               <CostOfWaiting value={risk} />
@@ -201,7 +201,7 @@ export default function Lead() {
           </Card>
         </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-5">
           <Card title="Lead record">
             {Object.keys(rec.fields).length === 0 ? (
               <p className="text-[13px] text-muted">Fields appear as actors write them. Each shows its source and writer.</p>

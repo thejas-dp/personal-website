@@ -57,8 +57,8 @@ export function PersonaSwitcher() {
   const [access, setAccess] = useState(false);
   if (!p) return null;
   return (
-    <div className="border-t border-line p-2 relative">
-      <button className="w-full flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-bg text-left" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Switch person">
+    <div className="relative bg-white rounded-2xl shadow-[0_1px_2px_rgba(28,35,33,.05)] p-1.5">
+      <button className="w-full flex items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-bg text-left" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Switch person">
         <span className={`h-8 w-8 shrink-0 rounded-full grid place-items-center font-semibold text-xs ${p.id === 'evaluator' ? 'bg-ink text-white' : 'bg-accent-soft text-accent'}`}>{p.id === 'evaluator' ? <ShieldCheck size={15} /> : initials(p.name)}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] font-medium truncate">{p.name}</span>
@@ -66,9 +66,9 @@ export function PersonaSwitcher() {
         </span>
         <ChevronsUpDown size={14} className="text-muted" />
       </button>
-      <button className="text-xs text-accent px-2 underline" onClick={() => setAccess(true)}>What can I do?</button>
+      <button className="text-[12.5px] text-accent px-2 pb-1 hover:underline" onClick={() => setAccess(true)}>What can I do here?</button>
       {open && (
-        <div className="absolute bottom-full left-2 right-2 mb-1 card shadow-xl p-1 z-30" role="menu">
+        <div className="absolute top-full left-0 right-0 mt-1 card shadow-xl p-1.5 z-30" role="menu">
           {PERSONAS.map((x) => (
             <button key={x.id} role="menuitem" className="w-full flex items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] hover:bg-bg" onClick={() => { setPersona(x.id); setOpen(false); navigate(x.home); }}>
               <span className="flex-1"><span className="font-medium">{x.name}</span><span className="block text-xs text-muted">{x.role}</span></span>

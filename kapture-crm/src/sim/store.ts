@@ -210,7 +210,7 @@ export const useSim = create<SimState>((set, get) => ({
         dial: { ...s.dial, [a]: next },
       });
       get().toast(
-        `Error budget spent: ${count} of the last ${window} “${label}” actions were overridden. Demoted to ${LEVEL_LABELS[next]}. Autonomy is earned and revocable.`,
+        `People overruled the AI on “${label}” ${count} times in the last ${window} tries, so it now only does: ${LEVEL_LABELS[next].toLowerCase()}. The AI earns freedom and can lose it.`,
         'warn',
       );
     } else {

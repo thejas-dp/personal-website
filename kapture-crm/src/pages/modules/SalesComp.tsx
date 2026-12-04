@@ -8,6 +8,7 @@ import { useAllDeals, usePersona, useScopedReps } from '../../sim/crm';
 import { diffPlans, FIELD_LABEL, formatField, usePlan, type PlanParams } from '../../sim/plan';
 import { simulatePlan, type PlanCheck } from '../../sim/planCheck';
 import { ActorTag, Callout, Card, Illustrative, SimBadge } from '../../components/ui';
+import { can } from '../../config/personas';
 import { ModuleHeader, Stat, pct } from './common';
 
 type Tab = 'plan' | 'earnings' | 'team' | 'edit';
@@ -33,7 +34,7 @@ export default function SalesComp() {
   ];
 
   return (
-    <div className="p-5 space-y-4 max-w-[1400px] mx-auto">
+    <div className="px-8 py-7 space-y-5 max-w-[1400px] mx-auto">
       <ModuleHeader
         title={isRep ? 'My incentives' : 'Incentives'}
         sub={
@@ -87,7 +88,7 @@ function PlanExplainer({ s, isRep }: { s: Stmt; isRep: boolean }) {
   const approver = disc <= AUTHORITY_MATRIX[0].maxPct ? 'no one: you can give this yourself' : disc <= AUTHORITY_MATRIX[1].maxPct ? `${AUTHORITY_MATRIX[1].person} (${AUTHORITY_MATRIX[1].role.toLowerCase()})` : `${AUTHORITY_MATRIX[2].person} (${AUTHORITY_MATRIX[2].role.toLowerCase()})`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {live.version > 1 && (
         <Callout tone="warn">
           <span className="font-medium">The plan changed (version {live.version}).</span> {live.publishedBy} published it{live.note ? `: “${live.note}”` : '.'}
@@ -95,7 +96,7 @@ function PlanExplainer({ s, isRep }: { s: Stmt; isRep: boolean }) {
         </Callout>
       )}
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-5">
         <Rule n="1" title={`${You} earn ${formatINR(p.baseRatePct * 1000)} for every ₹1 lakh of loan ${isRep ? 'you close' : 'closed'}.`}>
           That is {p.baseRatePct}% of the loan amount. A ₹15 lakh loan pays {formatINR(15 * p.baseRatePct * 1000)}.
         </Rule>
@@ -117,9 +118,9 @@ function PlanExplainer({ s, isRep }: { s: Stmt; isRep: boolean }) {
       </div>
       {p.capPerRep > 0 && <Callout>Payouts stop at {formatINR(p.capPerRep)} a month per rep.</Callout>}
 
-      <div className="grid grid-cols-[minmax(0,1fr)_380px] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_380px] gap-5">
         <Card title="Try it: what would this deal pay?" right={<ActorTag actor="rule" />}>
-          <div className="grid grid-cols-3 gap-4 text-[13px]">
+          <div className="grid grid-cols-3 gap-5 text-[13px]">
             <label className="block">
               <span className="text-muted">Deal</span>
               <select className="btn w-full mt-1" value={dealId} onChange={(e) => { setDealId(e.target.value); const d = open.find((x) => x.id === e.target.value); if (d) setAmount(d.ask); }} aria-label="Deal">
@@ -148,7 +149,7 @@ function PlanExplainer({ s, isRep }: { s: Stmt; isRep: boolean }) {
         </Card>
         <Card title="The same thing, in a sentence" right={<Illustrative />}>
           <div className="flex items-center gap-1.5 mb-2"><ActorTag actor="agent" /><span className="text-xs text-muted">writes the words; the numbers come from the rule</span></div>
-          <p className="text-[13px] leading-relaxed">{explain(line, s.rep.name, p)}</p>
+          <p className="text-[13px] leading-relaxed">{explain(line, s.rep.name, p, isRep)}</p>
           <div className="border-t border-line mt-3 pt-3 text-[13px] space-y-1.5">
             <div className="flex items-center gap-2"><ActorTag actor="human" /><span>Your manager approves each payout.</span></div>
             <p className="text-xs text-muted">Think a number is wrong? Dispute it from the statement. The calculation reopens with every step shown.</p>
@@ -179,10 +180,10 @@ function Earnings({ s }: { s: Stmt }) {
   const [lineId, setLineId] = useState<string | null>(null);
   const line = s.lines.find((l) => l.deal.id === lineId) ?? s.lines.find((l) => l.deal.demo) ?? s.lines[0];
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_380px] gap-4">
-      <div className="space-y-4 min-w-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_380px] gap-5">
+      <div className="space-y-5 min-w-0">
         <Card title={`${s.rep.name}, this month`} right={<SimBadge />}>
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-4 gap-5">
             <Stat label="Loans closed" value={formatINR(s.disbursed)} sub={`target ${formatINR(s.rep.quota)}`} />
             <Stat label="Of target" value={pct(s.attainment)} tone={s.attainment * 100 >= p.acceleratorThresholdPct ? '#15803D' : '#B45309'} />
             <Stat label="Earned (approved)" value={formatINR(s.earned)} tone="#0F766E" sub={s.pending ? `+ ${formatINR(s.pending)} waiting for approval` : undefined} />
@@ -230,7 +231,7 @@ function Earnings({ s }: { s: Stmt }) {
           {line ? (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-1.5"><ActorTag actor="rule" /><span className="text-xs text-muted">calculates</span><ActorTag actor="agent" /><span className="text-xs text-muted">explains</span><ActorTag actor="human" /><span className="text-xs text-muted">approves</span></div>
-              <p className="text-[13px] leading-relaxed">{explain(line, s.rep.name, p)}</p>
+              <p className="text-[13px] leading-relaxed">{explain(line, s.rep.name, p, usePersona()?.scope === 'own')}</p>
               <p className="text-xs text-muted">The AI only describes the numbers. It cannot change them.</p>
             </div>
           ) : (
@@ -287,7 +288,8 @@ function CheckIcon({ o }: { o: PlanCheck['outcome'] }) {
 
 function PlanEditor() {
   const persona = usePersona();
-  const { live, draft, setDraft, resetDraft, publish, history } = usePlan();
+  const { live, draft, setDraft, resetDraft, publish, history, pending, submit, approve, sendBack } = usePlan();
+  const mayPublish = can(persona, 'plan.publish');
   const reps = useScopedReps();
   const deals = useAllDeals();
   const rec = useRecord();
@@ -300,10 +302,10 @@ function PlanEditor() {
   const delta = sim.totalDraft - sim.totalLive;
 
   return (
-    <div className="grid grid-cols-[360px_minmax(0,1fr)] gap-4 items-start">
+    <div className="grid grid-cols-[360px_minmax(0,1fr)] gap-5 items-start">
       <Card title="1. Edit a draft" right={<button className="btn !py-1 text-xs" onClick={() => { resetDraft(); setAck(false); }} disabled={!changes.length}><RotateCcw size={12} />Undo changes</button>}>
         <p className="text-xs text-muted mb-3">Reps keep seeing version {live.version} until you publish. Nothing here touches real pay.</p>
-        <div className="space-y-4">
+        <div className="space-y-5">
           {FIELDS.map((f) => {
             const changed = draft[f.k] !== live.params[f.k];
             return (
@@ -320,9 +322,9 @@ function PlanEditor() {
         </div>
       </Card>
 
-      <div className="space-y-4 min-w-0">
+      <div className="space-y-5 min-w-0">
         <Card title="2. See what it does to pay" right={<SimBadge />}>
-          <div className="grid grid-cols-3 gap-4 mb-3">
+          <div className="grid grid-cols-3 gap-5 mb-3">
             <Stat label="Team payout now" value={formatINR(sim.totalLive)} sub={`version ${live.version}`} />
             <Stat label="With your draft" value={formatINR(sim.totalDraft)} tone={delta > 0 ? '#B45309' : delta < 0 ? '#0F766E' : undefined} sub={delta ? `${delta > 0 ? '+' : ''}${formatINR(delta)}` : 'no change'} />
             <Stat label="As % of business" value={`${sim.business ? ((sim.totalDraft / sim.business) * 100).toFixed(2) : '0'}%`} sub={`of ${formatINR(sim.business)} closed or committed`} />
@@ -341,7 +343,7 @@ function PlanEditor() {
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-muted mt-2">Uses this month's closed and committed deals. Pay includes approved, waiting and likely payouts.</p>
+          <p className="text-[12.5px] text-muted mt-3 leading-relaxed">Pay counts deals already closed plus deals each rep has promised for this month. The bonus applies only to deals closed after a rep passes the target, so a rep with big promised deals can earn more than one who is already past target.</p>
         </Card>
 
         <Card title="3. Check it is safe" right={<ActorTag actor="rule" />}>
@@ -354,15 +356,29 @@ function PlanEditor() {
             ))}
           </ul>
           <p className="text-xs text-muted mt-3">
-            {sim.fails ? `${sim.fails} check${sim.fails > 1 ? 's' : ''} failed: fix ${sim.fails > 1 ? 'them' : 'it'} before publishing.` : sim.warns ? `All required checks pass. ${sim.warns} warning${sim.warns > 1 ? 's' : ''} to read.` : 'Everything checks out.'} Limits are assumptions in <code>sim/plan.ts</code>.
+            {sim.fails ? `${sim.fails} check${sim.fails > 1 ? 's' : ''} failed: fix ${sim.fails > 1 ? 'them' : 'it'} before publishing.` : sim.warns ? `All required checks pass. ${sim.warns} warning${sim.warns > 1 ? 's' : ''} to read.` : 'Everything checks out.'} The limits are example policy values.
           </p>
         </Card>
 
-        <Card title="4. Publish to reps">
+        <Card title={mayPublish ? '4. Publish to reps' : '4. Send for approval'}>
+          {pending && (
+            <div className="rounded-2xl bg-[#FFF6EC] p-4 mb-4 text-[13.5px] space-y-2">
+              <div className="font-medium">{pending.by} asked to change the plan: “{pending.note}”</div>
+              <ul className="list-disc pl-5">{diffPlans(live.params, pending.params).map((x) => <li key={x}>{x}</li>)}</ul>
+              {mayPublish ? (
+                <div className="flex gap-2 pt-1">
+                  <button className="btn btn-primary" onClick={() => { approve(persona?.name ?? 'Evaluator'); setDone(live.version + 1); }}>Approve and publish</button>
+                  <button className="btn" onClick={sendBack}>Send back</button>
+                </div>
+              ) : (
+                <p className="text-muted">Waiting for {AUTHORITY_MATRIX[2].person} (regional head) to approve. Reps still see version {live.version}.</p>
+              )}
+            </div>
+          )}
           {done ? (
             <Callout>Version {done} is live. Reps see the new rules and a note on what changed in “My plan”.</Callout>
           ) : changes.length === 0 ? (
-            <p className="text-[13px] text-muted">Move a slider to start a draft.</p>
+            <p className="text-[13px] text-muted">Move a slider to start a draft. Pay is money, so a plan change needs a second person: managers draft, the regional head approves.</p>
           ) : (
             <div className="space-y-3 text-[13px]">
               <div>
@@ -377,10 +393,16 @@ function PlanEditor() {
                 <label className="flex items-center gap-2"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />I have read the {sim.warns} warning{sim.warns > 1 ? 's' : ''} and still want to publish.</label>
               )}
               <div className="flex items-center gap-3">
-                <button className="btn btn-primary" disabled={!canPublish} onClick={() => { publish(persona?.name ?? 'Evaluator', note.trim()); setDone(live.version + 1); setNote(''); setAck(false); }}>
-                  <Send size={14} />Publish version {live.version + 1}
-                </button>
-                {!canPublish && <span className="text-xs text-muted flex items-center gap-1"><Lock size={12} />{sim.fails ? 'Failed checks block publishing.' : note.trim().length <= 2 ? 'Add a note to reps.' : 'Confirm the warnings.'}</span>}
+                {mayPublish ? (
+                  <button className="btn btn-primary" disabled={!canPublish} onClick={() => { publish(persona?.name ?? 'Evaluator', note.trim()); setDone(live.version + 1); setNote(''); setAck(false); }}>
+                    <Send size={14} />Publish version {live.version + 1}
+                  </button>
+                ) : (
+                  <button className="btn btn-primary" disabled={!canPublish || !!pending} onClick={() => { submit(persona?.name ?? 'Manager', note.trim()); setNote(''); setAck(false); }}>
+                    <Send size={14} />Send to {AUTHORITY_MATRIX[2].person.split(' ')[0]} for approval
+                  </button>
+                )}
+                {!canPublish && !pending && <span className="text-xs text-muted flex items-center gap-1"><Lock size={12} />{sim.fails ? 'Failed checks block publishing.' : note.trim().length <= 2 ? 'Add a note to reps.' : 'Confirm the warnings.'}</span>}
               </div>
             </div>
           )}

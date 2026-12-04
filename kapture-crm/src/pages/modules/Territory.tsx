@@ -40,7 +40,7 @@ export default function Territory() {
   const reps = REPS.filter((r) => zone === 'all' || r.zone === zone);
 
   return (
-    <div className="p-5 space-y-4 max-w-[1600px] mx-auto">
+    <div className="px-8 py-7 space-y-5 max-w-[1600px] mx-auto">
       <ModuleHeader
         title="Territory & Performance"
         sub="Zonal breakdown of the same pipeline: where value sits, where it is stuck, and which reps are near capacity."
@@ -55,7 +55,7 @@ export default function Territory() {
         }
       />
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-5">
         {zoneStats.map((s) => (
           <button key={s.z.id} onClick={() => setZone(s.z.id)} className={`card p-4 text-left space-y-3 ${zone === s.z.id ? 'ring-2 ring-accent' : ''}`}>
             <div>
@@ -72,7 +72,7 @@ export default function Territory() {
         ))}
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5">
         <Card title="Where open value sits · zone × stage" right={<SimBadge />}>
           <table className="w-full text-xs">
             <thead>

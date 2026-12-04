@@ -72,6 +72,11 @@ interface PlanState {
   setDraft: (p: Partial<PlanParams>) => void;
   resetDraft: () => void;
   publish: (by: string, note: string) => void;
+  /** A change drafted by someone without publish rights, waiting for approval. */
+  pending: { params: PlanParams; by: string; note: string } | null;
+  submit: (by: string, note: string) => void;
+  approve: (by: string) => void;
+  sendBack: () => void;
 }
 
 const first: PlanVersion = { version: 1, params: DEFAULT_PLAN, publishedBy: 'Finance (initial plan)', note: 'Plan for the year.', changes: [] };
@@ -85,8 +90,17 @@ export const usePlan = create<PlanState>((set, get) => ({
   publish: (by, note) => {
     const { live, draft, history } = get();
     const v: PlanVersion = { version: live.version + 1, params: draft, publishedBy: by, note, changes: diffPlans(live.params, draft) };
-    set({ live: v, history: [v, ...history] });
+    set({ live: v, history: [v, ...history], pending: null });
   },
+  pending: null,
+  submit: (by, note) => set((s) => ({ pending: { params: s.draft, by, note } })),
+  approve: (by) => {
+    const { live, pending, history } = get();
+    if (!pending) return;
+    const v: PlanVersion = { version: live.version + 1, params: pending.params, publishedBy: `${pending.by}, approved by ${by}`, note: pending.note, changes: diffPlans(live.params, pending.params) };
+    set({ live: v, history: [v, ...history], pending: null, draft: pending.params });
+  },
+  sendBack: () => set({ pending: null }),
 }));
 
 export const livePlan = () => usePlan.getState().live.params;

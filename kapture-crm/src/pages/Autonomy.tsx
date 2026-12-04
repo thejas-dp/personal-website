@@ -54,8 +54,8 @@ export default function Autonomy() {
   const window = METRIC_MODEL.errorBudget.window;
 
   return (
-    <div className="p-5 grid grid-cols-[minmax(0,1fr)_320px] gap-4 max-w-[1600px] mx-auto">
-      <div className="space-y-4">
+    <div className="px-8 py-7 grid grid-cols-[minmax(0,1fr)_320px] gap-5 max-w-[1600px] mx-auto">
+      <div className="space-y-5">
         <div className="flex items-end justify-between">
           <div>
             <h1 className="text-[20px] font-semibold">Autonomy</h1>
@@ -112,7 +112,7 @@ export default function Autonomy() {
         </Card>
       </div>
 
-      <aside className="space-y-4">
+      <aside className="space-y-5">
         <Card title="Live metrics per 100 leads">
           <Metric label="Human touches per 100 leads" value={m.touchesPer100.toLocaleString('en-IN')} base={base.touchesPer100} better={m.touchesPer100} />
           <Metric label="Median time to first response" value={`${m.firstResponseMin} min`} base={base.firstResponseMin} better={m.firstResponseMin} />

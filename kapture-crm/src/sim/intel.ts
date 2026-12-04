@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { IDLE_DECAY_PER_DAY, STAGE_PROBABILITY, STAGES } from '../config/constants';
-import { scenario } from '../config/scenario';
+import { formatINR, scenario } from '../config/scenario';
 import { COMP_PLAN, DEALS, REPS, ZONES, type Deal, type Rep, type ZoneId } from '../data/org';
 import { useBlocked, useRecord } from './hooks';
 import { valueAtRiskPerDay } from './cost';
@@ -9,6 +9,7 @@ import type { LeadRecord } from './types';
 // ---------- One shared record: the demo lead joins the pipeline live ----------
 export function demoDeal(rec: LeadRecord, gateBlocked: boolean): Deal {
   const won = ['Won', 'Handoff pending', 'Onboarding'].includes(rec.state);
+  const lost = ['Lost', 'Disqualified'].includes(rec.state);
   const stageIdx = STAGES.findIndex((s) => s.id === rec.stage);
   const pk = rec.handoffPacket?.status;
   return {
@@ -19,7 +20,7 @@ export function demoDeal(rec: LeadRecord, gateBlocked: boolean): Deal {
     rep: 'priya',
     ask: rec.loanAsk,
     stage: rec.stage,
-    status: won ? 'won' : 'open',
+    status: won ? 'won' : lost ? 'lost' : 'open',
     idleDays: 0,
     committed: won || stageIdx >= 4,
     concessionPct: rec.concession?.approvedPct ?? rec.concession?.requestedPct,
@@ -174,3 +175,21 @@ export function statement(rep: Rep, deals: Deal[], demoCommissionApproved: boole
 export function riskOf(d: Deal) {
   return valueAtRiskPerDay(d.ask, d.stage) * Math.max(1, d.idleDays);
 }
+
+/** Template-written explanation of a rules-engine result. The numbers come from the engine, not the text. */
+export function explainCommission(l: CommissionLine, repName: string) {
+  const parts = [`${l.deal.company} disbursed ${formatINR(l.deal.ask)}, so the base is ${COMP_PLAN.baseRatePct}% of that: ${formatINR(l.base)}.`];
+  parts.push(
+    l.accelerator
+      ? `${repName.split(' ')[0]} was already at ${`${Math.round(l.attainmentBefore * 100)}%`} of quota when it closed, so the ${COMP_PLAN.acceleratorPct}% accelerator adds ${formatINR(l.accelerator)}.`
+      : `Attainment was ${`${Math.round(l.attainmentBefore * 100)}%`} before this deal, below 100%, so no accelerator.`,
+  );
+  parts.push(
+    l.concessionAdj
+      ? `The approved concession (${l.deal.concessionPct}%) is above the ${COMP_PLAN.repAuthorityPct}% rep authority, so ${COMP_PLAN.concessionPenaltyPct}% of base comes off: ${formatINR(l.concessionAdj)}.`
+      : `The concession (${l.deal.concessionPct ?? 0}%) is within rep authority, so no adjustment.`,
+  );
+  parts.push(`Total: ${formatINR(l.total)}.`);
+  return parts.join(' ');
+}
+

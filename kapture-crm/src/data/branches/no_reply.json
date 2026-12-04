@@ -1,0 +1,6 @@
+[
+  {"id":"b-nr1","day":3,"clock":"10:12","stage":"engage","actor":"rule","actorName":"Cadence rules","title":"No reply in 48 h: cadence step 2 (email)","detail":"Approved email template WC-FOLLOW-01 sent. Consent covers email for this purpose.","reason":"Follow-up timing is policy; it must be consistent across reps.","stateAfter":"Engaged","branch":"no_reply"},
+  {"id":"b-nr2","day":4,"clock":"10:12","stage":"engage","actor":"rule","actorName":"Send-gate","title":"WhatsApp 24 h window closed: switched to approved template","detail":"Free-form messages are no longer allowed on this channel, so the send-gate used pre-approved template WC-REMIND-02.","reason":"Channel rules are hard limits; breaking them gets the number blocked.","stateAfter":"Engaged","branch":"no_reply"},
+  {"id":"b-nr3","day":6,"clock":"10:12","stage":"engage","actor":"rule","actorName":"Lifecycle rules","title":"No reply for 6 days: moved to Nurture","detail":"Priya’s capacity released (14 → 13 open leads). Re-engagement scheduled for Day 21 with seasonal content.","reason":"Stopping outreach on a fixed rule protects the customer and the rep’s time.","stateAfter":"Nurture","branch":"no_reply",
+   "exception":{"id":"x-noreply","text":"No reply after 3 touches over 6 days: nurtured","handledBy":"rule","open":false}}
+]

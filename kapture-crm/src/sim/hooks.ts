@@ -22,7 +22,8 @@ export function useBlocked() {
 export function useRecord() {
   const events = useSim((s) => s.events);
   const cursor = useSim((s) => s.cursor);
-  return useMemo(() => deriveRecord(events, cursor), [events, cursor]);
+  const removed = useSim((s) => s.handoffOwnerRemoved);
+  return useMemo(() => deriveRecord(events, cursor, removed), [events, cursor, removed]);
 }
 
 export function useRisk() {

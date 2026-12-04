@@ -1,4 +1,4 @@
-import { ACTIONS, LOCKED_ACTIONS, METRIC_MODEL } from '../config/constants';
+import { ACTIONS, LOCKED_ACTIONS, LOW_CONFIDENCE_THRESHOLD, METRIC_MODEL } from '../config/constants';
 import type { ActionId, Level, SimEvent } from './types';
 
 export type Dial = Record<ActionId, Level>;
@@ -12,6 +12,8 @@ export const isLocked = (a: ActionId) => LOCKED_ACTIONS.includes(a);
 export function needsHuman(e: SimEvent, dial: Dial): boolean {
   if (e.autonomyAction) {
     if (isLocked(e.autonomyAction)) return true;
+    // Low confidence routes to a person whatever the dial says.
+    if (e.confidence !== undefined && e.confidence < LOW_CONFIDENCE_THRESHOLD) return true;
     return dial[e.autonomyAction] < (e.minLevelToAutoRun ?? 2);
   }
   return e.actor === 'human' && !!e.inboxTask;

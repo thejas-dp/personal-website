@@ -3,26 +3,9 @@ import { Lock } from 'lucide-react';
 import { formatINR } from '../../config/scenario';
 import { COMP_PLAN, REPS } from '../../data/org';
 import { useRecord } from '../../sim/hooks';
-import { commissionFor, statement, useDeals, type CommissionLine } from '../../sim/intel';
+import { commissionFor, explainCommission as explain, statement, useDeals } from '../../sim/intel';
 import { ActorTag, Callout, Card, Illustrative, SimBadge } from '../../components/ui';
 import { ModuleHeader, Stat, pct } from './common';
-
-/** Template-written explanation of a rules-engine result. The numbers come from the engine, not the text. */
-function explain(l: CommissionLine, repName: string) {
-  const parts = [`${l.deal.company} disbursed ${formatINR(l.deal.ask)}, so the base is ${COMP_PLAN.baseRatePct}% of that: ${formatINR(l.base)}.`];
-  parts.push(
-    l.accelerator
-      ? `${repName.split(' ')[0]} was already at ${pct(l.attainmentBefore)} of quota when it closed, so the ${COMP_PLAN.acceleratorPct}% accelerator adds ${formatINR(l.accelerator)}.`
-      : `Attainment was ${pct(l.attainmentBefore)} before this deal, below 100%, so no accelerator.`,
-  );
-  parts.push(
-    l.concessionAdj
-      ? `The approved concession (${l.deal.concessionPct}%) is above the ${COMP_PLAN.repAuthorityPct}% rep authority, so ${COMP_PLAN.concessionPenaltyPct}% of base comes off: ${formatINR(l.concessionAdj)}.`
-      : `The concession (${l.deal.concessionPct ?? 0}%) is within rep authority, so no adjustment.`,
-  );
-  parts.push(`Total: ${formatINR(l.total)}.`);
-  return parts.join(' ');
-}
 
 export default function SalesComp() {
   const deals = useDeals();

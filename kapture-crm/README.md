@@ -44,4 +44,12 @@ plus the live demo lead, so playing the simulation changes every module.
 
 The “AI-predicted” forecast is a simulated model: stage probability adjusted by stated drivers (idle days, blockers, concession size).
 
-Next phases: Break-it branches and commission/handoff overlays → workflow graph → Guided mode → full Notes, QA.
+## v2: break it, commission and handoff
+- **Break it** (Lead 360, top right): *Customer asks for 12%* jumps to the concession beat; *Consent withdrawn* (rules halt every
+  channel, close Lost), *Low-confidence enrichment* (confidence 0.54 forces a person to verify, whatever the dial says) and
+  *No reply for 6 days* (cadence, channel switch, nurture) splice branches from `src/data/branches/`. *Back to main path* rewinds to the split.
+- **Commission panel** opens at Closed-Won: rules-engine table, agent explanation (illustrative), manager approve/dispute.
+- **Handoff packet** opens when the packet is compiled: commitments, concession terms, documents, risks, the support-context stub,
+  and the completeness gate. Tick “remove the owner of commitment C2” and the gate blocks the journey.
+
+Next phases: workflow graph → full Notes and QA → Guided mode (last).

@@ -15,6 +15,7 @@ function triggerFor(e: SimEvent): HitlTrigger {
 
 function why(e: SimEvent, level?: number) {
   if (e.autonomyAction && isLocked(e.autonomyAction)) return 'Locked human-only: money decisions stay human.';
+  if (e.confidence !== undefined && e.confidence < 0.7) return `Agent confidence ${e.confidence.toFixed(2)} is below the 0.70 threshold, so a person decides whatever the dial says.`;
   if (e.autonomyAction && level !== undefined)
     return `Dial for this action is “${LEVEL_LABELS[level as 0 | 1 | 2]}”, so a person ${level === 0 ? 'does the work from the agent’s suggestion' : 'confirms the draft before it takes effect'}.`;
   return 'This step is a human commitment by design.';
@@ -65,7 +66,7 @@ function ApprovalMatrix({ pct }: { pct: number }) {
 
 export default function Inbox() {
   const blocked = useBlocked();
-  const { events, cursor, meta, dial, waitMinutes, resolve } = useSim();
+  const { events, cursor, meta, dial, waitMinutes, resolve, setOverlay } = useSim();
   const task = blocked?.kind === 'task' ? blocked.event : null;
   const resolved = events.slice(0, cursor).filter((e) => meta[e.id]?.resolution).reverse();
   const level = task?.autonomyAction ? dial[task.autonomyAction] : undefined;
@@ -141,6 +142,11 @@ export default function Inbox() {
               </Callout>
 
               {task.autonomyAction === 'approve_concession' && <ApprovalMatrix pct={scenario.concession.requestedPct} />}
+              {(task.overlay === 'commission' || (task.stage === 'handoff' && task.actor === 'human')) && (
+                <button className="btn" onClick={() => setOverlay(task.overlay === 'commission' ? 'commission' : 'handoff')}>
+                  {task.overlay === 'commission' ? 'Open the commission breakdown' : 'Open the handoff packet'}
+                </button>
+              )}
 
               <div className="rounded-lg border border-line">
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-line bg-bg rounded-t-lg">

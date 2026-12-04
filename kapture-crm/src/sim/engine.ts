@@ -1,11 +1,21 @@
 import mainEvents from '../data/events.main.json';
 import { scenario } from '../config/scenario';
-import type { LeadRecord, SimEvent } from './types';
+import { branchById } from '../data/branches';
+import type { BranchId, LeadRecord, SimEvent } from './types';
 
 export const MAIN: SimEvent[] = mainEvents as SimEvent[];
 
+/** Splices a branch into the main timeline. Returns the events and the index where they diverge. */
+export function buildTimeline(branch: BranchId): { events: SimEvent[]; joinIndex: number } {
+  const b = branch === 'main' ? undefined : branchById(branch);
+  if (!b) return { events: MAIN, joinIndex: MAIN.length };
+  const from = MAIN.findIndex((e) => e.id === b.replaceFrom);
+  const rejoin = b.rejoinAt ? MAIN.findIndex((e) => e.id === b.rejoinAt) : MAIN.length;
+  return { events: [...MAIN.slice(0, from), ...b.events, ...(b.rejoinAt ? MAIN.slice(rejoin) : [])], joinIndex: from };
+}
+
 /** Deterministic: the lead record is a pure reduction of the events applied so far. */
-export function deriveRecord(events: SimEvent[], cursor: number): LeadRecord {
+export function deriveRecord(events: SimEvent[], cursor: number, ownerRemoved = false): LeadRecord {
   const L = scenario.lead;
   const rec: LeadRecord = {
     id: L.id,
@@ -33,5 +43,6 @@ export function deriveRecord(events: SimEvent[], cursor: number): LeadRecord {
     if (e.closesException)
       rec.exceptions = rec.exceptions.map((x) => (x.id === e.closesException ? { ...x, open: false } : x));
   }
+  if (ownerRemoved) rec.commitments = rec.commitments.map((c) => (c.id === 'C2' ? { ...c, owner: '' } : c));
   return rec;
 }

@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { ACTIONS, LEVEL_LABELS, METRIC_MODEL } from '../config/constants';
-import { MAIN } from './engine';
+import { MAIN, buildTimeline } from './engine';
 import { defaultDial, isLocked, needsHuman, type Dial } from './autonomy';
-import type { ActionId, AppliedMeta, Level, SimEvent } from './types';
+import type { ActionId, AppliedMeta, BranchId, Level, SimEvent } from './types';
 
 export interface Toast {
   id: number;
@@ -12,7 +12,13 @@ export interface Toast {
 
 type Blocked = { kind: 'task'; event: SimEvent } | { kind: 'gate'; event: SimEvent; reason: string } | null;
 
+export type Overlay = 'commission' | 'handoff' | null;
+
 interface SimState {
+  branch: BranchId;
+  overlay: Overlay;
+  setOverlay: (o: Overlay) => void;
+  setBranch: (b: BranchId) => void;
   events: SimEvent[];
   cursor: number;
   meta: Record<string, AppliedMeta>;
@@ -48,7 +54,28 @@ const seedOverrides = () =>
 
 let toastId = 1;
 
+/** Opens an overlay when the journey reaches a beat that has one (next pending event or the event just applied). */
+function overlayFor(applied: SimEvent | undefined, next: SimEvent | undefined): Overlay {
+  if (next?.overlay === 'commission') return 'commission';
+  if (applied?.overlay === 'handoff') return 'handoff';
+  return null;
+}
+
 export const useSim = create<SimState>((set, get) => ({
+  branch: 'main',
+  overlay: null,
+  setOverlay: (overlay) => set({ overlay }),
+  setBranch: (branch) => {
+    const s = get();
+    // Rewind to the divergence point of whichever timeline differs, then switch.
+    const target = buildTimeline(branch);
+    const current = buildTimeline(s.branch);
+    const join = Math.min(target.joinIndex, current.joinIndex);
+    const cursor = Math.min(s.cursor, join);
+    const keep = new Set(target.events.slice(0, cursor).map((e) => e.id));
+    const meta = Object.fromEntries(Object.entries(s.meta).filter(([id]) => keep.has(id)));
+    set({ branch, events: target.events, cursor, meta, waitMinutes: 0, overlay: null, handoffOwnerRemoved: false });
+  },
   events: MAIN,
   cursor: 0,
   meta: {},
@@ -92,6 +119,8 @@ export const useSim = create<SimState>((set, get) => ({
       waitMinutes: 0,
       playing: s.cursor + 1 < s.events.length ? s.playing : false,
     });
+    const o = overlayFor(e, s.events[s.cursor + 1]);
+    if (o) set({ overlay: o });
     return true;
   },
 
@@ -104,7 +133,7 @@ export const useSim = create<SimState>((set, get) => ({
   },
 
   reset: () =>
-    set({ events: MAIN, cursor: 0, meta: {}, playing: false, waitMinutes: 0, handoffOwnerRemoved: false }),
+    set({ branch: 'main', events: MAIN, cursor: 0, meta: {}, playing: false, waitMinutes: 0, handoffOwnerRemoved: false, overlay: null }),
 
   setSpeed: (speed) => set({ speed }),
 
@@ -133,6 +162,8 @@ export const useSim = create<SimState>((set, get) => ({
       overrides,
       waitMinutes: 0,
     });
+    const o = overlayFor(e, s.events[s.cursor + 1]);
+    if (o) set({ overlay: o });
   },
 
   runTo: (eventId) => {
@@ -146,6 +177,7 @@ export const useSim = create<SimState>((set, get) => ({
         else break;
       }
     }
+    set({ overlay: null });
   },
 
   setLevel: (a, l) => {

@@ -1,0 +1,7 @@
+[
+  {"id":"b-cw1","day":1,"clock":"09:40","stage":"engage","actor":"system","actorName":"Customer (WhatsApp)","title":"Customer replies “STOP”","detail":"“STOP. Don’t message me.”","reason":"External event: the customer withdrew consent.","stateAfter":"Engaged","branch":"consent_withdrawn"},
+  {"id":"b-cw2","day":1,"clock":"09:40","stage":"engage","actor":"rule","actorName":"Consent rules","title":"Consent revoked: all outreach halted","detail":"WhatsApp and phone consent marked withdrawn. 2 scheduled follow-ups cancelled. Agents are blocked from drafting to this contact. No dial setting overrides this.","reason":"Compliance cannot be probabilistic, and no autonomy level may override it.","stateAfter":"Disqualified","branch":"consent_withdrawn",
+   "exception":{"id":"x-consent","text":"Consent withdrawn (DPDP): outreach blocked on all channels","handledBy":"rule"},
+   "patch":{"fields":{"consent":{"value":"Withdrawn on Day 1, 09:40","source":"WhatsApp reply “STOP”","writtenBy":"Consent rules","actor":"rule"}}}},
+  {"id":"b-cw3","day":1,"clock":"09:41","stage":"engage","actor":"rule","actorName":"Lifecycle rules","title":"Closed Lost: consent withdrawn","detail":"Reason code CW-01. Personal data retention timer started per policy. Priya notified; no follow-up task is created.","reason":"Closing with a reason code is deterministic and auditable.","stateAfter":"Lost","branch":"consent_withdrawn"}
+]

@@ -7,6 +7,7 @@ import { scenario } from '../../config/scenario';
 import { useSim } from '../../sim/store';
 import { useBlocked } from '../../sim/hooks';
 import { SimBadge } from '../ui';
+import { Overlays } from '../lead/Overlays';
 
 const NAV = [
   { to: '/', label: 'Home', icon: Home },
@@ -182,6 +183,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="h-9 shrink-0 border-t border-line bg-surface flex items-center justify-center">
         <span className="chip bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">{scenario.honestyChip}</span>
       </footer>
+      <Overlays />
       <Toasts />
       <Ticker />
     </div>

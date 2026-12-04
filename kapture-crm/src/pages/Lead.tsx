@@ -7,6 +7,9 @@ import { useSim } from '../sim/store';
 import { useBlocked, useRecord, useRisk } from '../sim/hooks';
 import type { Actor, AppliedMeta, SimEvent } from '../sim/types';
 import { ActorTag, Card, ConfidenceBar, CostOfWaiting, Illustrative, Popover } from '../components/ui';
+import { BreakIt } from '../components/lead/BreakIt';
+import { branchById } from '../data/branches';
+import { Coins, GitFork, PackageCheck } from 'lucide-react';
 
 function StageTracker({ stage, done }: { stage: string; done: boolean }) {
   const idx = STAGES.findIndex((s) => s.id === stage);
@@ -111,8 +114,11 @@ function TimelineItem({ e, meta }: { e: SimEvent; meta?: AppliedMeta }) {
 const FILTERS: ('all' | Actor)[] = ['all', 'agent', 'rule', 'human'];
 
 export default function Lead() {
-  const { events, cursor, meta } = useSim();
+  const { events, cursor, meta, branch, setBranch, setOverlay } = useSim();
   const rec = useRecord();
+  const b = branch === 'main' ? null : branchById(branch);
+  const commissionReached = events.findIndex((e) => e.overlay === 'commission') <= cursor && events.some((e) => e.overlay === 'commission');
+  const handoffReached = events.some((e, i) => e.overlay === 'handoff' && i < cursor);
   const risk = useRisk();
   const blocked = useBlocked();
   const [filter, setFilter] = useState<'all' | Actor>('all');
@@ -137,7 +143,19 @@ export default function Lead() {
               {rec.contact} · {scenario.lead.city} · {scenario.lead.product} · <span className="tnum font-medium text-ink">{formatINR(rec.loanAsk)}</span> · Owner: <span className="text-ink">{rec.owner}</span>
             </p>
           </div>
+          <div className="ml-auto flex items-center gap-2">
+            {commissionReached && <button className="btn" onClick={() => setOverlay('commission')}><Coins size={15} />Commission</button>}
+            {handoffReached && <button className="btn" onClick={() => setOverlay('handoff')}><PackageCheck size={15} />Handoff packet</button>}
+            <BreakIt />
+          </div>
         </div>
+        {b && (
+          <div className="flex items-center gap-2 rounded-lg bg-[#FEF2F2] border border-bad/20 px-3 py-2 text-[13px]">
+            <GitFork size={15} className="text-bad" />
+            <span className="flex-1"><span className="font-medium">Branch: {b.label}.</span> {b.description}{!b.rejoinAt && ' This path ends the journey.'}</span>
+            <button className="btn !py-1" onClick={() => setBranch('main')}>Back to main path</button>
+          </div>
+        )}
         <StageTracker stage={rec.stage} done={cursor >= events.length} />
       </section>
 

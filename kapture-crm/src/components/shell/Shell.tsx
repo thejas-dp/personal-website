@@ -1,0 +1,151 @@
+import { useEffect, type ReactNode } from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  BookOpen, Home, Inbox, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
+} from 'lucide-react';
+import { scenario } from '../../config/scenario';
+import { useSim } from '../../sim/store';
+import { useBlocked } from '../../sim/hooks';
+import { SimBadge } from '../ui';
+
+const NAV = [
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/lead', label: 'Lead 360', icon: Users },
+  { to: '/inbox', label: 'Inbox', icon: Inbox, badge: true },
+  { to: '/autonomy', label: 'Autonomy', icon: SlidersHorizontal },
+  { to: '/notes', label: 'Product Notes', icon: BookOpen },
+];
+
+function Sidebar() {
+  const blocked = useBlocked();
+  const count = blocked?.kind === 'task' ? 1 : 0;
+  return (
+    <nav className="w-52 shrink-0 border-r border-line bg-surface flex flex-col" aria-label="Main">
+      <div className="px-4 h-14 flex items-center gap-2 border-b border-line">
+        <span className="h-7 w-7 rounded-md bg-accent text-white grid place-items-center font-semibold text-sm">L</span>
+        <span className="font-semibold text-[13px] leading-tight">Lead-to-Onboarding<br /><span className="text-muted font-normal">CRM prototype</span></span>
+      </div>
+      <ul className="p-2 space-y-0.5">
+        {NAV.map(({ to, label, icon: Icon, badge }) => (
+          <li key={to}>
+            <NavLink
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) =>
+                `flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium ${isActive ? 'bg-accent-soft/60 text-accent' : 'text-ink hover:bg-bg'}`
+              }
+            >
+              <Icon size={16} aria-hidden />
+              <span className="flex-1">{label}</span>
+              {badge && count > 0 && (
+                <span className="chip bg-human text-white" style={{ padding: '0 7px', lineHeight: '18px' }} aria-label={`${count} task waiting`}>
+                  {count}
+                </span>
+              )}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function TopBar() {
+  const { cursor, events, playing, speed, play, pause, step, back, reset, setSpeed } = useSim();
+  const blocked = useBlocked();
+  const day = events[Math.max(0, cursor - 1)]?.day ?? 0;
+  const done = cursor >= events.length;
+  return (
+    <header className="h-14 shrink-0 border-b border-line bg-surface flex items-center gap-4 px-5">
+      <div className="min-w-0">
+        <div className="label" style={{ fontSize: 11 }}>Scenario</div>
+        <div className="text-[13px] font-medium truncate">{scenario.name}</div>
+      </div>
+      <div className="ml-auto flex items-center gap-1.5" role="group" aria-label="Timeline controls">
+        <button className="btn !px-2" onClick={back} disabled={cursor === 0} aria-label="Step back"><SkipBack size={15} /></button>
+        {playing ? (
+          <button className="btn btn-primary w-20 justify-center" onClick={pause} aria-label="Pause"><Pause size={15} />Pause</button>
+        ) : (
+          <button className="btn btn-primary w-20 justify-center" onClick={play} disabled={done} aria-label="Play"><Play size={15} />Play</button>
+        )}
+        <button className="btn !px-2" onClick={() => step()} disabled={done || !!blocked} aria-label="Step forward"><SkipForward size={15} /></button>
+        <button className="btn !px-2" onClick={reset} aria-label="Reset"><RotateCcw size={15} /></button>
+        <div className="flex rounded-md border border-line overflow-hidden ml-1" role="radiogroup" aria-label="Speed">
+          {([1, 2, 4] as const).map((s) => (
+            <button key={s} role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)} className={`px-2 py-1 text-xs tnum ${speed === s ? 'bg-ink text-white' : 'bg-white hover:bg-bg'}`}>
+              {s}×
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-center gap-3 w-64">
+        <div className="flex-1">
+          <div className="flex justify-between text-xs text-muted tnum">
+            <span>Day {day}</span>
+            <span>Event {cursor}/{events.length}</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-line mt-1 overflow-hidden">
+            <div className="h-full bg-accent transition-all" style={{ width: `${(cursor / events.length) * 100}%` }} />
+          </div>
+        </div>
+        {blocked && (
+          <span className="chip bg-[#FEF3C7] text-human" title="The simulation is waiting for a person">
+            <Hand size={12} />Waiting
+          </span>
+        )}
+      </div>
+      <SimBadge />
+    </header>
+  );
+}
+
+function Toasts() {
+  const { toasts, dismissToast } = useSim();
+  return (
+    <div className="fixed right-5 bottom-14 z-50 space-y-2 w-96" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className={`card p-3 shadow-lg flex gap-2 text-[13px] enter ${t.tone === 'warn' ? 'border-l-4 !border-l-warn' : 'border-l-4 !border-l-accent'}`}>
+          <p className="flex-1">{t.text}</p>
+          <button aria-label="Dismiss" onClick={() => dismissToast(t.id)} className="text-muted"><X size={14} /></button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Drives the clock: steps while playing, and counts simulated waiting minutes while a person is needed. */
+function Ticker() {
+  const playing = useSim((s) => s.playing);
+  const speed = useSim((s) => s.speed);
+  const blocked = useBlocked();
+  useEffect(() => {
+    if (!playing || blocked) return;
+    const t = setInterval(() => useSim.getState().step(), 1400 / speed);
+    return () => clearInterval(t);
+  }, [playing, speed, blocked]);
+  useEffect(() => {
+    if (blocked?.kind !== 'task') return;
+    const t = setInterval(() => useSim.getState().tickWait(), 1000 / speed);
+    return () => clearInterval(t);
+  }, [blocked, speed]);
+  return null;
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  return (
+    <div className="h-full flex flex-col">
+      <div className="flex flex-1 min-h-0">
+        <Sidebar />
+        <div className="flex-1 min-w-0 flex flex-col">
+          <TopBar />
+          <main className="flex-1 overflow-y-auto">{children}</main>
+        </div>
+      </div>
+      <footer className="h-9 shrink-0 border-t border-line bg-surface flex items-center justify-center">
+        <span className="chip bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">{scenario.honestyChip}</span>
+      </footer>
+      <Toasts />
+      <Ticker />
+    </div>
+  );
+}

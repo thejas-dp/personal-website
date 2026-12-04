@@ -30,4 +30,18 @@ Home brief · Lead 360 (timeline, why-this-actor, evidence, record, commitments,
 HITL Inbox (trigger taxonomy, SLA, concession approval matrix) · Autonomy dial (metrics, kill switch, bad-send demotion) ·
 Product Notes (overview, AI vs rules, evidence, next steps).
 
-Next phases: Break-it branches and commission/handoff overlays → workflow graph → Guided mode → full Notes, modules, QA.
+## v1: intelligence layer
+Seven modules under “Intelligence” in the nav. All read one shared pipeline (`src/data/org.ts`: 4 zones, 8 reps, 25 fictional deals)
+plus the live demo lead, so playing the simulation changes every module.
+- **Forecast:** actual vs human-committed vs AI-predicted, kept separate, by zone; per-deal drivers; commits the model doubts.
+- **Territory & Performance:** zone attainment, pipeline, win rate, blockers; zone × stage heatmap; rep capacity and first response.
+- **SalesComp:** rules-engine statement per rep (base, accelerator, concession adjustment), agent explanation (template, illustrative),
+  team table, concession what-if. The demo lead pays ₹6,750, pending until the manager approves it in the Inbox.
+- **Deal Blocker Centre:** blocked deals by type, ranked by ₹ at risk per idle day, with the actor that unblocks.
+- **Onboarding Queue:** won deals, completeness gate, owner acceptance.
+- **Coaching:** rule-detected signals per rep and an agent-drafted talking point for the manager.
+- **Mobile companion:** the rep's next action, deals by cost of waiting and earnings in a phone frame.
+
+The “AI-predicted” forecast is a simulated model: stage probability adjusted by stated drivers (idle days, blockers, concession size).
+
+Next phases: Break-it branches and commission/handoff overlays → workflow graph → Guided mode → full Notes, QA.

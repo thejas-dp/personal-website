@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
-  BookOpen, Home, Inbox, Pause, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
+  BookOpen, Home, Inbox, Lock, Pause, LineChart, Map, Coins, Ban, PackageCheck, GraduationCap, Smartphone, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
 } from 'lucide-react';
 import { scenario } from '../../config/scenario';
 import { useSim } from '../../sim/store';
@@ -16,11 +16,26 @@ const NAV = [
   { to: '/notes', label: 'Product Notes', icon: BookOpen },
 ];
 
+const MODULES = [
+  { to: '/forecast', label: 'Forecast', icon: LineChart },
+  { to: '/territory', label: 'Territory & Performance', icon: Map },
+  { to: '/salescomp', label: 'SalesComp', icon: Coins },
+  { to: '/blockers', label: 'Deal Blocker Centre', icon: Ban },
+  { to: '/onboarding', label: 'Onboarding Queue', icon: PackageCheck },
+  { to: '/coaching', label: 'Coaching', icon: GraduationCap },
+  { to: '/mobile', label: 'Mobile companion', icon: Smartphone },
+];
+
+const ROADMAP = ['Field routes', 'Partner management', 'CPQ'];
+
+const linkCls = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] font-medium ${isActive ? 'bg-accent-soft/60 text-accent' : 'text-ink hover:bg-bg'}`;
+
 function Sidebar() {
   const blocked = useBlocked();
   const count = blocked?.kind === 'task' ? 1 : 0;
   return (
-    <nav className="w-52 shrink-0 border-r border-line bg-surface flex flex-col" aria-label="Main">
+    <nav className="w-56 shrink-0 border-r border-line bg-surface flex flex-col overflow-y-auto" aria-label="Main">
       <div className="px-4 h-14 flex items-center gap-2 border-b border-line">
         <span className="h-7 w-7 rounded-md bg-accent text-white grid place-items-center font-semibold text-sm">L</span>
         <span className="font-semibold text-[13px] leading-tight">Lead-to-Onboarding<br /><span className="text-muted font-normal">CRM prototype</span></span>
@@ -43,6 +58,25 @@ function Sidebar() {
                 </span>
               )}
             </NavLink>
+          </li>
+        ))}
+      </ul>
+      <div className="px-5 pt-3 pb-1 label" style={{ fontSize: 11 }}>Intelligence</div>
+      <ul className="px-2 space-y-0.5">
+        {MODULES.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink to={to} className={linkCls}>
+              <Icon size={15} aria-hidden />
+              <span className="flex-1 truncate">{label}</span>
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+      <div className="px-5 pt-3 pb-1 label" style={{ fontSize: 11 }}>Roadmap</div>
+      <ul className="px-2 pb-3 space-y-0.5">
+        {ROADMAP.map((r) => (
+          <li key={r} className="flex items-center gap-2.5 px-3 py-1.5 text-[13px] text-muted/70" title="Not built: outside one lead's journey">
+            <Lock size={14} aria-hidden />{r}
           </li>
         ))}
       </ul>
@@ -132,6 +166,10 @@ function Ticker() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.querySelector('main')?.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="h-full flex flex-col">
       <div className="flex flex-1 min-h-0">

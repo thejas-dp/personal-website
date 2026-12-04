@@ -22,8 +22,8 @@ export const OTHER_LEADS: PipelineLead[] = [
 export const FORECAST = {
   note: 'Kept separate so trust can be audited.',
   items: [
-    { label: 'Actual closed', value: 4200000, hint: 'Closed-won this month' },
-    { label: 'Human-committed', value: 9800000, hint: 'Reps’ commit for the month' },
-    { label: 'AI-predicted', value: 8100000, hint: 'Model estimate, shown beside the commit, never replacing it' },
-  ],
+    { key: 'actual', label: 'Actual closed', hint: 'Won this month, from the shared pipeline' },
+    { key: 'committed', label: 'Human-committed', hint: 'Won + deals reps have committed' },
+    { key: 'predicted', label: 'AI-predicted', hint: 'Simulated model estimate, shown beside the commit, never replacing it' },
+  ] as const,
 };

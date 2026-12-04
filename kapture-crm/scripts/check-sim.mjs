@@ -44,6 +44,15 @@ await page.goto(BASE + '#/autonomy');
 await page.getByRole('button', { name: 'Simulate a bad send' }).click();
 await page.getByRole('button', { name: 'Simulate a bad send' }).click();
 await page.screenshot({ path: `${OUT}/autonomy.png` });
+for (const m of ['forecast', 'territory', 'salescomp', 'blockers', 'onboarding', 'coaching', 'mobile']) {
+  await page.goto(BASE + '#/' + m);
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${OUT}/${m}.png` });
+}
+await page.goto(BASE + '#/salescomp');
+const demoRow = page.locator('tr', { hasText: 'Menon Agro Traders' }).first();
+const rowText = await demoRow.innerText();
+if (!/6,750/.test(rowText) || !/Approved/.test(rowText)) errors.push('SalesComp demo line wrong: ' + rowText.replace(/\s+/g, ' '));
 await page.goto(BASE + '#/notes');
 await page.screenshot({ path: `${OUT}/notes.png` });
 await browser.close();

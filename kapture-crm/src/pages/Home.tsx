@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { STAGES } from '../config/constants';
 import { formatINR, scenario } from '../config/scenario';
 import { FORECAST, OTHER_LEADS } from '../data/pipeline';
+import { totals, useZoneForecast } from '../sim/intel';
 import { valueAtRiskPerDay } from '../sim/cost';
 import { useBlocked, useRecord } from '../sim/hooks';
 import { useSim } from '../sim/store';
@@ -29,6 +30,7 @@ export default function Home() {
     .map((r) => ({ ...r, risk: valueAtRiskPerDay(r.loanAsk, r.stage) }))
     .sort((a, b) => b.risk - a.risk);
 
+  const fc = totals(useZoneForecast());
   const ticker = events.slice(0, cursor).slice(-5).reverse();
 
   return (
@@ -79,13 +81,13 @@ export default function Home() {
           <Card title="Forecast this month" right={<SimBadge />}>
             <div className="space-y-2">
               {FORECAST.items.map((f) => (
-                <div key={f.label} className="flex items-baseline justify-between" title={f.hint}>
+                <div key={f.key} className="flex items-baseline justify-between" title={f.hint}>
                   <span className="text-[13px] text-muted">{f.label}</span>
-                  <span className="tnum font-semibold text-[16px]">{formatINR(f.value)}</span>
+                  <span className="tnum font-semibold text-[16px]">{formatINR(fc[f.key])}</span>
                 </div>
               ))}
             </div>
-            <p className="text-xs text-muted mt-2">{FORECAST.note}</p>
+            <p className="text-xs text-muted mt-2">{FORECAST.note} <Link to="/forecast" className="text-accent underline">By zone</Link></p>
           </Card>
           <Card title="Agent activity">
             {ticker.length === 0 ? (

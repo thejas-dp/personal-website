@@ -52,4 +52,10 @@ The “AI-predicted” forecast is a simulated model: stage probability adjusted
 - **Handoff packet** opens when the packet is compiled: commitments, concession terms, documents, risks, the support-context stub,
   and the completeness gate. Tick “remove the owner of commitment C2” and the gate blocks the journey.
 
-Next phases: workflow graph → full Notes and QA → Guided mode (last).
+## v3: workflow graph
+**Workflows** in the nav: the lifecycle as a React Flow graph with Agent / Rule / Human lanes and an Exceptions lane joined by
+dashed red edges. The running step pulses and the view follows it; completed steps dim with a tick; steps not on the current
+branch show “Not on this path”; exceptions light up when Break it triggers them. Click a step for entry/exit conditions,
+exceptions and why that actor type. Data: `src/data/workflow.ts`, `src/data/lifecycle.ts`.
+
+Next phases: full Notes and QA → Guided mode (last).

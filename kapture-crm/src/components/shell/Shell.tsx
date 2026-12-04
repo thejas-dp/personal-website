@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  BookOpen, Home, Inbox, Lock, Pause, LineChart, Map, Coins, Ban, PackageCheck, GraduationCap, Smartphone, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
+  Workflow as WorkflowIcon, BookOpen, Home, Inbox, Lock, Pause, LineChart, Map, Coins, Ban, PackageCheck, GraduationCap, Smartphone, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
 } from 'lucide-react';
 import { scenario } from '../../config/scenario';
 import { useSim } from '../../sim/store';
@@ -13,6 +13,7 @@ const NAV = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/lead', label: 'Lead 360', icon: Users },
   { to: '/inbox', label: 'Inbox', icon: Inbox, badge: true },
+  { to: '/workflows', label: 'Workflows', icon: WorkflowIcon },
   { to: '/autonomy', label: 'Autonomy', icon: SlidersHorizontal },
   { to: '/notes', label: 'Product Notes', icon: BookOpen },
 ];

@@ -1,3 +1,5 @@
+import { can, ownerOf, permissionFor, personaById, PERMISSION_LABEL } from '../config/personas';
+import { useCrm, usePersona } from '../sim/crm';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Clock, Inbox as InboxIcon, Lock } from 'lucide-react';
 import { AUTHORITY_MATRIX, HITL_META, LEVEL_LABELS } from '../config/constants';
@@ -68,6 +70,10 @@ export default function Inbox() {
   const blocked = useBlocked();
   const { events, cursor, meta, dial, waitMinutes, resolve, setOverlay } = useSim();
   const task = blocked?.kind === 'task' ? blocked.event : null;
+  const persona = usePersona();
+  const setPersona = useCrm((x) => x.setPersona);
+  const allowed = task ? can(persona, permissionFor(task)) : false;
+  const owner = task ? personaById(ownerOf(task)) : null;
   const resolved = events.slice(0, cursor).filter((e) => meta[e.id]?.resolution).reverse();
   const level = task?.autonomyAction ? dial[task.autonomyAction] : undefined;
   const t = task?.inboxTask;
@@ -78,7 +84,7 @@ export default function Inbox() {
   return (
     <div className="p-5 grid grid-cols-[360px_minmax(0,1fr)] gap-4 max-w-[1600px] mx-auto">
       <div className="space-y-4">
-        <Card title="Waiting for you">
+        <Card title={task && !allowed ? `Waiting on ${owner?.name}` : "Waiting for you"}>
           {task && t ? (
             <button className="w-full text-left rounded-lg border-2 border-human/50 bg-[#FFFBEB] p-3 space-y-1.5">
               <div className="flex items-center gap-1.5">
@@ -171,6 +177,13 @@ export default function Inbox() {
                 </table>
               )}
 
+              {!allowed && owner ? (
+                <Callout tone="warn">
+                  <Lock size={12} className="inline mr-1" />
+                  <span className="font-medium">Waiting on {owner.name} ({owner.role.toLowerCase()}).</span> Your role cannot {PERMISSION_LABEL[permissionFor(task)].toLowerCase()}, so the buttons are hidden for you.
+                  <button className="btn !py-1 ml-2" onClick={() => setPersona(owner.id)}>Switch to {owner.name.split(' ')[0]}</button>
+                </Callout>
+              ) : (
               <div className="flex gap-2 pt-1">
                 {t.options.map((o, i) => (
                   <button key={o} className={`btn ${i === 0 ? 'btn-primary' : ''}`} onClick={() => resolve(o)}>
@@ -179,6 +192,7 @@ export default function Inbox() {
                   </button>
                 ))}
               </div>
+              )}
               <p className="text-xs text-muted">Resolving this advances the simulation. The decision is written to the audit log with your name and the time.</p>
             </div>
           </Card>

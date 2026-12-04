@@ -6,6 +6,9 @@ import { REPS } from '../../data/org';
 import { useSim } from '../../sim/store';
 import { useBlocked, useRecord } from '../../sim/hooks';
 import { explainCommission, statement, useDeals } from '../../sim/intel';
+import { livePlan, usePlan } from '../../sim/plan';
+import { can } from '../../config/personas';
+import { usePersona } from '../../sim/crm';
 import { ActorTag, Callout, Illustrative } from '../ui';
 
 function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -28,15 +31,18 @@ function CommissionPanel() {
   const rec = useRecord();
   const blocked = useBlocked();
   const { resolve, setOverlay } = useSim();
+  usePlan((x) => x.live);
   const approved = rec.commission?.status === 'Approved';
   const s = statement(REPS.find((r) => r.id === 'priya')!, deals, approved);
   const line = s.lines.find((l) => l.deal.demo);
-  const pending = blocked?.kind === 'task' && blocked.event.autonomyAction === 'approve_commission';
+  const mayApprove = can(usePersona(), 'commission.approve');
+  const pending = mayApprove && blocked?.kind === 'task' && blocked.event.autonomyAction === 'approve_commission';
   if (!line) return <p className="text-[13px] text-muted">The commission is calculated at Closed-Won.</p>;
+  const p = livePlan();
   const rows = [
-    ['Base', `0.5% of ${formatINR(line.deal.ask)}`, line.base],
-    ['Accelerator', `Attainment ${Math.round(line.attainmentBefore * 100)}% ≥ 100%: +10% of base`, line.accelerator],
-    ['Concession adjustment', `${line.deal.concessionPct}% > 5% rep authority: −20% of base`, line.concessionAdj],
+    ['Base', `${p.baseRatePct}% of ${formatINR(line.deal.ask)}`, line.base],
+    ['Bonus', `At ${Math.round(line.attainmentBefore * 100)}% of target (bonus from ${p.acceleratorThresholdPct}%): +${p.acceleratorPct}% of base`, line.accelerator],
+    ['Discount deduction', `${line.deal.concessionPct}% discount vs ${p.repAuthorityPct}% a rep can give: −${p.concessionPenaltyPct}% of base`, line.concessionAdj],
   ] as const;
   return (
     <>
@@ -70,7 +76,7 @@ function CommissionPanel() {
             <button className="btn btn-primary" onClick={() => { resolve('Approve'); setOverlay(null); }}>Approve payout</button>
           </>
         ) : (
-          <span className="text-xs text-muted">Waiting to reach approval</span>
+          <span className="text-xs text-muted">{mayApprove ? 'Waiting to reach approval' : 'Only a sales manager can approve payouts'}</span>
         )}
       </section>
       <p className="text-xs text-muted">Commission approval is locked human-only on the Autonomy page. The same line appears in SalesComp.</p>
@@ -79,6 +85,7 @@ function CommissionPanel() {
 }
 
 function HandoffPanel() {
+  const persona = usePersona();
   const rec = useRecord();
   const blocked = useBlocked();
   const { handoffOwnerRemoved, setHandoffOwnerRemoved, resolve, setOverlay, cursor, events } = useSim();
@@ -139,6 +146,8 @@ function HandoffPanel() {
         <span className="text-[13px] flex-1">{scenario.people.onboarding.name}, {scenario.people.onboarding.role}</span>
         {accepted ? (
           <span className="chip bg-[#DCFCE7] text-ok"><Check size={12} />Accepted</span>
+        ) : acceptPending && !can(persona, 'handoff.accept') ? (
+          <span className="text-xs text-muted">Only the onboarding owner can accept</span>
         ) : acceptPending ? (
           <button className="btn btn-primary" disabled={!complete} onClick={() => { resolve('Accept packet'); setOverlay(null); }}>Accept packet</button>
         ) : (

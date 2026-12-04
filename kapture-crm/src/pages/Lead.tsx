@@ -1,3 +1,4 @@
+import { usePersona } from '../sim/crm';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, Check, ChevronDown, ShieldAlert, Zap } from 'lucide-react';
@@ -146,7 +147,7 @@ export default function Lead() {
           <div className="ml-auto flex items-center gap-2">
             {commissionReached && <button className="btn" onClick={() => setOverlay('commission')}><Coins size={15} />Commission</button>}
             {handoffReached && <button className="btn" onClick={() => setOverlay('handoff')}><PackageCheck size={15} />Handoff packet</button>}
-            <BreakIt />
+            {usePersona()?.id === "evaluator" && <BreakIt />}
           </div>
         </div>
         {b && (

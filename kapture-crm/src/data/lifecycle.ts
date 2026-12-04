@@ -1,6 +1,6 @@
 import type { Actor, StageId } from '../sim/types';
 
-// Stage × entry × exit × exceptions. Shown on the workflow graph and in Product Notes.
+// Stage × entry × exit × exceptions. Shown in Product Notes.
 export const LIFECYCLE: { stage: StageId; entry: string; exit: string; exceptions: { text: string; handledBy: Actor }[] }[] = [
   {
     stage: 'capture',

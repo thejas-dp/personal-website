@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { IDLE_DECAY_PER_DAY, STAGE_PROBABILITY, STAGES } from '../config/constants';
 import { formatINR, scenario } from '../config/scenario';
-import { COMP_PLAN, DEALS, REPS, ZONES, type Deal, type Rep, type ZoneId } from '../data/org';
+import { livePlan, type PlanParams } from './plan';
+import { DEALS, REPS, ZONES, type Deal, type Rep, type ZoneId } from '../data/org';
 import { useBlocked, useRecord } from './hooks';
 import { valueAtRiskPerDay } from './cost';
 import type { LeadRecord } from './types';
@@ -135,61 +136,74 @@ export interface CommissionLine {
   base: number;
   accelerator: number;
   concessionAdj: number;
+  capAdj: number;
   total: number;
   attainmentBefore: number;
   status: 'Approved' | 'Pending approval' | 'Projected';
 }
 
-export function commissionFor(deal: Deal, attainmentBefore: number) {
-  const base = (deal.ask * COMP_PLAN.baseRatePct) / 100;
-  const accelerator = attainmentBefore >= 1 ? (base * COMP_PLAN.acceleratorPct) / 100 : 0;
-  const concessionAdj = (deal.concessionPct ?? 0) > COMP_PLAN.repAuthorityPct ? -(base * COMP_PLAN.concessionPenaltyPct) / 100 : 0;
+export function commissionFor(deal: Deal, attainmentBefore: number, p: PlanParams = livePlan()) {
+  const base = (deal.ask * p.baseRatePct) / 100;
+  const accelerator = attainmentBefore * 100 >= p.acceleratorThresholdPct ? (base * p.acceleratorPct) / 100 : 0;
+  const concessionAdj = (deal.concessionPct ?? 0) > p.repAuthorityPct ? -(base * p.concessionPenaltyPct) / 100 : 0;
   return { base, accelerator, concessionAdj, total: base + accelerator + concessionAdj };
 }
 
-export function statement(rep: Rep, deals: Deal[], demoCommissionApproved: boolean) {
+export function statement(rep: Rep, deals: Deal[], demoCommissionApproved: boolean, p: PlanParams = livePlan()) {
   const mine = deals.filter((d) => d.rep === rep.id);
   // Demo deal closes last in the month, so order it after the static won deals.
   const won = mine.filter((d) => d.status === 'won').sort((a, b) => Number(!!a.demo) - Number(!!b.demo));
   let disbursed = 0;
+  let paid = 0;
+  const capped = (raw: number) => {
+    if (!p.capPerRep) return 0;
+    const room = Math.max(0, p.capPerRep - paid);
+    return raw > room ? room - raw : 0;
+  };
   const lines: CommissionLine[] = [];
   for (const d of won) {
-    const c = commissionFor(d, disbursed / rep.quota);
-    lines.push({ deal: d, ...c, attainmentBefore: disbursed / rep.quota, status: d.demo && !demoCommissionApproved ? 'Pending approval' : 'Approved' });
+    const c = commissionFor(d, disbursed / rep.quota, p);
+    const capAdj = capped(c.total);
+    lines.push({ deal: d, ...c, capAdj, total: c.total + capAdj, attainmentBefore: disbursed / rep.quota, status: d.demo && !demoCommissionApproved ? 'Pending approval' : 'Approved' });
     disbursed += d.ask;
+    paid += c.total + capAdj;
   }
   const projectedLines: CommissionLine[] = [];
   let projDisbursed = disbursed;
   for (const d of mine.filter((x) => x.status === 'open' && x.committed)) {
-    const c = commissionFor(d, projDisbursed / rep.quota);
-    projectedLines.push({ deal: d, ...c, attainmentBefore: projDisbursed / rep.quota, status: 'Projected' });
+    const c = commissionFor(d, projDisbursed / rep.quota, p);
+    const capAdj = capped(c.total);
+    projectedLines.push({ deal: d, ...c, capAdj, total: c.total + capAdj, attainmentBefore: projDisbursed / rep.quota, status: 'Projected' });
     projDisbursed += d.ask;
+    paid += c.total + capAdj;
   }
   const earned = lines.filter((l) => l.status === 'Approved').reduce((s, l) => s + l.total, 0);
   const pending = lines.filter((l) => l.status === 'Pending approval').reduce((s, l) => s + l.total, 0);
   const projected = projectedLines.reduce((s, l) => s + l.total, 0);
-  return { rep, lines, projectedLines, disbursed, attainment: disbursed / rep.quota, earned, pending, projected };
+  const committedBusiness = projDisbursed;
+  return { rep, lines, projectedLines, disbursed, committedBusiness, attainment: disbursed / rep.quota, earned, pending, projected, hitCap: [...lines, ...projectedLines].some((l) => l.capAdj < 0) };
+}
+
+/** Template-written explanation of a rules-engine result. The numbers come from the engine, not the text. */
+export function explainCommission(l: CommissionLine, repName: string, p: PlanParams = livePlan()) {
+  const first = repName.split(' ')[0];
+  const parts = [`${l.deal.company} took a loan of ${formatINR(l.deal.ask)}. You earn ${p.baseRatePct}% of that as base: ${formatINR(l.base)}.`];
+  parts.push(
+    l.accelerator
+      ? `${first} was already at ${Math.round(l.attainmentBefore * 100)}% of quota when it closed (bonus starts at ${p.acceleratorThresholdPct}%), so a ${p.acceleratorPct}% bonus adds ${formatINR(l.accelerator)}.`
+      : `${first} was at ${Math.round(l.attainmentBefore * 100)}% of quota before this deal, below the ${p.acceleratorThresholdPct}% bonus line, so no bonus.`,
+  );
+  parts.push(
+    l.concessionAdj
+      ? `The discount given (${l.deal.concessionPct}%) is above the ${p.repAuthorityPct}% a rep can give freely, so ${p.concessionPenaltyPct}% of base comes off: ${formatINR(l.concessionAdj)}.`
+      : `The discount (${l.deal.concessionPct ?? 0}%) is within the ${p.repAuthorityPct}% a rep can give freely, so nothing comes off.`,
+  );
+  if (l.capAdj) parts.push(`The monthly cap of ${formatINR(p.capPerRep)} was reached, so ${formatINR(-l.capAdj)} is held back.`);
+  parts.push(`Total: ${formatINR(l.total)}.`);
+  return parts.join(' ');
 }
 
 // ---------- Blockers ----------
 export function riskOf(d: Deal) {
   return valueAtRiskPerDay(d.ask, d.stage) * Math.max(1, d.idleDays);
 }
-
-/** Template-written explanation of a rules-engine result. The numbers come from the engine, not the text. */
-export function explainCommission(l: CommissionLine, repName: string) {
-  const parts = [`${l.deal.company} disbursed ${formatINR(l.deal.ask)}, so the base is ${COMP_PLAN.baseRatePct}% of that: ${formatINR(l.base)}.`];
-  parts.push(
-    l.accelerator
-      ? `${repName.split(' ')[0]} was already at ${`${Math.round(l.attainmentBefore * 100)}%`} of quota when it closed, so the ${COMP_PLAN.acceleratorPct}% accelerator adds ${formatINR(l.accelerator)}.`
-      : `Attainment was ${`${Math.round(l.attainmentBefore * 100)}%`} before this deal, below 100%, so no accelerator.`,
-  );
-  parts.push(
-    l.concessionAdj
-      ? `The approved concession (${l.deal.concessionPct}%) is above the ${COMP_PLAN.repAuthorityPct}% rep authority, so ${COMP_PLAN.concessionPenaltyPct}% of base comes off: ${formatINR(l.concessionAdj)}.`
-      : `The concession (${l.deal.concessionPct ?? 0}%) is within rep authority, so no adjustment.`,
-  );
-  parts.push(`Total: ${formatINR(l.total)}.`);
-  return parts.join(' ');
-}
-

@@ -12,6 +12,8 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(e.message));
 
 await page.goto(BASE + '#/');
+await page.screenshot({ path: `${OUT}/persona-picker.png` });
+await page.getByRole('button', { name: 'Continue as Evaluator' }).click();
 await page.screenshot({ path: `${OUT}/home.png` });
 await page.goto(BASE + '#/lead');
 await page.getByRole('button', { name: 'Speed' }).count();
@@ -48,7 +50,7 @@ for (let i = 0; i < 80; i++) {
   const [cur, total] = txt.match(/(\d+)\/(\d+)/).slice(1).map(Number);
   if (cur >= total) break;
   if (await page.locator('[aria-label="1 task waiting"]').count()) {
-    await page.getByRole('link', { name: /Inbox/ }).first().click();
+    await page.getByRole('link', { name: /Decisions/ }).first().click();
     const btn = page.locator('main button.btn-primary');
     await btn.first().waitFor({ timeout: 3000 }).catch(() => {});
     if (!(await btn.count())) continue;
@@ -58,7 +60,7 @@ for (let i = 0; i < 80; i++) {
     resolved++;
     await page.waitForTimeout(150);
     await handleDialog();
-    await page.getByRole('link', { name: 'Lead 360' }).click();
+    await page.getByRole('link', { name: 'Demo deal' }).click();
   } else {
     const play = page.getByRole('button', { name: 'Play', exact: true });
     if (await play.count()) await play.click();
@@ -78,11 +80,12 @@ for (const m of ['forecast', 'territory', 'salescomp', 'blockers', 'onboarding',
   await page.screenshot({ path: `${OUT}/${m}.png` });
 }
 await page.goto(BASE + '#/salescomp');
+await page.getByRole('tab', { name: 'Earnings' }).click();
 const demoRow = page.locator('tr', { hasText: 'Menon Agro Traders' }).first();
 const rowText = await demoRow.innerText();
 if (!/6,750/.test(rowText) || !/Approved/.test(rowText)) errors.push('SalesComp demo line wrong: ' + rowText.replace(/\s+/g, ' '));
 // Branches
-await page.getByRole('link', { name: 'Lead 360' }).click();
+await page.getByRole('link', { name: 'Demo deal' }).click();
 await page.getByRole('button', { name: 'Reset' }).click();
 await page.getByRole('button', { name: /Break it/ }).click();
 await page.getByRole('menuitem', { name: /Consent withdrawn/ }).click();
@@ -90,14 +93,7 @@ await page.getByRole('button', { name: 'Play', exact: true }).click();
 await page.waitForFunction(() => /Event 13\/13/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => errors.push('Consent branch did not finish at 13/13'));
 if (!(await page.locator('main h1 + span', { hasText: 'Lost' }).count())) errors.push('Consent branch did not end Lost');
 await page.screenshot({ path: `${OUT}/branch-consent.png` });
-await page.goto(BASE + '#/workflows');
-await page.waitForTimeout(900);
-if (!(await page.getByText('Triggered').count())) errors.push('Workflow: consent exception not highlighted');
-await page.screenshot({ path: `${OUT}/workflow-consent.png` });
-await page.getByText('Send-gate', { exact: true }).click();
-await page.getByText('Stage entry').waitFor({ timeout: 3000 }).catch(() => errors.push('Workflow: node panel did not open'));
-await page.screenshot({ path: `${OUT}/workflow-panel.png` });
-await page.getByRole('link', { name: 'Lead 360' }).click();
+await page.getByRole('link', { name: 'Demo deal' }).click();
 await page.getByRole('button', { name: /Break it/ }).click();
 await page.getByRole('menuitem', { name: /Low-confidence/ }).click();
 await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -108,6 +104,43 @@ await page.locator('main h1', { hasText: /low-confidence/i }).waitFor({ timeout:
 await page.screenshot({ path: `${OUT}/branch-lowconf.png` });
 await page.goto(BASE + '#/notes');
 await page.screenshot({ path: `${OUT}/notes.png` });
+// ---------- RBAC ----------
+async function become(name) {
+  await page.getByRole('button', { name: 'Switch person' }).click();
+  await page.getByRole('menuitem', { name: new RegExp(name) }).click();
+  await page.waitForTimeout(200);
+}
+await become('Priya Nair');
+await page.goto(BASE + '#/autonomy');
+if (!(await page.getByText('This screen is not part of your role').count())) errors.push('RBAC: rep could open AI controls');
+await page.screenshot({ path: `${OUT}/rbac-blocked.png` });
+if (await page.getByRole('link', { name: 'Forecast' }).count()) errors.push('RBAC: rep sees Forecast in menu');
+await page.goto(BASE + '#/salescomp');
+if (await page.getByRole('tab', { name: 'Change the plan' }).count()) errors.push('RBAC: rep can edit plan');
+await page.screenshot({ path: `${OUT}/rep-plan.png`, fullPage: true });
+await become('Kiran Das');
+await page.goto(BASE + '#/inbox');
+if (!(await page.getByText(/Waiting on Priya Nair/).count())) errors.push('RBAC: onboarding owner not told the step waits on Priya');
+await page.screenshot({ path: `${OUT}/rbac-waiting-on.png` });
+await become('Arjun Rao');
+await page.goto(BASE + '#/salescomp');
+await page.getByRole('tab', { name: 'Change the plan' }).click();
+await page.getByLabel('Deduction for bigger discounts').fill('0');
+await page.screenshot({ path: `${OUT}/plan-edit-fail.png`, fullPage: true });
+if (!(await page.getByText('Reps lose nothing by giving big discounts').count())) errors.push('Plan check did not catch zero deduction');
+await page.getByLabel('Note to reps').fill('Testing');
+if (await page.getByRole('button', { name: /Publish version/ }).isEnabled()) errors.push('Publish allowed with failed check');
+await page.getByLabel('Deduction for bigger discounts').fill('20');
+await page.getByLabel('Bonus size').fill('15');
+await page.getByLabel('Note to reps').fill('Bigger bonus for beating target this quarter');
+const ack = page.getByRole('checkbox');
+if (await ack.count()) await ack.check();
+await page.getByRole('button', { name: /Publish version 2/ }).click();
+await page.screenshot({ path: `${OUT}/plan-published.png`, fullPage: true });
+await become('Priya Nair');
+await page.goto(BASE + '#/salescomp');
+if (!(await page.getByText('The plan changed (version 2).').count())) errors.push('Rep did not see plan change');
+await page.screenshot({ path: `${OUT}/rep-plan-v2.png`, fullPage: true });
 await browser.close();
 console.log(`final: ${final}; tasks resolved: ${resolved}; console errors: ${errors.length}`);
 errors.forEach((e) => console.log('  ERR', e));

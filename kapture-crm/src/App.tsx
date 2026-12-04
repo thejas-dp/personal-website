@@ -5,7 +5,6 @@ import Lead from './pages/Lead';
 import Inbox from './pages/Inbox';
 import Autonomy from './pages/Autonomy';
 import Notes from './pages/Notes';
-import Workflows from './pages/Workflows';
 import Forecast from './pages/modules/Forecast';
 import Territory from './pages/modules/Territory';
 import SalesComp from './pages/modules/SalesComp';
@@ -23,7 +22,6 @@ export default function App() {
         <Route path="/inbox" element={<Inbox />} />
         <Route path="/autonomy" element={<Autonomy />} />
         <Route path="/notes" element={<Notes />} />
-        <Route path="/workflows" element={<Workflows />} />
         <Route path="/forecast" element={<Forecast />} />
         <Route path="/territory" element={<Territory />} />
         <Route path="/salescomp" element={<SalesComp />} />

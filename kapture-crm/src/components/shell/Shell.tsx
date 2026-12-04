@@ -1,29 +1,31 @@
 import { useEffect, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
-  Workflow as WorkflowIcon, BookOpen, Home, Inbox, Lock, Pause, LineChart, Map, Coins, Ban, PackageCheck, GraduationCap, Smartphone, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
+  BookOpen, Home, Inbox, Lock, Pause, LineChart, Map, Coins, Ban, PackageCheck, GraduationCap, Smartphone, Play, RotateCcw, SkipBack, SkipForward, SlidersHorizontal, Users, X, Hand,
 } from 'lucide-react';
 import { scenario } from '../../config/scenario';
 import { useSim } from '../../sim/store';
 import { useBlocked } from '../../sim/hooks';
 import { SimBadge } from '../ui';
 import { Overlays } from '../lead/Overlays';
+import { PersonaPicker, PersonaSwitcher, RouteGuard } from './Persona';
+import { usePersona } from '../../sim/crm';
+import { can, canSee, permissionFor } from '../../config/personas';
 
 const NAV = [
-  { to: '/', label: 'Home', icon: Home },
-  { to: '/lead', label: 'Lead 360', icon: Users },
-  { to: '/inbox', label: 'Inbox', icon: Inbox, badge: true },
-  { to: '/workflows', label: 'Workflows', icon: WorkflowIcon },
-  { to: '/autonomy', label: 'Autonomy', icon: SlidersHorizontal },
-  { to: '/notes', label: 'Product Notes', icon: BookOpen },
+  { to: '/', label: 'Today', icon: Home },
+  { to: '/lead', label: 'Demo deal', icon: Users },
+  { to: '/inbox', label: 'Decisions', icon: Inbox, badge: true },
+  { to: '/autonomy', label: 'AI controls', icon: SlidersHorizontal },
+  { to: '/notes', label: 'Product notes', icon: BookOpen },
 ];
 
 const MODULES = [
+  { to: '/salescomp', label: 'Incentives', icon: Coins },
   { to: '/forecast', label: 'Forecast', icon: LineChart },
-  { to: '/territory', label: 'Territory & Performance', icon: Map },
-  { to: '/salescomp', label: 'SalesComp', icon: Coins },
-  { to: '/blockers', label: 'Deal Blocker Centre', icon: Ban },
-  { to: '/onboarding', label: 'Onboarding Queue', icon: PackageCheck },
+  { to: '/territory', label: 'Territory & team', icon: Map },
+  { to: '/blockers', label: 'Stuck deals', icon: Ban },
+  { to: '/onboarding', label: 'Onboarding queue', icon: PackageCheck },
   { to: '/coaching', label: 'Coaching', icon: GraduationCap },
   { to: '/mobile', label: 'Mobile companion', icon: Smartphone },
 ];
@@ -35,7 +37,10 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
 
 function Sidebar() {
   const blocked = useBlocked();
-  const count = blocked?.kind === 'task' ? 1 : 0;
+  const persona = usePersona();
+  const count = blocked?.kind === 'task' && can(persona, permissionFor(blocked.event)) ? 1 : 0;
+  const nav = NAV.filter((n) => persona && canSee(persona, n.to));
+  const mods = MODULES.filter((n) => persona && canSee(persona, n.to));
   return (
     <nav className="w-56 shrink-0 border-r border-line bg-surface flex flex-col overflow-y-auto" aria-label="Main">
       <div className="px-4 h-14 flex items-center gap-2 border-b border-line">
@@ -43,7 +48,7 @@ function Sidebar() {
         <span className="font-semibold text-[13px] leading-tight">Lead-to-Onboarding<br /><span className="text-muted font-normal">CRM prototype</span></span>
       </div>
       <ul className="p-2 space-y-0.5">
-        {NAV.map(({ to, label, icon: Icon, badge }) => (
+        {nav.map(({ to, label, icon: Icon, badge }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -63,9 +68,9 @@ function Sidebar() {
           </li>
         ))}
       </ul>
-      <div className="px-5 pt-3 pb-1 label" style={{ fontSize: 11 }}>Intelligence</div>
+      {mods.length > 0 && <div className="px-5 pt-3 pb-1 label" style={{ fontSize: 11 }}>Insights</div>}
       <ul className="px-2 space-y-0.5">
-        {MODULES.map(({ to, label, icon: Icon }) => (
+        {mods.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink to={to} className={linkCls}>
               <Icon size={15} aria-hidden />
@@ -82,6 +87,7 @@ function Sidebar() {
           </li>
         ))}
       </ul>
+      <div className="mt-auto"><PersonaSwitcher /></div>
     </nav>
   );
 }
@@ -169,16 +175,18 @@ function Ticker() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const persona = usePersona();
   useEffect(() => {
     document.querySelector('main')?.scrollTo(0, 0);
   }, [pathname]);
+  if (!persona) return <PersonaPicker />;
   return (
     <div className="h-full flex flex-col">
       <div className="flex flex-1 min-h-0">
         <Sidebar />
         <div className="flex-1 min-w-0 flex flex-col">
           <TopBar />
-          <main className="flex-1 overflow-y-auto">{children}</main>
+          <main className="flex-1 overflow-y-auto"><RouteGuard>{children}</RouteGuard></main>
         </div>
       </div>
       <footer className="h-9 shrink-0 border-t border-line bg-surface flex items-center justify-center">

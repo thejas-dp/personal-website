@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attendance Experiment Kit — 12-Card Timed Trials</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#c9cfd6; --accent:#1f5fbf; --soft:#f3f5f8; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; line-height: 1.45; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 0 0 10px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 16px 0 6px; }
+  p, li { font-size: 14px; }
+  .muted { color: var(--muted); }
+  .tag { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; background:var(--soft); border:1px solid var(--line); padding:2px 8px; border-radius:999px; }
+  nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 24px; display:flex; gap:14px; flex-wrap:wrap; font-size:13px; z-index:5; }
+  nav a { color: var(--accent); text-decoration:none; }
+  section { padding: 22px 0 30px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .box { border:1px solid var(--line); border-radius:6px; padding:12px 14px; background:#fff; }
+  .note { background:#fff8e6; border:1px solid #f0d58a; border-radius:6px; padding:10px 12px; font-size:13px; }
+
+  /* Cards */
+  .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { border: 1.5px dashed #7a838e; border-radius: 8px; padding: 12px; height: 2.3in; display:flex; flex-direction:column; justify-content:space-between; }
+  .card .org { font-size: 10px; letter-spacing:.08em; text-transform:uppercase; color: var(--muted); }
+  .card .roll { font-size: 30px; font-weight: 800; letter-spacing: .02em; }
+  .card .name { font-size: 17px; font-weight: 600; }
+  .card .meta { font-size: 11px; color: var(--muted); }
+  .card .fict { font-size: 9px; color: var(--muted); border-top:1px solid var(--line); padding-top:4px; }
+
+  /* Record sheet */
+  .line { border-bottom: 1px solid #9aa3ad; height: 22px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing:.04em; }
+  .tall { height: 70px; border: 1px solid #9aa3ad; border-radius: 4px; }
+
+  /* Tools */
+  .tool button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--ink); background: #fff; cursor: pointer; }
+  .tool button.primary { background: var(--ink); color: #fff; }
+  .tool button:disabled { opacity: .4; cursor: default; }
+  .tool input, .tool select { font: inherit; font-size: 14px; padding: 6px 8px; border:1px solid var(--line); border-radius:6px; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 44px; font-weight: 700; margin: 8px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin: 6px 0; }
+  .out { font-variant-numeric: tabular-nums; }
+
+  @media print {
+    nav, .no-print { display: none !important; }
+    main { padding: 0; max-width: none; }
+    section { page-break-after: always; padding: 0; }
+    section:last-of-type { page-break-after: auto; }
+    .card { break-inside: avoid; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+<nav class="no-print">
+  <a href="#protocol">1 · Protocol</a>
+  <a href="#cards">2 · Student cards</a>
+  <a href="#scenarios">3 · Scenario sheets</a>
+  <a href="#record">4 · Recording sheets</a>
+  <a href="#stopwatch">5 · Stopwatch logger</a>
+  <a href="#scale">6 · Scale-to-60 calculator</a>
+  <a href="#" onclick="window.print();return false;">🖨 Print sections 1–4</a>
+</nav>
+<main>
+
+<!-- ============ 1. PROTOCOL ============ -->
+<section id="protocol">
+  <span class="tag">Section 1</span>
+  <h1>Attendance Experiment Kit</h1>
+  <p class="muted">Two timed trials · two different attendance approaches · 12 fictional student cards. Neutral kit: it does not assume which approach is better.</p>
+
+  <div class="note"><b>Data rule (from the brief):</b> every name below is fictional. Do not use real student data, photos of faces, or anyone under 18. If you use a helper as the "faculty", they must be a consenting adult. If you run it alone, label every result <b>"SOLO SIMULATION"</b>.</div>
+
+  <h3>What you are testing</h3>
+  <p>Write <b>one assumption</b> before you start, in a form the trials can prove wrong. Example shape: <i>"Approach B takes less than half the faculty time of Approach A, with no more errors."</i></p>
+
+  <h3>Roles</h3>
+  <ul>
+    <li><b>Faculty</b> — runs the attendance approach. Ideally does <i>not</i> know which students are absent/late/proxy.</li>
+    <li><b>Facilitator</b> — sets up cards using a scenario sheet, starts/stops the timer, notes slowdowns. (Solo: you do both; say so.)</li>
+  </ul>
+
+  <h3>Materials</h3>
+  <ul>
+    <li>Printed 12 student cards (Section 2), cut out.</li>
+    <li>Scenario sheets (Section 3) — facilitator only.</li>
+    <li>Two recording sheets (Section 4).</li>
+    <li>A table/floor as the "classroom", a line or doorway as the "entrance".</li>
+    <li>Phone/laptop with the stopwatch logger (Section 5) — gives a screenshot as evidence.</li>
+  </ul>
+
+  <h3>Procedure</h3>
+  <ol>
+    <li><b>Define Approach A and Approach B</b> in one sentence each (fill on the recording sheet). Keep everything else identical.</li>
+    <li><b>Write predictions</b> (time and expected errors) on each sheet <i>before</i> running anything.</li>
+    <li><b>Trial 1</b>: Facilitator lays out cards per <b>Scenario 1</b> (cards "in the room" = present; held back = absent; late card brought in after the cutoff signal). Run Approach A. Time from the faculty's first action to their final "submit".</li>
+    <li>Record time, errors, slowdowns immediately.</li>
+    <li><b>Trial 2</b>: Use <b>Scenario 2</b> (different absentees, so memory doesn't help). Run Approach B.</li>
+    <li><b>Make one change</b> based on what slowed you down or caused errors. Write what and why.</li>
+    <li><b>Counter-balance round (recommended)</b>: re-run both approaches in the <b>reverse order</b> (B first, then A) using Scenario 3 and 4. This separates "approach is faster" from "second go is faster because of practice".</li>
+    <li>Photograph the setup (cards on the table, sheet, timer). No faces needed.</li>
+    <li>Enter times into the calculator (Section 6) to estimate 60 students. Label these figures <b>estimated, not measured</b>.</li>
+  </ol>
+
+  <h3>How to score errors</h3>
+  <table>
+    <tr><th>Error type</th><th>Counts when…</th></tr>
+    <tr><td>Missed absentee</td><td>An absent student is recorded as present.</td></tr>
+    <tr><td>False absent</td><td>A present student is recorded as absent.</td></tr>
+    <tr><td>Proxy not caught</td><td>A card marked "proxy" in the scenario is recorded as a genuine present.</td></tr>
+    <tr><td>Late mis-recorded</td><td>The late student is recorded on time, or the arrival time is not logged.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 2. CARDS ============ -->
+<section id="cards">
+  <span class="tag">Section 2</span>
+  <h2>12 Fictional Student Cards — cut along dashed lines</h2>
+  <div class="cards" id="cardGrid"></div>
+</section>
+
+<!-- ============ 3. SCENARIOS ============ -->
+<section id="scenarios">
+  <span class="tag">Section 3 · Facilitator only</span>
+  <h2>Scenario Sheets</h2>
+  <p class="muted">Each scenario has 2 absent, 1 late (arrives after the cutoff), and 1 proxy (the card is in the room, but the scenario says the real student is not — e.g., a friend brought it). Present cards in the room per scenario: 9 genuine + 1 proxy = 10 cards visible; 2 held back; late card enters after cutoff.</p>
+  <div id="scenarioTables"></div>
+  <div class="note" style="margin-top:12px">How to simulate a proxy without a second person: put a small pencil dot on the back of the proxy card. The faculty only sees the front. Whether the approach could detect the proxy is itself a finding — record it honestly.</div>
+</section>
+
+<!-- ============ 4. RECORD SHEETS ============ -->
+<section id="record">
+  <span class="tag">Section 4</span>
+  <h2>Recording Sheet — Trial <span class="line" style="display:inline-block;width:60px"></span></h2>
+  <div class="grid2">
+    <div class="field"><label>Date / start clock time</label><div class="line"></div></div>
+    <div class="field"><label>Scenario used (1–4)</label><div class="line"></div></div>
+    <div class="field"><label>Faculty role played by</label><div class="line"></div></div>
+    <div class="field"><label>Solo simulation? (Y/N)</label><div class="line"></div></div>
+  </div>
+  <h3>Approach (one sentence)</h3><div class="line"></div><div class="line"></div>
+  <h3>Prediction — written BEFORE running</h3>
+  <div class="grid2">
+    <div class="field"><label>Predicted time (s)</label><div class="line"></div></div>
+    <div class="field"><label>Predicted errors</label><div class="line"></div></div>
+  </div>
+  <h3>Steps followed</h3>
+  <table>
+    <tr><th style="width:40px">#</th><th>Step</th><th style="width:110px">Time at end (s)</th></tr>
+    <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr>
+    <tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
+    <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr>
+  </table>
+  <h3>Results</h3>
+  <table>
+    <tr><th>Total time (s)</th><td style="width:25%"></td><th>Seconds per student (÷12)</th><td style="width:25%"></td></tr>
+    <tr><th>Missed absentees</th><td></td><th>False absents</th><td></td></tr>
+    <tr><th>Proxy caught? (Y/N)</th><td></td><th>Late recorded correctly? (Y/N)</th><td></td></tr>
+  </table>
+  <h3>Where the process slowed down</h3><div class="tall"></div>
+  <h3>Change made after this trial — and why</h3><div class="tall"></div>
+  <h3>Raw observations (anything surprising)</h3><div class="tall"></div>
+  <p class="muted" style="font-size:11px;margin-top:8px">Print this page once per trial (2 trials minimum, 4 with counter-balance round).</p>
+</section>
+
+<!-- ============ 5. STOPWATCH ============ -->
+<section id="stopwatch" class="no-print tool">
+  <span class="tag">Section 5 · On-screen</span>
+  <h2>Stopwatch Logger</h2>
+  <p class="muted">Press <b>Mark</b> each time the faculty finishes one student (or one step). Screenshot the log at the end as evidence. Nothing is saved or sent anywhere.</p>
+  <div class="row">
+    <label>Trial label <input id="swLabel" value="Trial 1 — Approach A"></label>
+  </div>
+  <div class="clock" id="swClock">0.0 s</div>
+  <div class="row">
+    <button class="primary" id="swStart">Start</button>
+    <button id="swMark" disabled>Mark (space)</button>
+    <button id="swStop" disabled>Stop</button>
+    <button id="swReset">Reset</button>
+    <button id="swCsv">Copy CSV</button>
+  </div>
+  <table style="margin-top:10px"><thead><tr><th>#</th><th>Elapsed (s)</th><th>Split (s)</th><th>Note</th></tr></thead><tbody id="swLog"></tbody></table>
+  <p class="out" id="swSummary"></p>
+</section>
+
+<!-- ============ 6. CALCULATOR ============ -->
+<section id="scale" class="no-print tool">
+  <span class="tag">Section 6 · On-screen</span>
+  <h2>Scale-to-60 Calculator</h2>
+  <p class="muted">Splits measured time into a fixed part (setup, opening the list, submitting — does not grow with class size) and a part that grows with the number of students. Results are <b>extrapolations</b>; label them as estimated.</p>
+  <table>
+    <thead><tr><th></th><th>Approach A</th><th>Approach B</th></tr></thead>
+    <tbody>
+      <tr><td>Measured total time for 12 cards (s)</td><td><input type="number" id="tA" value="" step="0.1"></td><td><input type="number" id="tB" value="" step="0.1"></td></tr>
+      <tr><td>Fixed time inside that (s) — setup + submit</td><td><input type="number" id="fA" value="0" step="0.1"></td><td><input type="number" id="fB" value="0" step="0.1"></td></tr>
+      <tr><td>What grows with class size?</td>
+        <td><select id="mA"><option value="all">Every student</option><option value="exc">Only exceptions (absent/late)</option></select></td>
+        <td><select id="mB"><option value="all">Every student</option><option value="exc">Only exceptions (absent/late)</option></select></td></tr>
+      <tr><td>Units handled in trial (12 if every student; else no. of exceptions)</td><td><input type="number" id="uA" value="12"></td><td><input type="number" id="uB" value="12"></td></tr>
+      <tr><td>Units expected at 60 students</td><td><input type="number" id="vA" value="60"></td><td><input type="number" id="vB" value="60"></td></tr>
+      <tr><td>Errors in trial</td><td><input type="number" id="eA" value="0"></td><td><input type="number" id="eB" value="0"></td></tr>
+    </tbody>
+  </table>
+  <div class="row" style="margin-top:8px"><button class="primary" id="calc">Calculate</button></div>
+  <div class="box out" id="calcOut" style="margin-top:10px">Enter measured times, then Calculate.</div>
+  <h3>Formulas (for your appendix)</h3>
+  <p class="out" style="font-size:13px">
+    seconds per unit = (measured total − fixed) ÷ units in trial<br>
+    estimated time at 60 = fixed + seconds per unit × units at 60<br>
+    throughput (units/min) = 60 ÷ seconds per unit<br>
+    expected errors at 60 = errors in trial × (units at 60 ÷ units in trial) &nbsp;<span class="muted">(assumes the error rate stays the same)</span><br>
+    budget check: estimated time at 60 vs 300 s faculty limit
+  </p>
+</section>
+
+</main>
+
+<script>
+// ---------- Data (all fictional) ----------
+const students = [
+  ["S01","Aarav Menon"],["S02","Diya Kapoor"],["S03","Rohan Iyer"],["S04","Meera Pillai"],
+  ["S05","Kabir Sethi"],["S06","Ananya Rao"],["S07","Vikram Nair"],["S08","Sara Thomas"],
+  ["S09","Arjun Bhat"],["S10","Nisha Kulkarni"],["S11","Dev Chatterjee"],["S12","Priya Varghese"]
+];
+const scenarios = [
+  {n:1, absent:["S04","S09"], late:"S11", proxy:"S07"},
+  {n:2, absent:["S02","S12"], late:"S05", proxy:"S10"},
+  {n:3, absent:["S06","S08"], late:"S01", proxy:"S03"},
+  {n:4, absent:["S03","S11"], late:"S09", proxy:"S06"}
+];
+
+// Cards
+const grid = document.getElementById('cardGrid');
+students.forEach(([roll,name])=>{
+  const d=document.createElement('div'); d.className='card';
+  d.innerHTML=`<div class="org">Batch DEMO-01 · Room 1</div>
+    <div><div class="roll">${roll}</div><div class="name">${name}</div></div>
+    <div class="meta">Course: Simulation Batch · Valid: Trial use only</div>
+    <div class="fict">FICTIONAL RECORD — created for an attendance experiment. Not a real person.</div>`;
+  grid.appendChild(d);
+});
+
+// Scenario tables
+const st=document.getElementById('scenarioTables');
+scenarios.forEach(s=>{
+  const name=r=>students.find(x=>x[0]===r)[1];
+  const rows=students.map(([r,n])=>{
+    let status='Present — card in room', cls='';
+    if(s.absent.includes(r)) status='<b>ABSENT</b> — hold card back';
+    else if(s.late===r) status='<b>LATE</b> — bring card in after cutoff signal';
+    else if(s.proxy===r) status='<b>PROXY</b> — card in room, real student not here (dot on back)';
+    return `<tr><td>${r}</td><td>${n}</td><td>${status}</td></tr>`;
+  }).join('');
+  const t=document.createElement('div');
+  t.innerHTML=`<h3>Scenario ${s.n} &nbsp;<span class="muted" style="font-weight:400">— absent: ${s.absent.join(', ')} · late: ${s.late} · proxy: ${s.proxy}</span></h3>
+    <table><tr><th style="width:60px">Roll</th><th style="width:170px">Name</th><th>Status</th></tr>${rows}</table>
+    <p class="muted" style="font-size:12px;margin:4px 0 0">Answer key: genuine present on time = 8 · absent = 2 · late = 1 · proxy = 1.</p>`;
+  st.appendChild(t);
+});
+
+// ---------- Stopwatch ----------
+let t0=null, timer=null, marks=[], stopped=null;
+const $=id=>document.getElementById(id);
+function now(){return performance.now();}
+function elapsed(){return ((stopped??now())-t0)/1000;}
+function render(){ $('swClock').textContent = t0? elapsed().toFixed(1)+' s' : '0.0 s'; }
+function renderLog(){
+  $('swLog').innerHTML = marks.map((m,i)=>`<tr><td>${i+1}</td><td>${m.toFixed(1)}</td><td>${(m-(i?marks[i-1]:0)).toFixed(1)}</td><td contenteditable="true"></td></tr>`).join('');
+}
+$('swStart').onclick=()=>{ t0=now(); stopped=null; marks=[]; renderLog(); timer=setInterval(render,100);
+  $('swStart').disabled=true; $('swMark').disabled=false; $('swStop').disabled=false; $('swSummary').textContent=''; };
+$('swMark').onclick=()=>{ if(!t0||stopped) return; marks.push(elapsed()); renderLog(); };
+$('swStop').onclick=()=>{ stopped=now(); clearInterval(timer); render();
+  $('swMark').disabled=true; $('swStop').disabled=true; $('swStart').disabled=false;
+  const tot=elapsed();
+  $('swSummary').textContent=`${$('swLabel').value}: total ${tot.toFixed(1)} s · ${marks.length} marks · ${marks.length? (tot/marks.length).toFixed(2)+' s per mark':''}`; };
+$('swReset').onclick=()=>{ clearInterval(timer); t0=null; stopped=null; marks=[]; renderLog(); render();
+  $('swStart').disabled=false; $('swMark').disabled=true; $('swStop').disabled=true; $('swSummary').textContent=''; };
+$('swCsv').onclick=()=>{ const csv='label,mark,elapsed_s,split_s\n'+marks.map((m,i)=>`"${$('swLabel').value}",${i+1},${m.toFixed(2)},${(m-(i?marks[i-1]:0)).toFixed(2)}`).join('\n');
+  navigator.clipboard?.writeText(csv).then(()=>alert('CSV copied'),()=>prompt('Copy CSV:',csv)); };
+document.addEventListener('keydown',e=>{ if(e.code==='Space' && !$('swMark').disabled && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); $('swMark').click(); }});
+
+// ---------- Calculator ----------
+function est(t,f,u,v,e){
+  if(!(t>0) || !(u>0)) return null;
+  const per=(t-f)/u, t60=f+per*v;
+  return {per, t60, thr: per>0? 60/per : Infinity, e60: e*(v/u)};
+}
+$('mA').onchange=()=>{ if($('mA').value==='all'){ $('uA').value=12; $('vA').value=60; } };
+$('mB').onchange=()=>{ if($('mB').value==='all'){ $('uB').value=12; $('vB').value=60; } };
+$('calc').onclick=()=>{
+  const g=id=>parseFloat($(id).value);
+  const A=est(g('tA'),g('fA'),g('uA'),g('vA'),g('eA')), B=est(g('tB'),g('fB'),g('uB'),g('vB'),g('eB'));
+  const line=(lbl,r)=> r? `<b>${lbl}</b>: ${r.per.toFixed(2)} s per unit · throughput ≈ ${isFinite(r.thr)?r.thr.toFixed(1):'∞'} units/min · <b>estimated ${r.t60.toFixed(0)} s (${(r.t60/60).toFixed(1)} min) at 60 students</b> · ${r.t60<=300?'within':'<span style="color:#b00020">over</span>'} the 300 s faculty limit · expected errors at 60 ≈ ${r.e60.toFixed(1)}`
+                         : `<b>${lbl}</b>: enter a measured time.`;
+  let out=line('Approach A',A)+'<br>'+line('Approach B',B);
+  if(A&&B) out+=`<br><br>Ratio A ÷ B at 60 students = <b>${(A.t60/B.t60).toFixed(2)}×</b>. <span class="muted">Estimated, not measured. Note the assumption that time per unit stays constant as the class grows.</span>`;
+  $('calcOut').innerHTML=out;
+};
+</script>
+</body>
+</html>

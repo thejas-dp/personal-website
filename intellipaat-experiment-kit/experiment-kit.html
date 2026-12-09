@@ -3,390 +3,435 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attendance Experiment Kit — Single-Assumption Test</title>
+<title>Attendance Experiment — Guided Simulation</title>
 <style>
-  :root { --ink:#1b1f24; --muted:#5b6470; --line:#c9cfd6; --accent:#1f5fbf; --soft:#f3f5f8; --bad:#b00020; --good:#1d7a3a; }
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; line-height: 1.45; }
-  main { max-width: 900px; margin: 0 auto; padding: 24px; }
-  h1 { font-size: 26px; margin: 0 0 4px; }
-  h2 { font-size: 20px; margin: 0 0 10px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
-  h3 { font-size: 15px; margin: 16px 0 6px; }
-  p, li { font-size: 14px; }
-  .muted { color: var(--muted); }
-  .tag { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; background:var(--soft); border:1px solid var(--line); padding:2px 8px; border-radius:999px; }
-  nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 24px; display:flex; gap:14px; flex-wrap:wrap; font-size:13px; z-index:5; }
-  nav a { color: var(--accent); text-decoration:none; }
-  section { padding: 22px 0 30px; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: var(--soft); }
-  .box { border:1px solid var(--line); border-radius:6px; padding:12px 14px; background:#fff; }
-  .note { background:#fff8e6; border:1px solid #f0d58a; border-radius:6px; padding:10px 12px; font-size:13px; }
-  .key { background:#eef4ff; border:1px solid #b9cdf2; border-radius:6px; padding:10px 12px; font-size:14px; }
-  .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .card { border: 1.5px dashed #7a838e; border-radius: 8px; padding: 12px; height: 2.3in; display:flex; flex-direction:column; justify-content:space-between; }
-  .card .org { font-size: 10px; letter-spacing:.08em; text-transform:uppercase; color: var(--muted); }
-  .card .roll { font-size: 30px; font-weight: 800; letter-spacing: .02em; }
-  .card .name { font-size: 17px; font-weight: 600; }
-  .card .meta { font-size: 11px; color: var(--muted); }
-  .card .fict { font-size: 9px; color: var(--muted); border-top:1px solid var(--line); padding-top:4px; }
-  .line { border-bottom: 1px solid #9aa3ad; height: 22px; }
-  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
-  .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing:.04em; }
-  .tall { height: 64px; border: 1px solid #9aa3ad; border-radius: 4px; }
-  .tool button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--ink); background: #fff; cursor: pointer; }
-  .tool button.primary { background: var(--ink); color: #fff; }
-  .tool button:disabled { opacity: .4; cursor: default; }
-  .tool input, .tool select { font: inherit; font-size: 14px; padding: 6px 8px; border:1px solid var(--line); border-radius:6px; }
-  .clock { font-variant-numeric: tabular-nums; font-size: 44px; font-weight: 700; margin: 8px 0; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin: 6px 0; }
-  .out { font-variant-numeric: tabular-nums; }
-  .pass { color: var(--good); font-weight:700; } .fail { color: var(--bad); font-weight:700; }
-  .kiosk { border:2px solid var(--ink); border-radius:10px; padding:16px; background:#fafbfc; max-width:420px; }
-  .kiosk input { width: 100%; font-size: 22px; padding: 10px; margin: 6px 0; letter-spacing: .1em; }
-  @media print {
-    nav, .no-print { display: none !important; }
-    main { padding: 0; max-width: none; }
-    section { page-break-after: always; padding: 0; }
-    section:last-of-type { page-break-after: auto; }
-    .card { break-inside: avoid; }
-    @page { size: A4; margin: 12mm; }
+  :root{
+    --bg:#f6f6f3; --surface:#ffffff; --ink:#15171c; --muted:#6b7079; --faint:#9aa0a8;
+    --line:#e4e4df; --accent:#3f4fd8; --accent-soft:#eceefd; --ok:#177245; --ok-soft:#e7f4ec;
+    --bad:#b42318; --bad-soft:#fdecea; --warn:#8a5a00; --warn-soft:#fff5dc;
+    --r:14px; --shadow:0 1px 2px rgba(20,22,28,.05),0 8px 24px rgba(20,22,28,.06);
   }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:820px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .brand{font-weight:700;letter-spacing:-.01em;font-size:15px}
+  .brand span{color:var(--muted);font-weight:500}
+  .badge{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border:1px solid #f1dfae;padding:4px 10px;border-radius:999px}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:22px}
+  .step{font-size:12px;color:var(--faint);padding-top:8px;border-top:3px solid var(--line);font-weight:500}
+  .step.on{color:var(--ink);border-color:var(--accent)}
+  .step.done{color:var(--muted);border-color:#b8bff2}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:28px}
+  h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
+  h2{font-size:21px;letter-spacing:-.01em;margin:0 0 6px}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 20px}
+  p{margin:0 0 12px;font-size:15px}
+  ul.clean{padding-left:18px;margin:0 0 16px} ul.clean li{margin:4px 0;font-size:15px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+  button{font:inherit;font-size:15px;font-weight:600;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,transform .05s}
+  button:hover{border-color:#c9cbd2}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b8bff2;outline-offset:2px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#3542c4}
+  button.good{background:var(--ok-soft);border-color:#bfe2cc;color:var(--ok)}
+  button.bad{background:var(--bad-soft);border-color:#f5c7c2;color:var(--bad)}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.4;cursor:default}
+  kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted);margin-left:6px;background:#fafafa}
+  button.primary kbd{background:transparent;color:#dfe2ff;border-color:#6d78e3}
+  label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
+  input,textarea{font:inherit;font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:92px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .note{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14px;color:#2b3596;margin:0 0 18px}
+  .warnbox{background:var(--warn-soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--warn);margin:0 0 18px}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .counter{font-size:13px;color:var(--muted);font-weight:500}
+  .bigname{font-size:40px;font-weight:750;letter-spacing:-.02em;line-height:1.1;margin:6px 0 2px}
+  .roll{font-family:ui-monospace,Menlo,monospace;color:var(--muted);font-size:15px}
+  .bubble{display:inline-block;margin:18px 0 22px;padding:12px 18px;border-radius:16px;font-size:18px;min-height:52px;background:#f1f1ee;color:var(--muted)}
+  .bubble.yes{background:var(--ok-soft);color:var(--ok);font-weight:600}
+  .bubble.no{background:#f1f1ee;color:var(--faint);font-style:italic}
+  .room{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 20px}
+  .seat{aspect-ratio:1.25;border-radius:12px;border:1.5px dashed #d6d6d0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;background:#fbfbf9;font-size:12px;color:var(--faint)}
+  .seat.on{border:1.5px solid #d9dcf7;background:#f4f5fe;color:var(--accent)}
+  .seat.on svg{width:30px;height:30px}
+  .seat.click{cursor:pointer}
+  .seat.click:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .seat .id{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:13px;color:var(--ink)}
+  .seat.hit{border-color:var(--ok);background:var(--ok-soft)}
+  .feed{list-style:none;padding:0;margin:0 0 18px;max-height:300px;overflow:auto}
+  .feed li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;animation:in .25s ease}
+  @keyframes in{from{opacity:0;transform:translateY(4px)}}
+  .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f1f1ee;color:var(--muted)}
+  .tag.pc{background:var(--warn-soft);color:var(--warn)}
+  .stat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 18px}
+  .stat div{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:13px;color:var(--muted)}
+  .kiosk{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fbfbf9;max-width:420px}
+  .kiosk input{font-size:22px;letter-spacing:.08em;margin:6px 0}
+  .msg{min-height:24px;font-size:14px;font-weight:600}
+  .ok{color:var(--ok)} .err{color:var(--bad)}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:0 0 18px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+  td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .verdict{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;margin:0 0 12px;font-size:15px}
+  .verdict.pass{background:var(--ok-soft);color:#0f5132}
+  .verdict.fail{background:var(--bad-soft);color:#7a1a12}
+  .verdict .vt{display:block;margin-bottom:2px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+  summary{cursor:pointer;font-weight:600;font-size:14px}
+  @media (max-width:620px){.grid2,.stat{grid-template-columns:1fr}.bigname{font-size:32px}.room{gap:8px}}
 </style>
 </head>
 <body>
-<nav class="no-print">
-  <a href="#protocol">1 · Protocol</a>
-  <a href="#cards">2 · Cards</a>
-  <a href="#scenarios">3 · Scenarios</a>
-  <a href="#record">4 · Recording sheets</a>
-  <a href="#pclane">5 · PC-lane simulator</a>
-  <a href="#picker">6 · Random ID picker</a>
-  <a href="#stopwatch">7 · Stopwatch</a>
-  <a href="#scale">8 · Scale-to-60</a>
-  <a href="#" onclick="window.print();return false;">🖨 Print 1–4</a>
-</nav>
-<main>
-
-<!-- ============ 1. PROTOCOL ============ -->
-<section id="protocol">
-  <span class="tag">Section 1</span>
-  <h1>Attendance Experiment Kit</h1>
-  <p class="muted">One assumption · two timed trials · 12 fictional cards. Target time: 60–90 minutes including write-up.</p>
-
-  <div class="note"><b>Data rule (from the brief):</b> every name is fictional. No real student data, no photos of faces, nobody under 18. A helper playing "faculty" must be a consenting adult. If you run it alone, label every result <b>"SOLO SIMULATION"</b>.</div>
-
-  <h3>The one assumption being tested (write it on the sheet before starting)</h3>
-  <div class="key">
-    <b>A1 (faculty time):</b> The faculty's 8:05 step in the proposed design — <i>headcount + compare with the check-in count + 8 system-picked ID checks</i> — takes <b>≤ 300 s</b> for a 60-student class, and less faculty time than a roll call.<br>
-    <b>A2 (phoneless lane):</b> One room PC can process phoneless students fast enough — tap roll number + PIN in <b>≤ 20 s per student</b> (so it keeps up with ~3 phoneless arrivals/min in Day B's 8:00–8:02 peak: 10/min × 30% without phones).
-  </div>
-
-  <h3>Decision rule — fixed before running (copy onto the sheet)</h3>
-  <ul>
-    <li>If the 8:05 step scales to <b>more than 300 s</b> → reduce the number of ID checks (the calculator shows the catch-rate cost) or change the step, and say so in the deck.</li>
-    <li>If the PC lane is <b>slower than 20 s/student</b> → add a second entry point (e.g. faculty's device as a second lane) or move PIN entry to after seating with a logged tap time, and say so.</li>
-    <li>If both pass → keep the design, but report the numbers as <b>measured on 12 cards, extrapolated to 60</b>.</li>
-  </ul>
-
-  <h3>Approaches</h3>
-  <table>
-    <tr><th style="width:120px">Trial</th><th>Approach</th><th>What is timed</th></tr>
-    <tr><td><b>Trial 1 — A</b><br>Roll call (baseline)</td><td>Faculty reads all 12 names in order; whoever holds the card answers "present"; faculty ticks the sheet. Late card enters after the cutoff signal.</td><td>Total faculty time; seconds per name.</td></tr>
-    <tr><td><b>Trial 2 — B</b><br>Proposed design</td><td>(a) <b>Arrival phase:</b> the 3 "phoneless" cards check in on the PC-lane simulator (Section 5). (b) <b>8:05 step:</b> faculty counts heads (cards on the table), compares with the check-in count, then runs the <b>system-picked</b> ID checks (Section 6): calls the name, the card is shown, faculty compares roll + name.</td><td>(a) Seconds per PC-lane check-in (student time). (b) Headcount time, compare time, time per ID check (faculty time).</td></tr>
-  </table>
-
-  <h3>Procedure</h3>
-  <ol>
-    <li>Fill the top of both recording sheets: assumption, decision rule, predictions (time + errors) — <b>before</b> running anything.</li>
-    <li><b>Trial 1:</b> lay out cards per <b>Scenario 1</b>. Run the roll call with the stopwatch (Section 7), pressing <i>Mark</i> after each name.</li>
-    <li>Record total time, errors, slowdowns straight away.</li>
-    <li><b>Write one real change</b> you will make based on Trial 1 (e.g. "call names in seating order", "pre-sort cards") and why. Apply it where it fits Trial 2.</li>
-    <li><b>Trial 2:</b> lay out cards per <b>Scenario 2</b>. (a) Enter the 3 phoneless check-ins on the PC-lane simulator, as fast as a real student would. (b) Start the stopwatch for the 8:05 step: <i>Mark</i> after the headcount, after the comparison, and after each ID check. Use the picker's <b>2 names</b> (2 of 12 ≈ 8 of 60) — the calculator scales the per-check time to 8.</li>
-    <li><b>Optional counter-balance:</b> re-run in reverse order (B then A) with Scenarios 3 and 4, to separate "approach is faster" from "practice makes the second go faster".</li>
-    <li>Photograph the setup (cards, sheets, screen). Screenshot the stopwatch log, PC-lane log and picker log.</li>
-    <li>Enter the measured numbers in Section 8. Label every 60-student figure <b>estimated, not measured</b>.</li>
-  </ol>
-
-  <h3>What this experiment can and cannot show — put this on the results slide</h3>
-  <table>
-    <tr><th>Can show (measured)</th><th>Cannot show (do not claim)</th></tr>
-    <tr><td>Faculty seconds per roll-call name; headcount time; seconds per ID check; seconds per PC-lane check-in; where it slowed down; whether a check-in > heads mismatch is visible.</td><td>A proxy <i>detection rate</i> (you planted the proxy, and 12 cards are too few — use the probability table instead). Real queueing with many simultaneous students. QR refresh, offline sync, or real-classroom headcount accuracy.</td></tr>
-  </table>
-</section>
-
-<!-- ============ 2. CARDS ============ -->
-<section id="cards">
-  <span class="tag">Section 2</span>
-  <h2>12 Fictional Student Cards — cut along dashed lines</h2>
-  <div class="cards" id="cardGrid"></div>
-</section>
-
-<!-- ============ 3. SCENARIOS ============ -->
-<section id="scenarios">
-  <span class="tag">Section 3 · Facilitator only</span>
-  <h2>Scenario Sheets</h2>
-  <p class="muted">Each scenario: 2 absent, 1 of whom is <b>proxied</b> (a friend checked them in, or answers "present" for them in the roll call); 1 late (arrives after 8:05); 3 phoneless among those present. Cards on the table = 9. PINs are fictional and only for playing the student.</p>
-  <div id="scenarioTables"></div>
-</section>
-
-<!-- ============ 4. RECORD SHEETS ============ -->
-<section id="record">
-  <span class="tag">Section 4 · print 2 copies</span>
-  <h2>Recording Sheet — Trial <span class="line" style="display:inline-block;width:60px"></span> &nbsp;Approach <span class="line" style="display:inline-block;width:60px"></span></h2>
-  <div class="grid2">
-    <div class="field"><label>Date / clock time</label><div class="line"></div></div>
-    <div class="field"><label>Scenario (1–4)</label><div class="line"></div></div>
-    <div class="field"><label>Faculty role played by</label><div class="line"></div></div>
-    <div class="field"><label>Solo simulation? (Y/N)</label><div class="line"></div></div>
-  </div>
-  <h3>Assumption + decision rule (copied before running)</h3><div class="line"></div><div class="line"></div>
-  <h3>Prediction — written BEFORE running</h3>
-  <div class="grid2">
-    <div class="field"><label>Predicted faculty time (s)</label><div class="line"></div></div>
-    <div class="field"><label>Predicted errors</label><div class="line"></div></div>
-  </div>
-  <h3>Steps and times</h3>
-  <table>
-    <tr><th style="width:40px">#</th><th>Step</th><th style="width:120px">Time (s)</th></tr>
-    <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr>
-    <tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
-    <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr>
-  </table>
-  <h3>Results</h3>
-  <table>
-    <tr><th>Total faculty time (s)</th><td style="width:22%"></td><th>Trial 2 only: avg s per PC-lane check-in</th><td style="width:22%"></td></tr>
-    <tr><th>Missed absentees</th><td></td><th>False absents</th><td></td></tr>
-    <tr><th>Proxy visible? (Y/N + how)</th><td></td><th>Late recorded correctly? (Y/N)</th><td></td></tr>
-  </table>
-  <h3>Where the process slowed down</h3><div class="tall"></div>
-  <h3>Change made after this trial — and why</h3><div class="tall"></div>
-  <h3>Raw observations (anything surprising)</h3><div class="tall"></div>
-</section>
-
-<!-- ============ 5. PC LANE ============ -->
-<section id="pclane" class="no-print tool">
-  <span class="tag">Section 5 · On-screen</span>
-  <h2>PC-Lane Simulator (phoneless students)</h2>
-  <p class="muted">Play the student: type the roll number, then the PIN, press Enter. Timing starts at your first keystroke in the roll box and stops when the check-in is accepted. Screenshot the log. Nothing is saved or sent anywhere.</p>
-  <div class="row"><label>Scenario <select id="pcScen"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
-  <div class="kiosk">
-    <div style="font-size:13px" class="muted">Room 1 · Check-in kiosk · <span id="pcClock"></span></div>
-    <input id="pcRoll" placeholder="Roll number (e.g. S05)" autocomplete="off">
-    <input id="pcPin" placeholder="4-digit PIN" type="password" inputmode="numeric" autocomplete="off">
-    <div id="pcMsg" style="min-height:22px;font-size:14px"></div>
-  </div>
-  <table style="margin-top:10px"><thead><tr><th>#</th><th>Roll</th><th>Accepted at</th><th>Seconds taken</th><th>Result</th></tr></thead><tbody id="pcLog"></tbody></table>
-  <p class="out" id="pcSummary"></p>
-  <div class="row"><button id="pcReset">Reset log</button></div>
-</section>
-
-<!-- ============ 6. PICKER ============ -->
-<section id="picker" class="no-print tool">
-  <span class="tag">Section 6 · On-screen</span>
-  <h2>Random ID-Check Picker (system-picked, logged)</h2>
-  <p class="muted">Draws names from the <b>checked-in list</b> of the chosen scenario, so the faculty cannot choose. 2 of 12 ≈ 8 of 60. The draw time is logged.</p>
-  <div class="row">
-    <label>Scenario <select id="pkScen"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-    <label>Names to draw <input type="number" id="pkK" value="2" min="1" max="10" style="width:70px"></label>
-    <button class="primary" id="pkDraw">Draw</button>
-  </div>
-  <div class="box out" id="pkOut">No draw yet.</div>
-</section>
-
-<!-- ============ 7. STOPWATCH ============ -->
-<section id="stopwatch" class="no-print tool">
-  <span class="tag">Section 7 · On-screen</span>
-  <h2>Stopwatch Logger</h2>
-  <p class="muted">Trial 1: Mark after each name. Trial 2: Mark after headcount, after compare, after each ID check. Type a note in each row. Screenshot at the end.</p>
-  <div class="row"><label>Trial label <input id="swLabel" value="Trial 1 — Roll call"></label></div>
-  <div class="clock" id="swClock">0.0 s</div>
-  <div class="row">
-    <button class="primary" id="swStart">Start</button>
-    <button id="swMark" disabled>Mark (space)</button>
-    <button id="swStop" disabled>Stop</button>
-    <button id="swReset">Reset</button>
-    <button id="swCsv">Copy CSV</button>
-  </div>
-  <table style="margin-top:10px"><thead><tr><th>#</th><th>Elapsed (s)</th><th>Split (s)</th><th>Note</th></tr></thead><tbody id="swLog"></tbody></table>
-  <p class="out" id="swSummary"></p>
-</section>
-
-<!-- ============ 8. CALCULATOR ============ -->
-<section id="scale" class="no-print tool">
-  <span class="tag">Section 8 · On-screen</span>
-  <h2>Scale-to-60 Calculator + Decision Check</h2>
-  <p class="muted">Enter what you measured. Every output is an <b>extrapolation</b> — label it "estimated from 12-card trial".</p>
-  <table>
-    <tr><th colspan="2">Trial 1 — Roll call</th></tr>
-    <tr><td>Measured total for 12 names (s)</td><td><input type="number" id="rcT" step="0.1"></td></tr>
-    <tr><td>Fixed part inside that (s) — opening list, submitting</td><td><input type="number" id="rcF" value="0" step="0.1"></td></tr>
-    <tr><th colspan="2">Trial 2 — 8:05 step (faculty)</th></tr>
-    <tr><td>Headcount time for the cards on the table (s)</td><td><input type="number" id="hcT" step="0.1"></td></tr>
-    <tr><td>Heads counted in trial</td><td><input type="number" id="hcN" value="9"></td></tr>
-    <tr><td>Compare with check-in count (s) — fixed</td><td><input type="number" id="cmT" step="0.1"></td></tr>
-    <tr><td>Average time per ID check (s)</td><td><input type="number" id="idT" step="0.1"></td></tr>
-    <tr><td>ID checks at 60 students (k)</td><td><input type="number" id="idK" value="8"></td></tr>
-    <tr><td>Heads at 60 students</td><td><input type="number" id="hc60" value="56"></td></tr>
-    <tr><th colspan="2">Trial 2 — PC lane (student time)</th></tr>
-    <tr><td>Average seconds per PC-lane check-in</td><td><input type="number" id="pcT" step="0.1"></td></tr>
-    <tr><td>Phoneless students at 60 (Situation 1 worst case)</td><td><input type="number" id="pcN" value="18"></td></tr>
-  </table>
-  <div class="row" style="margin-top:8px"><button class="primary" id="calc">Calculate</button></div>
-  <div class="box out" id="calcOut" style="margin-top:10px">Enter measured numbers, then Calculate.</div>
-
-  <h3>Proxy catch probability (maths, not measured)</h3>
-  <p class="muted">Chance that k random ID checks among 60 checked-in hit at least one proxy: 1 − C(60−p, k) ÷ C(60, k). "6 proxies" is the upper bound suggested by Situation 5 (60 vs 54); the gap could also be students who left.</p>
-  <div id="probTable"></div>
-
-  <h3>Formulas (for your appendix)</h3>
-  <p class="out" style="font-size:13px">
-    roll call at 60 = fixed + (measured − fixed) ÷ 12 × 60<br>
-    8:05 step at 60 = headcount time × (heads at 60 ÷ heads in trial) + compare time + per-ID-check time × k<br>
-    PC lane capacity (students/min) = 60 ÷ seconds per check-in · 18 phoneless back-to-back = 18 × seconds per check-in<br>
-    Day B peak need ≈ 10 arrivals/min × 30% phoneless = 3/min → pass if capacity ≥ 3/min (≤ 20 s each)<br>
-    Assumes time per unit stays constant as the class grows; a solo trial cannot create a real queue.
-  </p>
-</section>
-
-</main>
+<div class="wrap">
+  <header>
+    <div class="brand">Attendance Experiment <span>· guided simulation</span></div>
+    <div class="badge">Solo simulation · fictional data</div>
+  </header>
+  <nav class="steps" id="steps">
+    <div class="step">1 · Set up</div><div class="step">2 · Trial 1</div><div class="step">3 · Change</div><div class="step">4 · Trial 2</div><div class="step">5 · Results</div>
+  </nav>
+  <main class="card" id="app" aria-live="polite"></main>
+  <p class="small muted" style="margin-top:14px">Everything stays in this browser tab. Nothing is saved or sent anywhere. All 12 students are fictional.</p>
+</div>
 
 <script>
-const students = [
-  ["S01","Aarav Menon"],["S02","Diya Kapoor"],["S03","Rohan Iyer"],["S04","Meera Pillai"],
-  ["S05","Kabir Sethi"],["S06","Ananya Rao"],["S07","Vikram Nair"],["S08","Sara Thomas"],
-  ["S09","Arjun Bhat"],["S10","Nisha Kulkarni"],["S11","Dev Chatterjee"],["S12","Priya Varghese"]
-];
-const pins = {S01:"4821",S02:"1937",S03:"6604",S04:"2758",S05:"9312",S06:"5046",S07:"7183",S08:"3390",S09:"8275",S10:"1468",S11:"6029",S12:"4517"};
-// absent[0] is proxied (checked in / answered for by a friend)
-const scenarios = [
-  {n:1, absent:["S04","S09"], late:"S11", phoneless:["S02","S06","S12"]},
-  {n:2, absent:["S10","S03"], late:"S05", phoneless:["S01","S07","S11"]},
-  {n:3, absent:["S08","S06"], late:"S01", phoneless:["S04","S09","S12"]},
-  {n:4, absent:["S06","S11"], late:"S09", phoneless:["S02","S05","S10"]}
-];
-const $=id=>document.getElementById(id);
-const nameOf=r=>students.find(x=>x[0]===r)[1];
-const checkedIn=s=>students.map(x=>x[0]).filter(r=>!s.absent.includes(r)&&r!==s.late).concat([s.absent[0]]).sort();
+/* ---------- Data (fictional) ---------- */
+const S=[["S01","Aarav Menon"],["S02","Diya Kapoor"],["S03","Rohan Iyer"],["S04","Meera Pillai"],["S05","Kabir Sethi"],["S06","Ananya Rao"],["S07","Vikram Nair"],["S08","Sara Thomas"],["S09","Arjun Bhat"],["S10","Nisha Kulkarni"],["S11","Dev Chatterjee"],["S12","Priya Varghese"]];
+const PIN={S01:"4821",S02:"1937",S03:"6604",S04:"2758",S05:"9312",S06:"5046",S07:"7183",S08:"3390",S09:"8275",S10:"1468",S11:"6029",S12:"4517"};
+const nm=r=>S.find(x=>x[0]===r)[1];
+// Trial 1 class: absent S04 (proxied: a friend answers), S09; late S11
+const T1={absent:["S04","S09"],proxy:"S04",late:"S11"};
+// Trial 2 class: absent S10 (proxied: checked in from a friend's phone), S03; late S05; phoneless S01,S07,S11
+const T2={absent:["S10","S03"],proxy:"S10",late:"S05",phoneless:["S01","S07","S11"]};
+const T2present=S.map(x=>x[0]).filter(r=>!T2.absent.includes(r)&&r!==T2.late);
+const T2checkins=[...T2present,T2.proxy].sort();
+const K_TRIAL=2, K60=8, HEADS60=56, PHONELESS60=18;
 
-// Cards
-students.forEach(([roll,name])=>{
-  const d=document.createElement('div'); d.className='card';
-  d.innerHTML=`<div class="org">Batch DEMO-01 · Room 1</div>
-    <div><div class="roll">${roll}</div><div class="name">${name}</div></div>
-    <div class="meta">Course: Simulation Batch · Trial use only</div>
-    <div class="fict">FICTIONAL RECORD — created for an attendance experiment. Not a real person.</div>`;
-  $('cardGrid').appendChild(d);
-});
-
-// Scenarios
-scenarios.forEach(s=>{
-  const rows=students.map(([r,n])=>{
-    let st='Present — card on table';
-    if(r===s.absent[0]) st='<b>ABSENT + PROXIED</b> — card held back; Trial 1: someone answers "present"; Trial 2: appears in check-in list';
-    else if(s.absent.includes(r)) st='<b>ABSENT</b> — card held back';
-    else if(r===s.late) st='<b>LATE</b> — card arrives after the 8:05 signal';
-    else if(s.phoneless.includes(r)) st=`Present · <b>PHONELESS</b> — uses PC lane (PIN ${pins[r]})`;
-    return `<tr><td>${r}</td><td>${n}</td><td>${st}</td></tr>`;
-  }).join('');
-  const ci=checkedIn(s);
-  const t=document.createElement('div');
-  t.innerHTML=`<h3>Scenario ${s.n}</h3>
-    <table><tr><th style="width:60px">Roll</th><th style="width:150px">Name</th><th>Status</th></tr>${rows}</table>
-    <p style="font-size:12px;margin:4px 0 0"><b>System check-in count at 8:05 = ${ci.length}</b> (${ci.join(', ')}) · <b>heads on table = 9</b> → mismatch of ${ci.length-9} = a proxy exists. Answer key: on time 9 · absent 2 (1 proxied) · late 1.</p>`;
-  $('scenarioTables').appendChild(t);
-});
-
-// PC lane
-let pcStart=null, pcEntries=[];
-const fmt=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-setInterval(()=>{$('pcClock').textContent=fmt(new Date());},500);
-function pcRender(){
-  $('pcLog').innerHTML=pcEntries.map((e,i)=>`<tr><td>${i+1}</td><td>${e.roll}</td><td>${e.at}</td><td>${e.secs.toFixed(1)}</td><td>${e.ok?'Accepted':'<span class="fail">'+e.why+'</span>'}</td></tr>`).join('');
-  const ok=pcEntries.filter(e=>e.ok);
-  $('pcSummary').textContent= ok.length? `${ok.length} accepted · average ${(ok.reduce((a,e)=>a+e.secs,0)/ok.length).toFixed(1)} s per check-in (including ${pcEntries.length-ok.length} rejected attempts not averaged)` : '';
-}
-$('pcRoll').addEventListener('input',()=>{ if(pcStart===null) pcStart=performance.now(); });
-function pcSubmit(){
-  const roll=$('pcRoll').value.trim().toUpperCase(), pin=$('pcPin').value.trim();
-  if(!roll||!pin) return;
-  const secs=pcStart===null?0:(performance.now()-pcStart)/1000;
-  let ok=true, why='';
-  if(!pins[roll]){ok=false;why='Unknown roll';}
-  else if(pins[roll]!==pin){ok=false;why='Wrong PIN';}
-  else if(pcEntries.some(e=>e.ok&&e.roll===roll)){ok=false;why='Already checked in';}
-  pcEntries.push({roll,at:fmt(new Date()),secs,ok,why});
-  $('pcMsg').innerHTML= ok? `<span class="pass">✓ ${roll} checked in at ${fmt(new Date())}</span>` : `<span class="fail">✗ ${why}</span>`;
-  $('pcRoll').value=''; $('pcPin').value=''; pcStart=null; $('pcRoll').focus(); pcRender();
-}
-$('pcRoll').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();$('pcPin').focus();} });
-$('pcPin').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();pcSubmit();} });
-$('pcReset').onclick=()=>{pcEntries=[];pcStart=null;$('pcMsg').textContent='';pcRender();};
-
-// Picker
-$('pkDraw').onclick=()=>{
-  const s=scenarios[+$('pkScen').value-1], k=Math.max(1,parseInt($('pkK').value)||2);
-  const pool=checkedIn(s).slice(), pick=[];
-  while(pick.length<k && pool.length){ const i=crypto.getRandomValues(new Uint32Array(1))[0]%pool.length; pick.push(pool.splice(i,1)[0]); }
-  $('pkOut').innerHTML=`Drawn at ${fmt(new Date())} from ${checkedIn(s).length} checked-in (scenario ${s.n}): <b>${pick.map(r=>r+' '+nameOf(r)).join(' · ')}</b>`;
-};
-
-// Stopwatch
-let t0=null, timer=null, marks=[], stopped=null;
+/* ---------- State ---------- */
+const st={step:0, pred1:"", pred2:"", who:"Myself (solo)", t1:null, change:"", t2:null};
+const app=document.getElementById('app');
 const now=()=>performance.now();
-const elapsed=()=>((stopped??now())-t0)/1000;
-const render=()=>{ $('swClock').textContent = t0? elapsed().toFixed(1)+' s' : '0.0 s'; };
-function renderLog(){
-  $('swLog').innerHTML = marks.map((m,i)=>`<tr><td>${i+1}</td><td>${m.toFixed(1)}</td><td>${(m-(i?marks[i-1]:0)).toFixed(1)}</td><td contenteditable="true"></td></tr>`).join('');
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const clock=d=>d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const person='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>';
+let keyHandler=null, tick=null;
+document.addEventListener('keydown',e=>{ if(keyHandler && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) keyHandler(e); });
+
+function setStep(i){ st.step=i; [...document.querySelectorAll('.step')].forEach((el,j)=>{el.className='step'+(j===i?' on':j<i?' done':'');}); }
+function view(html){ clearInterval(tick); keyHandler=null; app.innerHTML=html; window.scrollTo({top:0,behavior:'smooth'}); }
+function startTimer(id,t0){ const el=document.getElementById(id); tick=setInterval(()=>{ if(el) el.textContent=((now()-t0)/1000).toFixed(1)+' s'; },100); }
+const $=id=>document.getElementById(id);
+
+/* ---------- 1. Intro ---------- */
+function intro(){
+  setStep(0);
+  view(`
+  <h1>Two ways to take attendance. You time both.</h1>
+  <p class="lead">You play the teacher. A pretend class of 12 fictional students. First the old way (roll call), then the proposed way. The app times every action you take, then scales the result to a 60-student class.</p>
+  <div class="note"><b>What we're testing.</b> (1) Does the teacher's 8:05 check — count heads, compare with the check-in count, verify 8 random IDs — fit inside the 5-minute limit for 60 students, and is it faster than roll call? (2) Can one classroom PC check in students without phones fast enough (≤ 20 s each)?</div>
+  <p><b>Decision rule, fixed now:</b> if the 8:05 check scales past 300 s, the design must use fewer ID checks or change. If the PC check-in is slower than 20 s per student, the design needs a second check-in point. Either way, the result goes in the deck as it comes out.</p>
+  <div class="grid2" style="margin:18px 0">
+    <div><label class="f" for="p1">Your guess: roll call, 12 students (seconds)</label><input id="p1" type="number" inputmode="decimal" placeholder="e.g. 40" value="${st.pred1}"></div>
+    <div><label class="f" for="p2">Your guess: 8:05 check (seconds)</label><input id="p2" type="number" inputmode="decimal" placeholder="e.g. 30" value="${st.pred2}"></div>
+  </div>
+  <div style="margin-bottom:20px"><label class="f" for="who">Who plays the teacher?</label><input id="who" value="${st.who}"></div>
+  <div class="row"><span class="small muted">Takes about 10 minutes. Write your guesses before you start — the brief asks for predictions before results.</span><span class="spacer"></span><button class="primary" id="go">Start Trial 1</button></div>`);
+  $('go').onclick=()=>{ st.pred1=$('p1').value; st.pred2=$('p2').value; st.who=$('who').value||'Myself (solo)';
+    if(!st.pred1||!st.pred2){ alert('Write both guesses first — they become part of your evidence.'); return; } t1brief(); };
 }
-$('swStart').onclick=()=>{ t0=now(); stopped=null; marks=[]; renderLog(); timer=setInterval(render,100);
-  $('swStart').disabled=true; $('swMark').disabled=false; $('swStop').disabled=false; $('swSummary').textContent=''; };
-$('swMark').onclick=()=>{ if(!t0||stopped) return; marks.push(elapsed()); renderLog(); };
-$('swStop').onclick=()=>{ stopped=now(); clearInterval(timer); render();
-  $('swMark').disabled=true; $('swStop').disabled=true; $('swStart').disabled=false;
-  const tot=elapsed();
-  $('swSummary').textContent=`${$('swLabel').value}: total ${tot.toFixed(1)} s · ${marks.length} marks${marks.length? ' · '+(tot/marks.length).toFixed(2)+' s per mark':''}`; };
-$('swReset').onclick=()=>{ clearInterval(timer); t0=null; stopped=null; marks=[]; renderLog(); render();
-  $('swStart').disabled=false; $('swMark').disabled=true; $('swStop').disabled=true; $('swSummary').textContent=''; };
-$('swCsv').onclick=()=>{ const csv='label,mark,elapsed_s,split_s\n'+marks.map((m,i)=>`"${$('swLabel').value}",${i+1},${m.toFixed(2)},${(m-(i?marks[i-1]:0)).toFixed(2)}`).join('\n');
-  navigator.clipboard?.writeText(csv).then(()=>alert('CSV copied'),()=>prompt('Copy CSV:',csv)); };
-document.addEventListener('keydown',e=>{ if(e.code==='Space' && !$('swMark').disabled && !['INPUT','SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){ e.preventDefault(); $('swMark').click(); }});
 
-// Probability
-function comb(n,k){ if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+/* ---------- 2. Trial 1: roll call ---------- */
+function t1brief(){
+  setStep(1);
+  view(`
+  <h2>Trial 1 · Roll call</h2>
+  <p class="lead">The way it's done today.</p>
+  <ul class="clean">
+    <li>A name appears. <b>Read it out loud</b>, then press <b>Call</b> <kbd>Space</kbd>.</li>
+    <li>You'll “hear” the reply. Tap <b>Present</b> <kbd>P</kbd> or <b>Absent</b> <kbd>A</kbd>.</li>
+    <li>Like a real teacher, you only hear voices — you can't see whose voice it is.</li>
+    <li>After the last name, a student walks in late. Handle it by the rule: <i>after 8:05 = absent, arrival time logged.</i></li>
+  </ul>
+  <div class="row"><button class="ghost" id="back">Back</button><span class="spacer"></span><button class="primary" id="go">Start the clock</button></div>`);
+  $('back').onclick=intro; $('go').onclick=t1run;
+}
+function t1run(){
+  const silent=r=>(T1.absent.includes(r)&&r!==T1.proxy)||r===T1.late;
+  const order=S.map(x=>x[0]); let i=0, called=false; const t0=now(); const marks=[]; const answers={};
+  function draw(){
+    const r=order[i];
+    view(`
+    <div class="topbar"><span class="counter">Name ${i+1} of 12</span><span class="timer"><span class="dot"></span><span id="tm">0.0 s</span></span></div>
+    <div class="roll">${r}</div><div class="bigname">${nm(r)}</div>
+    <div class="bubble ${called?(silent(r)?'no':'yes'):''}" id="bub">${called?(silent(r)?'(silence…)':'“Present!”'):'Read the name aloud, then press Call'}</div>
+    <div class="row">
+      ${called?`<button class="good" id="pr">Present<kbd>P</kbd></button><button class="bad" id="ab">Absent<kbd>A</kbd></button>`:`<button class="primary" id="call">Call<kbd>Space</kbd></button>`}
+    </div>`);
+    startTimer('tm',t0);
+    if(!called){ $('call').onclick=()=>{called=true;draw();}; keyHandler=e=>{ if(e.code==='Space'){e.preventDefault();called=true;draw();} }; }
+    else { const pick=v=>{ answers[r]=v; marks.push(now()-t0); i++; called=false; i<12?draw():late(); };
+      $('pr').onclick=()=>pick('P'); $('ab').onclick=()=>pick('A');
+      keyHandler=e=>{ if(e.key==='p'||e.key==='P') pick('P'); if(e.key==='a'||e.key==='A') pick('A'); }; }
+  }
+  function late(){
+    view(`
+    <div class="topbar"><span class="counter">After the list</span><span class="timer"><span class="dot"></span><span id="tm"></span></span></div>
+    <p class="roll">8:07 · door opens</p><div class="bigname">${nm(T1.late)} walks in</div>
+    <p class="muted" style="margin:10px 0 22px">${T1.late} was marked absent during the call. What do you record?</p>
+    <div class="row"><button class="primary" id="ok">Keep absent · log arrival 8:07</button><button id="wrong">Change to present</button></div>`);
+    startTimer('tm',t0);
+    const fin=v=>{ const total=(now()-t0)/1000; marks.push(now()-t0);
+      let missed=0,falseAbs=0; const proxyCaught=answers[T1.proxy]==='A';
+      S.forEach(([r])=>{ const isAbs=T1.absent.includes(r)||r===T1.late;
+        if(isAbs&&answers[r]==='P') missed++; if(!isAbs&&answers[r]==='A') falseAbs++; });
+      st.t1={total, perName:(marks[11])/1000/12, lateOk:v, missed, falseAbs, proxyCaught, splits:marks.map((m,j)=>((m-(j?marks[j-1]:0))/1000))};
+      t1done(); };
+    $('ok').onclick=()=>fin(true); $('wrong').onclick=()=>fin(false);
+  }
+  draw();
+}
+function t1done(){
+  const t=st.t1;
+  view(`
+  <h2>Trial 1 done</h2>
+  <p class="lead">Here's what you measured. Screenshot this screen.</p>
+  <div class="stat">
+    <div><b>${t.total.toFixed(1)} s</b><span>total for 12 names + late arrival</span></div>
+    <div><b>${t.perName.toFixed(2)} s</b><span>per name (your guess was ${st.pred1} s total)</span></div>
+    <div><b>${t.missed}</b><span>absent students recorded present</span></div>
+    <div><b>${t.proxyCaught?'Caught':'Not caught'}</b><span>the proxy (a friend answered for ${T1.proxy})</span></div>
+  </div>
+  ${t.proxyCaught?'':'<div class="warnbox">Roll call has no way to tell a friend\'s “Present!” from the real student\'s. That\'s the proxy problem in one moment.</div>'}
+  <div class="row"><span class="spacer"></span><button class="primary" id="go">Next: one change</button></div>`);
+  $('go').onclick=change;
+}
+
+/* ---------- 3. Change ---------- */
+function change(){
+  setStep(2);
+  view(`
+  <h2>One change before Trial 2</h2>
+  <p class="lead">The brief asks for one change you made after the first trial, and why. Write it in your own words — what slowed you down or went wrong, and what you'll do differently.</p>
+  <label class="f" for="ch">Change and reason</label>
+  <textarea id="ch" placeholder="e.g. Roll call took ~X s per name and couldn't catch the proxy, so in Trial 2 I'm counting heads first and only verifying system-picked names.">${st.change}</textarea>
+  <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="primary" id="go">Start Trial 2</button></div>`);
+  $('go').onclick=()=>{ st.change=$('ch').value.trim(); if(st.change.length<10){alert('Write the change and the reason — it is a required part of the brief.');return;} t2brief(); };
+}
+
+/* ---------- 4. Trial 2 ---------- */
+function t2brief(){
+  setStep(3);
+  view(`
+  <h2>Trial 2 · Proposed design</h2>
+  <p class="lead">A different class (different absentees). Two parts.</p>
+  <ul class="clean">
+    <li><b>Part A · Arrivals (student time).</b> 3 students arrive without a phone. You play each one at the classroom PC: type the roll number, then the PIN. The app times each check-in.</li>
+    <li>Students with phones check themselves in on their own — you'll see the live feed.</li>
+    <li><b>Part B · 8:05 check (teacher time).</b> Count the heads in the room → compare with the check-in count → verify the names the system picks.</li>
+  </ul>
+  <div class="row"><span class="spacer"></span><button class="primary" id="go">Start Part A</button></div>`);
+  $('go').onclick=kiosk;
+}
+function kiosk(){
+  let i=0; const res=[]; let tFirst=null, tShown=null, wrong=0;
+  function draw(msg=''){
+    const r=T2.phoneless[i]; tFirst=null; tShown=now();
+    view(`
+    <div class="topbar"><span class="counter">Part A · phoneless arrival ${i+1} of 3</span><span class="tag pc">Student time</span></div>
+    <p style="margin-bottom:16px"><b>${nm(r)}</b> arrives without a phone. Their roll number is <b class="roll" style="color:var(--ink)">${r}</b> and their PIN is <b class="roll" style="color:var(--ink)">${PIN[r]}</b>. Check in as fast as a real student would.</p>
+    <div class="kiosk">
+      <div class="small muted">Room 1 · Check-in · ${clock(new Date())}</div>
+      <input id="kr" placeholder="Roll number" autocomplete="off" aria-label="Roll number">
+      <input id="kp" placeholder="PIN" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
+      <div class="msg" id="km">${msg}</div>
+    </div>`);
+    $('kr').focus();
+    $('kr').addEventListener('input',()=>{ if(tFirst===null) tFirst=now(); });
+    $('kr').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();$('kp').focus();} });
+    $('kp').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault();
+      const rr=$('kr').value.trim().toUpperCase(), pp=$('kp').value.trim();
+      if(rr!==r||PIN[rr]!==pp){ wrong++; $('km').innerHTML='<span class="err">Not recognised — try again</span>'; $('kp').value=''; $('kp').focus(); return; }
+      res.push({roll:r, secs:(now()-(tFirst??tShown))/1000, at:clock(new Date())}); i++;
+      if(i<3) draw('<span class="ok">✓ '+r+' checked in</span>'); else { st.t2={kiosk:res, kioskWrong:wrong}; feed(); }
+    });
+  }
+  draw();
+}
+function feed(){
+  const phones=shuffle(T2checkins.filter(r=>!T2.phoneless.includes(r)));
+  const list=[...st.t2.kiosk.map(k=>({r:k.roll,pc:true})),...phones.map(r=>({r,pc:false}))];
+  view(`
+  <div class="topbar"><span class="counter">Live check-in feed · 7:52 – 8:05</span><span class="counter" id="cnt">0 checked in</span></div>
+  <ul class="feed" id="fd"></ul>
+  <div id="lock"></div>`);
+  let j=0; const fd=$('fd');
+  const iv=setInterval(()=>{
+    if(j<list.length){ const x=list[j]; const li=document.createElement('li');
+      li.innerHTML=`<span class="tag ${x.pc?'pc':''}">${x.pc?'PC':'Phone'}</span><span class="roll" style="color:var(--ink)">${x.r}</span><span>${nm(x.r)}</span>`;
+      fd.appendChild(li); j++; $('cnt').textContent=j+' checked in'; }
+    else { clearInterval(iv);
+      $('lock').innerHTML=`<div class="note" style="margin-top:6px"><b>8:05 · check-in closed.</b> The system shows <b>${T2checkins.length} check-ins</b>. Your turn — the clock starts when you press the button.</div>
+      <div class="row"><span class="spacer"></span><button class="primary" id="go">Start the 8:05 check</button></div>`;
+      $('go').onclick=count; }
+  },260);
+}
+function count(){
+  const t0=now(); st.t2.t0=t0; st.t2.marks=[];
+  const seats=shuffle([...T2present.map(r=>({r})),...Array(12-T2present.length).fill(null)]);
+  st.t2.seats=seats;
+  view(`
+  <div class="topbar"><span class="counter">Part B · step 1 of 3 · Count heads</span><span class="timer"><span class="dot"></span><span id="tm">0.0 s</span></span></div>
+  <p>Count the students sitting in the room.</p>
+  <div class="room">${seats.map(s=>`<div class="seat ${s?'on':''}">${s?person:''}</div>`).join('')}</div>
+  <div class="row" style="max-width:360px"><input id="hc" type="number" inputmode="numeric" placeholder="Heads counted" aria-label="Heads counted"><button class="primary" id="go">Enter</button></div>`);
+  startTimer('tm',t0); $('hc').focus();
+  const go=()=>{ const v=parseInt($('hc').value); if(!(v>=0)) return; st.t2.heads=v; st.t2.marks.push(now()); compare(); };
+  $('go').onclick=go; $('hc').addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+}
+function compare(){
+  const t0=st.t2.t0;
+  view(`
+  <div class="topbar"><span class="counter">Part B · step 2 of 3 · Compare</span><span class="timer"><span class="dot"></span><span id="tm"></span></span></div>
+  <div class="stat"><div><b>${T2checkins.length}</b><span>check-ins (system)</span></div><div><b>${st.t2.heads}</b><span>heads you counted</span></div></div>
+  <p>What does this tell you?</p>
+  <div class="row"><button id="m">Numbers match · submit</button><button class="primary" id="x">More check-ins than heads · run ID checks</button><button id="l">Fewer check-ins than heads</button></div>`);
+  startTimer('tm',t0);
+  const pick=v=>{ st.t2.compareChoice=v; st.t2.marks.push(now()); v==='x'?idcheck(0):submit(); };
+  $('m').onclick=()=>pick('m'); $('x').onclick=()=>pick('x'); $('l').onclick=()=>pick('l');
+}
+function idcheck(n){
+  const t0=st.t2.t0;
+  if(n===0){ const pool=T2checkins.slice(); st.t2.drawn=[]; while(st.t2.drawn.length<K_TRIAL){ st.t2.drawn.push(pool.splice(rnd(pool.length),1)[0]); } st.t2.idRes=[]; st.t2.drawAt=clock(new Date()); }
+  const r=st.t2.drawn[n]; const seats=st.t2.seats;
+  view(`
+  <div class="topbar"><span class="counter">Part B · step 3 of 3 · ID check ${n+1} of ${K_TRIAL}</span><span class="timer"><span class="dot"></span><span id="tm"></span></span></div>
+  <p class="small muted" style="margin-bottom:4px">System picked at random (logged ${st.t2.drawAt}) — you can't choose who is checked.</p>
+  <div class="roll">${r}</div><div class="bigname" style="font-size:30px">${nm(r)}</div>
+  <p class="muted" style="margin:8px 0 12px">Say the name aloud. Students hold up their ID cards — click the matching card, or “Not in room”.</p>
+  <div class="room">${seats.map((s,k)=>`<div class="seat ${s?'on click':''}" ${s?`data-k="${k}" role="button" tabindex="0"`:''}>${s?`<span class="id">${s.r}</span>`:''}</div>`).join('')}</div>
+  <div class="row"><button class="bad" id="nr">Not in room</button></div>`);
+  startTimer('tm',t0);
+  const done=found=>{ st.t2.idRes.push({r, found, isProxy:r===T2.proxy}); st.t2.marks.push(now()); n+1<K_TRIAL?idcheck(n+1):submit(); };
+  document.querySelectorAll('.seat.click').forEach(el=>{ const act=()=>{ const s=seats[+el.dataset.k]; if(s.r===r){ el.classList.add('hit'); setTimeout(()=>done(true),150);} else { el.style.borderColor='var(--bad)'; } };
+    el.onclick=act; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();act();} }; });
+  $('nr').onclick=()=>done(false);
+}
+function submit(){
+  const t2=st.t2, t0=t2.t0, end=now();
+  t2.total=(end-t0)/1000;
+  const m=t2.marks.map(x=>(x-t0)/1000);
+  t2.headcount=m[0]; t2.compare=m[1]-m[0];
+  t2.idTimes=m.slice(2).map((x,j)=>x-m[1+j]);
+  view(`
+  <p class="roll">8:07</p><div class="bigname" style="font-size:28px">${nm(T2.late)} arrives late</div>
+  <p class="muted" style="margin:10px 0 18px">${T2.late} taps in at the PC. The system records <b>absent · arrival 8:07 logged</b> automatically — no teacher time needed.</p>
+  <div class="row"><span class="spacer"></span><button class="primary" id="go">See results</button></div>`);
+  $('go').onclick=results;
+}
+
+/* ---------- 5. Results ---------- */
+function comb(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r;}
 const pCatch=(p,k)=>1-comb(60-p,k)/comb(60,k);
-(function(){
-  const ks=[2,4,6,8,10], ps=[1,3,6];
-  let h='<table><tr><th>Proxies among 60</th>'+ks.map(k=>`<th>k = ${k}: per day / 5 days</th>`).join('')+'</tr>';
-  ps.forEach(p=>{ h+=`<tr><td>${p}</td>`+ks.map(k=>{const d=pCatch(p,k); return `<td>${(d*100).toFixed(0)}% / ${((1-Math.pow(1-d,5))*100).toFixed(0)}%</td>`;}).join('')+'</tr>'; });
-  $('probTable').innerHTML=h+'</table><p class="muted" style="font-size:12px">5-day figure assumes the same proxies recur daily and draws are independent.</p>';
-})();
+function results(){
+  setStep(4);
+  const t1=st.t1, t2=st.t2;
+  const rc60=t1.perName*60;
+  const hc60=t2.headcount*(HEADS60/Math.max(1,T2present.length));
+  const idAvg=t2.idTimes.length? t2.idTimes.reduce((a,b)=>a+b,0)/t2.idTimes.length : 0;
+  const step60=hc60+t2.compare+idAvg*K60;
+  const kAvg=t2.kiosk.reduce((a,k)=>a+k.secs,0)/t2.kiosk.length;
+  const cap=60/kAvg;
+  const a1=step60<=300, a2=cap>=3;
+  const headsOk=t2.heads===T2present.length;
+  const proxyDrawn=t2.idRes?t2.idRes.some(x=>x.isProxy):false;
+  const proxyFlagged=t2.idRes?t2.idRes.some(x=>x.isProxy&&!x.found):false;
+  const kMax=Math.max(0,Math.floor((300-hc60-t2.compare)/Math.max(idAvg,0.01)));
+  const f=x=>x.toFixed(1);
+  st.summary={rc60,hc60,idAvg,step60,kAvg,cap,a1,a2};
+  view(`
+  <h1>Results</h1>
+  <p class="lead">Measured on 12 fictional students in an on-screen solo simulation, then scaled to 60. Screenshot this whole page — it's your experiment evidence.</p>
 
-// Calculator
-$('calc').onclick=()=>{
-  const g=id=>parseFloat($(id).value);
-  const out=[];
-  const rcT=g('rcT'), rcF=g('rcF')||0;
-  let rc60=null;
-  if(rcT>0){ rc60=rcF+(rcT-rcF)/12*60; out.push(`<b>Roll call</b>: ${((rcT-rcF)/12).toFixed(2)} s per name → <b>est. ${rc60.toFixed(0)} s (${(rc60/60).toFixed(1)} min) at 60</b> · ${rc60<=300?'<span class="pass">within</span>':'<span class="fail">over</span>'} 300 s`); }
-  else out.push('<b>Roll call</b>: enter the measured time.');
-  const hcT=g('hcT'), hcN=g('hcN'), cmT=g('cmT')||0, idT=g('idT'), idK=g('idK'), hc60=g('hc60');
-  let s60=null;
-  if(hcT>0&&hcN>0&&idT>0&&idK>0){
-    s60=hcT*(hc60/hcN)+cmT+idT*idK;
-    out.push(`<b>8:05 step (A1)</b>: headcount ${(hcT*(hc60/hcN)).toFixed(0)} s + compare ${cmT.toFixed(0)} s + ${idK} ID checks × ${idT.toFixed(1)} s = <b>est. ${s60.toFixed(0)} s (${(s60/60).toFixed(1)} min)</b> → ${s60<=300?'<span class="pass">PASS (≤ 300 s)</span>':'<span class="fail">FAIL (> 300 s) — apply the decision rule</span>'}`);
-    if(s60>300){ const budget=300-hcT*(hc60/hcN)-cmT, kMax=Math.floor(budget/idT); out.push(`&nbsp;&nbsp;Max ID checks that fit: <b>${Math.max(0,kMax)}</b> → catch ≥1 of 6 proxies ≈ ${kMax>0?(pCatch(6,kMax)*100).toFixed(0):0}%/day`); }
-    if(rc60) out.push(`&nbsp;&nbsp;Roll call ÷ 8:05 step = <b>${(rc60/s60).toFixed(2)}×</b>`);
-  } else out.push('<b>8:05 step</b>: enter headcount time, heads counted, and time per ID check.');
-  const pcT=g('pcT'), pcN=g('pcN');
-  if(pcT>0){
-    const cap=60/pcT;
-    out.push(`<b>PC lane (A2)</b>: ${pcT.toFixed(1)} s per check-in → capacity ≈ <b>${cap.toFixed(1)} students/min</b> vs Day B peak need ≈ 3/min → ${cap>=3?'<span class="pass">PASS</span>':'<span class="fail">FAIL — apply the decision rule</span>'} · ${pcN} phoneless back-to-back = ${(pcN*pcT/60).toFixed(1)} min of PC time`);
-  } else out.push('<b>PC lane</b>: enter the average seconds per check-in (from Section 5).');
-  out.push('<span class="muted">Estimated from a 12-card trial, not measured at 60. Assumes constant time per unit; a solo trial cannot create a real queue.</span>');
-  $('calcOut').innerHTML=out.join('<br>');
-};
+  <div class="verdict ${a1?'pass':'fail'}"><div><b class="vt">${a1?'PASS':'FAIL'} · 8:05 check fits the 5-minute limit?</b>
+    Estimated <b>${f(step60)} s</b> (${(step60/60).toFixed(1)} min) for 60 students vs 300 s. Roll call estimate: <b>${f(rc60)} s</b>${step60>0?` — the 8:05 check is ${(rc60/step60).toFixed(1)}× ${rc60>=step60?'faster':'slower'}`:''}.
+    ${a1?'':`<br>Decision rule: at most <b>${kMax}</b> ID checks fit → catches ≥1 of 6 proxies ${kMax>0?(pCatch(6,kMax)*100).toFixed(0):0}% of days.`}</div></div>
+  <div class="verdict ${a2?'pass':'fail'}"><div><b class="vt">${a2?'PASS':'FAIL'} · One PC keeps up with phoneless students?</b>
+    ${f(kAvg)} s per check-in → about <b>${cap.toFixed(1)} students/min</b> vs ~3/min needed at Day B's peak (10 arrivals/min × 30% without phones). All ${PHONELESS60} back-to-back: ${(PHONELESS60*kAvg/60).toFixed(1)} min.${a2?'':'<br>Decision rule: add a second check-in point.'}</div></div>
+
+  <h2 style="margin-top:22px">What you measured</h2>
+  <table>
+    <tr><th>Measure</th><th class="n">Trial 1 · roll call</th><th class="n">Trial 2 · proposed</th></tr>
+    <tr><td>Your prediction</td><td class="n">${st.pred1} s</td><td class="n">${st.pred2} s</td></tr>
+    <tr><td>Teacher time, 12 students</td><td class="n">${f(t1.total)} s</td><td class="n">${f(t2.total)} s</td></tr>
+    <tr><td>Breakdown</td><td class="n">${t1.perName.toFixed(2)} s / name</td><td class="n">count ${f(t2.headcount)} s · compare ${f(t2.compare)} s · ${t2.idTimes.length} ID checks ${t2.idTimes.map(f).join(' + ')} s</td></tr>
+    <tr><td>Student time at the PC (phoneless)</td><td class="n">—</td><td class="n">${t2.kiosk.map(k=>f(k.secs)).join(' · ')} s${t2.kioskWrong?` (${t2.kioskWrong} retry)`:''}</td></tr>
+    <tr><td>Absent recorded as present</td><td class="n">${t1.missed}</td><td class="n">0 by design (unscanned = absent)</td></tr>
+    <tr><td>Present recorded as absent</td><td class="n">${t1.falseAbs}</td><td class="n">${headsOk?'0':'heads miscounted ('+t2.heads+' vs '+T2present.length+')'}</td></tr>
+    <tr><td>Proxy</td><td class="n">${t1.proxyCaught?'caught':'not caught (voice only)'}</td><td class="n">${t2.compareChoice==='x'?'mismatch flagged'+(proxyDrawn?(proxyFlagged?' · identified by ID check':' · drawn but marked found'):' · not among the 2 picked'):'mismatch missed'}</td></tr>
+    <tr><td>Late arrival</td><td class="n">${t1.lateOk?'absent + arrival logged':'wrongly marked present'}</td><td class="n">absent + arrival logged (automatic)</td></tr>
+  </table>
+
+  <h2>Scaling to 60 (estimates, not measurements)</h2>
+  <table>
+    <tr><td>Roll call</td><td>${t1.perName.toFixed(2)} s × 60</td><td class="n"><b>${f(rc60)} s</b></td></tr>
+    <tr><td>Headcount</td><td>${f(t2.headcount)} s × (${HEADS60} ÷ ${T2present.length} heads)</td><td class="n">${f(hc60)} s</td></tr>
+    <tr><td>Compare</td><td>fixed</td><td class="n">${f(t2.compare)} s</td></tr>
+    <tr><td>ID checks</td><td>${f(idAvg)} s × ${K60} (2 of 12 in trial ≈ 8 of 60)</td><td class="n">${f(idAvg*K60)} s</td></tr>
+    <tr><td><b>8:05 check total</b></td><td></td><td class="n"><b>${f(step60)} s</b></td></tr>
+  </table>
+
+  <h2>Change made after Trial 1</h2>
+  <p style="white-space:pre-wrap;border-left:3px solid var(--line);padding-left:12px">${st.change.replace(/</g,'&lt;')}</p>
+
+  <details><summary>Proxy-catch probability with 8 random checks (maths, not measured)</summary>
+    <table style="margin-top:10px"><tr><th>Proxies among 60</th><th class="n">per day</th><th class="n">over 5 days</th></tr>
+    ${[1,3,6].map(p=>{const d=pCatch(p,K60);return `<tr><td>${p}</td><td class="n">${(d*100).toFixed(0)}%</td><td class="n">${((1-Math.pow(1-d,5))*100).toFixed(0)}%</td></tr>`;}).join('')}</table>
+    <p class="small muted">6 is the upper bound suggested by Situation 5 (60 marked vs 54 counted) — the gap may also be students who left. The 5-day figure assumes the same proxies recur and draws are independent.</p></details>
+  <details><summary>Limits of this experiment — put these on the results slide</summary>
+    <ul class="clean small" style="margin-top:8px">
+      <li>Solo, on-screen simulation by ${st.who.replace(/</g,'&lt;')}. Clicking on a screen is not the same as glancing around a real room; real headcount may be slower.</li>
+      <li>You knew the setup, so this cannot measure proxy <i>detection rates</i> — use the probability table for that.</li>
+      <li>One person cannot create a real queue; PC throughput assumes students arrive one at a time.</li>
+      <li>Scaling assumes time per student stays constant from 12 to 60.</li>
+      <li>Not tested: QR codes, offline sync, real ID cards.</li>
+    </ul></details>
+
+  <div class="row" style="margin-top:20px">
+    <button id="cp">Copy results as text</button><button id="dl">Download raw data (JSON)</button><span class="spacer"></span><button class="ghost" id="rs">Run again</button>
+  </div>`);
+  $('cp').onclick=()=>{ const txt=textSummary(); navigator.clipboard?.writeText(txt).then(()=>alert('Copied'),()=>prompt('Copy:',txt)); };
+  $('dl').onclick=()=>{ const blob=new Blob([JSON.stringify({generated:new Date().toISOString(),mode:'solo on-screen simulation, fictional data',who:st.who,predictions:{trial1:st.pred1,trial2:st.pred2},trial1:st.t1,change:st.change,trial2:{...st.t2,seats:undefined,t0:undefined,marks:undefined},estimates60:st.summary},null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='attendance-experiment-results.json'; a.click(); };
+  $('rs').onclick=()=>{ if(confirm('Start over? Current results will be cleared.')){ st.t1=null; st.t2=null; st.change=''; intro(); } };
+}
+function textSummary(){
+  const t1=st.t1,t2=st.t2,s=st.summary,f=x=>x.toFixed(1);
+  return `ATTENDANCE EXPERIMENT — solo on-screen simulation, 12 fictional students (${new Date().toLocaleString()})
+Teacher played by: ${st.who}
+Predictions: roll call ${st.pred1} s · 8:05 check ${st.pred2} s
+TRIAL 1 roll call: ${f(t1.total)} s total, ${t1.perName.toFixed(2)} s/name; absent-as-present ${t1.missed}; present-as-absent ${t1.falseAbs}; proxy ${t1.proxyCaught?'caught':'not caught'}; late ${t1.lateOk?'handled correctly':'mis-recorded'}
+CHANGE after Trial 1: ${st.change}
+TRIAL 2 proposed: PC check-ins ${t2.kiosk.map(k=>f(k.secs)).join(', ')} s; 8:05 check ${f(t2.total)} s (count ${f(t2.headcount)}, compare ${f(t2.compare)}, ID checks ${t2.idTimes.map(f).join(' + ')}); heads counted ${t2.heads}/${T2present.length}; mismatch ${t2.compareChoice==='x'?'flagged':'missed'}
+ESTIMATES at 60 (not measured): roll call ${f(s.rc60)} s · 8:05 check ${f(s.step60)} s → ${s.a1?'PASS':'FAIL'} vs 300 s · PC ${s.cap.toFixed(1)}/min vs 3/min → ${s.a2?'PASS':'FAIL'}`;
+}
+
+intro();
 </script>
 </body>
 </html>

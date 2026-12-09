@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Attendance — Evidence Pack</title>
+<!-- Fonts: Google Fonts (display + body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>
+/* === BASE RESET === */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--stage-bg:#0E1118;--slide-bg:#F7F6F2}
+/* === FIXED 16:9 STAGE (viewport-base.css, included in full) === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === DECK THEME: palette, type and components (edit colours here) === */
+section{padding:128px 128px 160px;background:#F7F6F2;color:#161A23;font-family:'Inter',Arial,sans-serif;font-size:28px;line-height:1.4}
+section.alt{background:#EEF0F6}
+section.dark{background:#161A23;color:#F2F1EC}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;color:#161A23}
+.dark h1,.dark h2,.dark h3{color:#F2F1EC}
+h1{font-size:72px;line-height:1.08;letter-spacing:-0.02em;font-weight:700}
+h2{font-size:56px;line-height:1.1;letter-spacing:-0.01em;font-weight:700;margin:0 0 40px}
+h3{font-size:32px;line-height:1.2;font-weight:700;margin:0 0 12px}
+p{margin:0;font-size:28px;color:#3D4352}
+.dark p{color:#C5C9D6}
+.eyebrow{font-size:24px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#3F4FD8;margin:0 0 20px}
+.dark .eyebrow{color:#A9B2F5}
+.small{font-size:24px;color:#4A5060}
+.dark .small{color:#C5C9D6}
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;font-size:24px;color:#6B7080}
+.dark .foot{color:#9AA0B4}
+.row{display:flex;gap:40px}
+.col{flex:1;display:flex;flex-direction:column;gap:24px}
+.card{background:#FCFCFA;border:2px solid #E2E2DC;border-radius:16px;padding:24px 32px;display:flex;flex-direction:column;gap:10px}
+.alt .card{background:#FBFBFD;border-color:#D9DCE8}
+.card.pick{background:#EEF0FD;border-color:#3F4FD8}
+.card .small{color:#4A5060}
+.key{background:#161A23;border-radius:16px;padding:28px 36px}
+.key p{color:#F2F1EC;font-size:28px}
+.key b{color:#A9B2F5}
+table{border-collapse:collapse;width:100%;font-size:24px}
+th{font-family:'Space Grotesk',Arial,sans-serif;text-align:left;font-size:24px;font-weight:700;color:#161A23;padding:12px 16px;border-bottom:3px solid #161A23;vertical-align:bottom}
+td{padding:12px 16px;border-bottom:2px solid #E2E2DC;vertical-align:top;color:#3D4352;line-height:1.3}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick td{background:#EEF0FD;color:#161A23}
+.alt td{border-bottom-color:#D9DCE8}
+.ph{background:#FFF1C9;color:#5C3D00;border-radius:6px;padding:0 8px;font-weight:600}
+.big{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;font-weight:700;line-height:1;color:#3F4FD8}
+ul.list{margin:0;padding-left:32px;display:flex;flex-direction:column;gap:14px}
+ul.list li{font-size:28px;color:#3D4352}
+.dark ul.list li{color:#E4E5EC}
+.tight li{font-size:24px}
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:flex;gap:24px;align-items:flex-start}
+.step .n{font-family:'Space Grotesk',Arial,sans-serif;font-size:32px;font-weight:700;color:#3F4FD8;width:48px;flex:none}
+table.mt td{padding:10px 16px}
+.note{margin-top:28px;font-size:24px;color:#5C3D00;background:#FFF6DC;border-radius:12px;padding:16px 24px}
+.lead{font-size:28px;color:#3D4352;margin:-16px 0 32px}
+.dark table.score th{color:#F2F1EC;border-bottom-color:#F2F1EC}
+.dark table.score td{color:#E4E5EC;border-bottom-color:#3A4050}
+.dark h3{color:#F2F1EC}
+.ic{width:40px;height:40px;fill:none;stroke:#3F4FD8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:30px;height:30px;vertical-align:-7px;margin-right:12px}
+.ic.xl{width:96px;height:96px;stroke:#9AA0B4}
+.dark .ic{stroke:#A9B2F5}
+.ih{display:flex;align-items:center;gap:14px}
+.ip{display:flex;gap:18px;align-items:flex-start}
+.ip .ic{margin-top:2px}
+.card.pick .ic{stroke:#3F4FD8}
+svg.chart text{font-family:'Inter',Arial,sans-serif;font-size:24px;fill:#3D4352}
+svg.chart text.cv{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;fill:#161A23}
+
+/* === SPEAKER NOTES: kept in the file, never shown on a slide === */
+aside{display:none}
+
+/* === ENTRANCE MOTION: one soft fade-up when a slide becomes active === */
+.slide>*:not(.foot):not(aside){transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}
+.slide:not(.visible)>*:not(.foot):not(aside){opacity:0;transform:translateY(16px)}
+@media print{.slide>*{opacity:1!important;transform:none!important}}
+/* === CHROME OUTSIDE THE STAGE: page counter and edit button === */
+.deck-controls{font:600 14px Inter,sans-serif;color:#C5C9D6;background:rgba(14,17,24,.7);padding:6px 14px;border-radius:99px}
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:8px;border:0;background:#3F4FD8;color:#fff}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+body.editing [contenteditable]{outline:2px dashed rgba(63,79,216,.45);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<section id="ev-cover" class="slide dark active visible" aria-label="Slide 1">
+<p class="eyebrow">Smart Attendance Management System · supporting evidence · <span class="ph">[Your name]</span></p>
+<h1>Evidence pack</h1>
+<div class="row" style="margin-top:56px">
+<div class="col"><ul class="list"><li>A · Experiment raw log and setup photo</li><li>B · Scaling calculations to 60 students</li><li>C · Proxy catch-rate maths</li></ul></div>
+<div class="col"><ul class="list"><li>D · Cost and effort estimates, with reasoning</li><li>E · How I got to the design</li><li>F · Use of AI, and hours spent</li></ul></div>
+</div>
+<p class="small" style="margin-top:56px">Measured numbers come only from my own trials. Everything else is marked as an estimate or an assumption.</p>
+<div class="foot"><span>Evidence pack</span><span>Accompanies the 8-slide deck</span></div>
+</section>
+<section id="ev-log" class="slide alt" aria-label="Slide 2">
+<p class="eyebrow">A · Experiment raw log</p>
+<h2>Two timed trials, 12 fictional students (S01–S12)</h2>
+<div class="row">
+<div class="col" style="flex:1.3">
+<table class="mt">
+<tr><th>Item</th><th>Trial 1 · roll call</th><th>Trial 2 · new flow</th></tr>
+<tr><td>Date, time, who</td><td><span class="ph">[__]</span></td><td><span class="ph">[__]</span></td></tr>
+<tr><td>Setup</td><td>Absent S04, S09; S04 has a proxy; S11 late</td><td>Absent S10, S03; S10 has a proxy; S05 late; S01, S07, S11 no phone</td></tr>
+<tr><td>Steps followed</td><td>Call each name, listen, mark P/A, handle the late arrival</td><td>3 PC entries (roll + PIN); 8:05 headcount, compare, 2 system-picked ID checks</td></tr>
+<tr><td>Total time</td><td><span class="ph">[__ s]</span></td><td><span class="ph">[__ s]</span></td></tr>
+<tr><td>Wrong or missed entries</td><td><span class="ph">[__]</span></td><td><span class="ph">[__]</span></td></tr>
+<tr><td>Where it slowed</td><td><span class="ph">[__]</span></td><td><span class="ph">[__]</span></td></tr>
+</table>
+<p class="small"><b>Change after Trial 1, and why:</b> <span class="ph">[__]</span></p>
+</div>
+<div class="card" style="flex:0.7;align-items:center;justify-content:center;min-height:560px"><svg class="ic xl" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/></svg><p class="small" style="text-align:center"><span class="ph">[Setup photo or screenshots: cards and screen only, no faces]</span></p></div>
+</div>
+<div class="foot"><span>A · Raw log</span><span>Exported from the experiment page (JSON / text copy attached)</span></div>
+</section>
+<section id="ev-calc" class="slide " aria-label="Slide 3">
+<p class="eyebrow">B · Scaling to 60 students</p>
+<h2>How 12-card timings become 60-student estimates</h2>
+<table class="mt">
+<tr><th style="width:430px">Quantity</th><th>Formula</th><th class="num" style="width:260px">Result</th></tr>
+<tr><td>Roll call, 60 names</td><td>seconds per name (Trial 1 time ÷ 12) × 60</td><td class="num"><span class="ph">[__ s]</span></td></tr>
+<tr><td>Headcount, 56 people</td><td>Trial 2 headcount time × 56 ÷ 9. In the trial 9 cards were in the room (12 − 2 absent − 1 late); in a 60-room, 56 (60 − 4 who arrive after 8:05 on both days)</td><td class="num"><span class="ph">[__ s]</span></td></tr>
+<tr><td>8 ID checks</td><td>average seconds per ID check in Trial 2 × 8</td><td class="num"><span class="ph">[__ s]</span></td></tr>
+<tr><td><b>8:05 step, total</b></td><td>headcount + compare + 8 ID checks. Pass if ≤ 300 s; if not, the largest number of ID checks that fits</td><td class="num"><span class="ph">[__ s]</span></td></tr>
+<tr><td>PC lane capacity</td><td>60 ÷ seconds per PC entry. Needs ≥ 3 per minute (Day B peak 10/min × 30% without phones)</td><td class="num"><span class="ph">[__ /min]</span></td></tr>
+</table>
+<div class="foot"><span>B · Calculations</span><span>Assumes the 60-student room behaves like the trial per person; not yet tested at full size</span></div>
+</section>
+<section id="ev-math" class="slide alt" aria-label="Slide 4">
+<p class="eyebrow">C · Proxy catch rate</p>
+<h2>8 random ID checks catch many proxies fast, a single proxy slowly</h2>
+<div class="row">
+<table class="mt" style="flex:1">
+<tr><th>Proxies among 60 marked</th><th class="num">Caught at least once, per day</th><th class="num">Within 5 days</th></tr>
+<tr><td>1</td><td class="num">13.3%</td><td class="num">51.1%</td></tr>
+<tr><td>2</td><td class="num">25.1%</td><td class="num">76.4%</td></tr>
+<tr><td>3</td><td class="num">35.4%</td><td class="num">88.8%</td></tr>
+<tr class="pick"><td>6 (upper bound from Situation 5)</td><td class="num">59.3%</td><td class="num">98.9%</td></tr>
+</table>
+<div class="col" style="flex:0.8">
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>Formula</h3><p class="small">P(day) = 1 − C(60 − p, 8) ÷ C(60, 8). Over 5 days: 1 − (1 − P)⁵.</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Assumptions</h3><p class="small">Names picked at random by the system, the same proxies every day, and an ID check that always spots a proxy. Weighting PC-lane check-ins changes these numbers.</p></div>
+</div>
+</div>
+<div class="foot"><span>C · Catch-rate maths</span><span>Recomputed independently of the AI that first suggested it</span></div>
+</section>
+<section id="ev-cost" class="slide " aria-label="Slide 5">
+<p class="eyebrow">D · Costs and effort · estimates, not quotes</p>
+<h2>About ₹4,200 cash, 6–7 developer-weeks, ₹1,500 a month to run</h2>
+<div class="row">
+<table class="mt" style="flex:1">
+<tr><th>One-time cash, 10 rooms</th><th>Reasoning</th><th class="num">Est.</th></tr>
+<tr><td>PIN slips, 600 students</td><td>8 slips per A4 → 75 sheets at ~₹2</td><td class="num">₹150</td></tr>
+<tr><td>Instruction posters</td><td>10 laminated A3 at ~₹100</td><td class="num">₹1,000</td></tr>
+<tr><td>Domain, 1 year</td><td>typical .in / .com price</td><td class="num">₹1,000</td></tr>
+<tr><td>Contingency</td><td>reprints, extra posters</td><td class="num">₹2,000</td></tr>
+<tr class="pick"><td><b>Total (cap ₹10,000)</b></td><td>no new hardware</td><td class="num"><b>₹4,150</b></td></tr>
+</table>
+<div class="col" style="flex:0.85">
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Build: 6–7 developer-weeks</h3><p class="small">Kiosk + QR 1 · phone page with offline 1.5 · 8:05 screen 0.5 · board + log 1 · backend, sign-in, sync 1.5 · testing 1</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10M7 8.5h10M9 4c4 0 5.5 2 5.5 4.5S12.5 13 9 13h-1.5L15 21"/></svg>Running: ~₹1,500 / month</h3><p class="small">Small cloud server and database ~₹800–1,500; ops recounts ~50 min a week (2 rooms × 5 min × 5 days); PIN resets.</p></div>
+</div>
+</div>
+<div class="foot"><span>D · Costs</span><span>Prices assumed, not quoted; check with an engineer and a local print shop</span></div>
+</section>
+<section id="ev-process" class="slide alt" aria-label="Slide 6">
+<p class="eyebrow">E · How I got to the design</p>
+<h2>From 30 ideas to one design, then cut to what I could test</h2>
+<div class="row">
+<div class="col">
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>1 · Find the root cause</h3><p class="small">In both problems the judged person produces the only record. Each problem needs a record they don’t control.</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>2 · Go wide</h3><p class="small">30 options: roll call variants, self check-in, paper, peer checks, logs, hardware.</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>3 · Rank by one rule</h3><p class="small">Gathers evidence, meets every constraint, fewest trade-offs.</p></div>
+</div>
+<div class="col">
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>4 · Check against the brief</h3><p class="small">32 checks taken only from the PDF. No option passed all. The best had no faculty part; my bench idea failed the outage.</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>5 · Merge, then cut</h3><p class="small">Fixes merged the top options into one design. Anything I couldn’t test (witness question, bench stickers, photos) moved to Phase 2.</p></div>
+<div class="card pick"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>6 · Test the riskiest number</h3><p class="small">Does the 8:05 step fit 5 minutes at 60 students? That became the experiment.</p></div>
+</div>
+</div>
+<div class="foot"><span>E · Thought process</span><span>AI was used for brainstorming and critique in steps 2–5 (see F)</span></div>
+</section>
+<section id="ev-ai" class="slide " aria-label="Slide 7">
+<p class="eyebrow">F · Use of AI</p>
+<h2>What AI did, what I did, and what I tested myself</h2>
+<div class="row">
+<div class="col">
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3.5M15 2.5v3.5M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>AI tools and use</h3><p class="small">Claude: brainstorming options, critique from several angles, the catch-rate maths (recomputed), cost estimates, building the experiment web page, drafting these slides.</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>My work</h3><p class="small">Problem framing, the ranking rule, final design choices, running the experiment, every measured number. <span class="ph">[Add or correct]</span></p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Time spent</h3><p class="small"><span class="ph">[__ hours]</span>, of which <span class="ph">[__]</span> on the experiment.</p></div>
+</div>
+<div class="col">
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Rejected or changed</h3><p class="small">AI proposed “tap now, enter PIN once seated” for phoneless students. I changed it to entering the PIN at the PC, because a friend could finish someone else’s entry. AI also proposed a student witness question; I cut it as untestable.</p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>Tested myself</h3><p class="small">The 12-card experiment, two timed trials (deck slide 5, page A). <span class="ph">[Date; solo or with a consenting adult]</span></p></div>
+<div class="card"><h3 class="ih"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Estimated, not measured</h3><p class="small">Costs, build effort, ops capacity, phone scan and Wi‑Fi times, and every 60-student figure beyond the scaling formula.</p></div>
+</div>
+</div>
+<div class="foot"><span>F · AI appendix</span><span>No real student data, faces or minors’ data used anywhere</span></div>
+</section>
+
+</main>
+</div>
+<div class="deck-controls" id="counter">1 / 7</div>
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">Edit text</button>
+<script>
+/* === SLIDE PRESENTATION CONTROLLER: scaling, keys, swipe, wheel === */
+class SlidePresentation{
+ constructor(){this.slides=[...document.querySelectorAll('.slide')];this.i=0;this.stage=document.getElementById('deckStage');this.counter=document.getElementById('counter');
+  this.scale();addEventListener('resize',()=>this.scale());
+  document.addEventListener('keydown',e=>{if(e.target.isContentEditable)return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();this.go(this.i+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.go(this.i-1)}if(e.key==='Home')this.go(0);if(e.key==='End')this.go(this.slides.length-1)});
+  let x0=null;addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)this.go(this.i+(d<0?1:-1));x0=null});
+  let t=0;addEventListener('wheel',e=>{const n=Date.now();if(n-t<600||document.body.classList.contains('editing'))return;t=n;this.go(this.i+(e.deltaY>0?1:-1))},{passive:true});
+  const h=parseInt(location.hash.slice(1));this.go(isNaN(h)?0:h-1)}
+ scale(){const f=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`}
+ go(n){this.i=Math.max(0,Math.min(n,this.slides.length-1));this.slides.forEach((s,k)=>{s.classList.toggle('active',k===this.i);s.classList.toggle('visible',k===this.i)});this.counter.textContent=`${this.i+1} / ${this.slides.length}`;history.replaceState(null,'','#'+(this.i+1))}
+}
+const deck=new SlidePresentation();
+/* === INLINE EDITING: E or top-left corner; saves to this browser; Ctrl+S downloads the edited file === */
+const KEY='deck-edits:'+document.title;
+const editables=()=>document.querySelectorAll('.slide h1,.slide h2,.slide h3,.slide p,.slide li,.slide td,.slide th');
+const editor={isActive:false,toggleEditMode(){this.isActive=!this.isActive;document.body.classList.toggle('editing',this.isActive);editables().forEach(el=>el.toggleAttribute('contenteditable',this.isActive));toggle.classList.toggle('active',this.isActive);toggle.textContent=this.isActive?'Done editing':'Edit text';if(!this.isActive)this.save()},
+ save(){const d={};editables().forEach((el,k)=>d[k]=el.innerHTML);localStorage.setItem(KEY,JSON.stringify(d))},
+ load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)editables().forEach((el,k)=>{if(d[k]!==undefined)el.innerHTML=d[k]})}catch(e){}}};
+editor.load();
+const toggle=document.getElementById('editToggle'),hot=document.querySelector('.edit-hotzone');let ht=null;
+toggle.addEventListener('click',()=>editor.toggleEditMode());hot.addEventListener('click',()=>editor.toggleEditMode());
+hot.addEventListener('mouseenter',()=>{clearTimeout(ht);toggle.classList.add('show')});
+hot.addEventListener('mouseleave',()=>{ht=setTimeout(()=>{if(!editor.isActive)toggle.classList.remove('show')},400)});
+toggle.addEventListener('mouseenter',()=>clearTimeout(ht));
+toggle.addEventListener('mouseleave',()=>{ht=setTimeout(()=>{if(!editor.isActive)toggle.classList.remove('show')},400)});
+document.addEventListener('input',()=>editor.save());
+document.addEventListener('keydown',e=>{
+ if((e.key==='e'||e.key==='E')&&!e.target.isContentEditable)editor.toggleEditMode();
+ if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(editor.isActive)editor.toggleEditMode();const c=document.documentElement.cloneNode(true);c.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));const b=new Blob(['<!DOCTYPE html>\n'+c.outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=location.pathname.split('/').pop()||'deck.html';a.click()}
+});
+</script>
+</body>
+</html>

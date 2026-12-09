@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attendance Experiment Kit — 12-Card Timed Trials</title>
+<title>Attendance Experiment Kit — Single-Assumption Test</title>
 <style>
-  :root { --ink:#1b1f24; --muted:#5b6470; --line:#c9cfd6; --accent:#1f5fbf; --soft:#f3f5f8; }
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#c9cfd6; --accent:#1f5fbf; --soft:#f3f5f8; --bad:#b00020; --good:#1d7a3a; }
   * { box-sizing: border-box; }
   body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; line-height: 1.45; }
   main { max-width: 900px; margin: 0 auto; padding: 24px; }
@@ -23,8 +23,7 @@
   th { background: var(--soft); }
   .box { border:1px solid var(--line); border-radius:6px; padding:12px 14px; background:#fff; }
   .note { background:#fff8e6; border:1px solid #f0d58a; border-radius:6px; padding:10px 12px; font-size:13px; }
-
-  /* Cards */
+  .key { background:#eef4ff; border:1px solid #b9cdf2; border-radius:6px; padding:10px 12px; font-size:14px; }
   .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .card { border: 1.5px dashed #7a838e; border-radius: 8px; padding: 12px; height: 2.3in; display:flex; flex-direction:column; justify-content:space-between; }
   .card .org { font-size: 10px; letter-spacing:.08em; text-transform:uppercase; color: var(--muted); }
@@ -32,14 +31,10 @@
   .card .name { font-size: 17px; font-weight: 600; }
   .card .meta { font-size: 11px; color: var(--muted); }
   .card .fict { font-size: 9px; color: var(--muted); border-top:1px solid var(--line); padding-top:4px; }
-
-  /* Record sheet */
   .line { border-bottom: 1px solid #9aa3ad; height: 22px; }
   .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
   .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing:.04em; }
-  .tall { height: 70px; border: 1px solid #9aa3ad; border-radius: 4px; }
-
-  /* Tools */
+  .tall { height: 64px; border: 1px solid #9aa3ad; border-radius: 4px; }
   .tool button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--ink); background: #fff; cursor: pointer; }
   .tool button.primary { background: var(--ink); color: #fff; }
   .tool button:disabled { opacity: .4; cursor: default; }
@@ -47,7 +42,9 @@
   .clock { font-variant-numeric: tabular-nums; font-size: 44px; font-weight: 700; margin: 8px 0; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin: 6px 0; }
   .out { font-variant-numeric: tabular-nums; }
-
+  .pass { color: var(--good); font-weight:700; } .fail { color: var(--bad); font-weight:700; }
+  .kiosk { border:2px solid var(--ink); border-radius:10px; padding:16px; background:#fafbfc; max-width:420px; }
+  .kiosk input { width: 100%; font-size: 22px; padding: 10px; margin: 6px 0; letter-spacing: .1em; }
   @media print {
     nav, .no-print { display: none !important; }
     main { padding: 0; max-width: none; }
@@ -61,12 +58,14 @@
 <body>
 <nav class="no-print">
   <a href="#protocol">1 · Protocol</a>
-  <a href="#cards">2 · Student cards</a>
-  <a href="#scenarios">3 · Scenario sheets</a>
+  <a href="#cards">2 · Cards</a>
+  <a href="#scenarios">3 · Scenarios</a>
   <a href="#record">4 · Recording sheets</a>
-  <a href="#stopwatch">5 · Stopwatch logger</a>
-  <a href="#scale">6 · Scale-to-60 calculator</a>
-  <a href="#" onclick="window.print();return false;">🖨 Print sections 1–4</a>
+  <a href="#pclane">5 · PC-lane simulator</a>
+  <a href="#picker">6 · Random ID picker</a>
+  <a href="#stopwatch">7 · Stopwatch</a>
+  <a href="#scale">8 · Scale-to-60</a>
+  <a href="#" onclick="window.print();return false;">🖨 Print 1–4</a>
 </nav>
 <main>
 
@@ -74,48 +73,46 @@
 <section id="protocol">
   <span class="tag">Section 1</span>
   <h1>Attendance Experiment Kit</h1>
-  <p class="muted">Two timed trials · two different attendance approaches · 12 fictional student cards. Neutral kit: it does not assume which approach is better.</p>
+  <p class="muted">One assumption · two timed trials · 12 fictional cards. Target time: 60–90 minutes including write-up.</p>
 
-  <div class="note"><b>Data rule (from the brief):</b> every name below is fictional. Do not use real student data, photos of faces, or anyone under 18. If you use a helper as the "faculty", they must be a consenting adult. If you run it alone, label every result <b>"SOLO SIMULATION"</b>.</div>
+  <div class="note"><b>Data rule (from the brief):</b> every name is fictional. No real student data, no photos of faces, nobody under 18. A helper playing "faculty" must be a consenting adult. If you run it alone, label every result <b>"SOLO SIMULATION"</b>.</div>
 
-  <h3>What you are testing</h3>
-  <p>Write <b>one assumption</b> before you start, in a form the trials can prove wrong. Example shape: <i>"Approach B takes less than half the faculty time of Approach A, with no more errors."</i></p>
+  <h3>The one assumption being tested (write it on the sheet before starting)</h3>
+  <div class="key">
+    <b>A1 (faculty time):</b> The faculty's 8:05 step in the proposed design — <i>headcount + compare with the check-in count + 8 system-picked ID checks</i> — takes <b>≤ 300 s</b> for a 60-student class, and less faculty time than a roll call.<br>
+    <b>A2 (phoneless lane):</b> One room PC can process phoneless students fast enough — tap roll number + PIN in <b>≤ 20 s per student</b> (so it keeps up with ~3 phoneless arrivals/min in Day B's 8:00–8:02 peak: 10/min × 30% without phones).
+  </div>
 
-  <h3>Roles</h3>
+  <h3>Decision rule — fixed before running (copy onto the sheet)</h3>
   <ul>
-    <li><b>Faculty</b> — runs the attendance approach. Ideally does <i>not</i> know which students are absent/late/proxy.</li>
-    <li><b>Facilitator</b> — sets up cards using a scenario sheet, starts/stops the timer, notes slowdowns. (Solo: you do both; say so.)</li>
+    <li>If the 8:05 step scales to <b>more than 300 s</b> → reduce the number of ID checks (the calculator shows the catch-rate cost) or change the step, and say so in the deck.</li>
+    <li>If the PC lane is <b>slower than 20 s/student</b> → add a second entry point (e.g. faculty's device as a second lane) or move PIN entry to after seating with a logged tap time, and say so.</li>
+    <li>If both pass → keep the design, but report the numbers as <b>measured on 12 cards, extrapolated to 60</b>.</li>
   </ul>
 
-  <h3>Materials</h3>
-  <ul>
-    <li>Printed 12 student cards (Section 2), cut out.</li>
-    <li>Scenario sheets (Section 3) — facilitator only.</li>
-    <li>Two recording sheets (Section 4).</li>
-    <li>A table/floor as the "classroom", a line or doorway as the "entrance".</li>
-    <li>Phone/laptop with the stopwatch logger (Section 5) — gives a screenshot as evidence.</li>
-  </ul>
+  <h3>Approaches</h3>
+  <table>
+    <tr><th style="width:120px">Trial</th><th>Approach</th><th>What is timed</th></tr>
+    <tr><td><b>Trial 1 — A</b><br>Roll call (baseline)</td><td>Faculty reads all 12 names in order; whoever holds the card answers "present"; faculty ticks the sheet. Late card enters after the cutoff signal.</td><td>Total faculty time; seconds per name.</td></tr>
+    <tr><td><b>Trial 2 — B</b><br>Proposed design</td><td>(a) <b>Arrival phase:</b> the 3 "phoneless" cards check in on the PC-lane simulator (Section 5). (b) <b>8:05 step:</b> faculty counts heads (cards on the table), compares with the check-in count, then runs the <b>system-picked</b> ID checks (Section 6): calls the name, the card is shown, faculty compares roll + name.</td><td>(a) Seconds per PC-lane check-in (student time). (b) Headcount time, compare time, time per ID check (faculty time).</td></tr>
+  </table>
 
   <h3>Procedure</h3>
   <ol>
-    <li><b>Define Approach A and Approach B</b> in one sentence each (fill on the recording sheet). Keep everything else identical.</li>
-    <li><b>Write predictions</b> (time and expected errors) on each sheet <i>before</i> running anything.</li>
-    <li><b>Trial 1</b>: Facilitator lays out cards per <b>Scenario 1</b> (cards "in the room" = present; held back = absent; late card brought in after the cutoff signal). Run Approach A. Time from the faculty's first action to their final "submit".</li>
-    <li>Record time, errors, slowdowns immediately.</li>
-    <li><b>Trial 2</b>: Use <b>Scenario 2</b> (different absentees, so memory doesn't help). Run Approach B.</li>
-    <li><b>Make one change</b> based on what slowed you down or caused errors. Write what and why.</li>
-    <li><b>Counter-balance round (recommended)</b>: re-run both approaches in the <b>reverse order</b> (B first, then A) using Scenario 3 and 4. This separates "approach is faster" from "second go is faster because of practice".</li>
-    <li>Photograph the setup (cards on the table, sheet, timer). No faces needed.</li>
-    <li>Enter times into the calculator (Section 6) to estimate 60 students. Label these figures <b>estimated, not measured</b>.</li>
+    <li>Fill the top of both recording sheets: assumption, decision rule, predictions (time + errors) — <b>before</b> running anything.</li>
+    <li><b>Trial 1:</b> lay out cards per <b>Scenario 1</b>. Run the roll call with the stopwatch (Section 7), pressing <i>Mark</i> after each name.</li>
+    <li>Record total time, errors, slowdowns straight away.</li>
+    <li><b>Write one real change</b> you will make based on Trial 1 (e.g. "call names in seating order", "pre-sort cards") and why. Apply it where it fits Trial 2.</li>
+    <li><b>Trial 2:</b> lay out cards per <b>Scenario 2</b>. (a) Enter the 3 phoneless check-ins on the PC-lane simulator, as fast as a real student would. (b) Start the stopwatch for the 8:05 step: <i>Mark</i> after the headcount, after the comparison, and after each ID check. Use the picker's <b>2 names</b> (2 of 12 ≈ 8 of 60) — the calculator scales the per-check time to 8.</li>
+    <li><b>Optional counter-balance:</b> re-run in reverse order (B then A) with Scenarios 3 and 4, to separate "approach is faster" from "practice makes the second go faster".</li>
+    <li>Photograph the setup (cards, sheets, screen). Screenshot the stopwatch log, PC-lane log and picker log.</li>
+    <li>Enter the measured numbers in Section 8. Label every 60-student figure <b>estimated, not measured</b>.</li>
   </ol>
 
-  <h3>How to score errors</h3>
+  <h3>What this experiment can and cannot show — put this on the results slide</h3>
   <table>
-    <tr><th>Error type</th><th>Counts when…</th></tr>
-    <tr><td>Missed absentee</td><td>An absent student is recorded as present.</td></tr>
-    <tr><td>False absent</td><td>A present student is recorded as absent.</td></tr>
-    <tr><td>Proxy not caught</td><td>A card marked "proxy" in the scenario is recorded as a genuine present.</td></tr>
-    <tr><td>Late mis-recorded</td><td>The late student is recorded on time, or the arrival time is not logged.</td></tr>
+    <tr><th>Can show (measured)</th><th>Cannot show (do not claim)</th></tr>
+    <tr><td>Faculty seconds per roll-call name; headcount time; seconds per ID check; seconds per PC-lane check-in; where it slowed down; whether a check-in > heads mismatch is visible.</td><td>A proxy <i>detection rate</i> (you planted the proxy, and 12 cards are too few — use the probability table instead). Real queueing with many simultaneous students. QR refresh, offline sync, or real-classroom headcount accuracy.</td></tr>
   </table>
 </section>
 
@@ -130,54 +127,80 @@
 <section id="scenarios">
   <span class="tag">Section 3 · Facilitator only</span>
   <h2>Scenario Sheets</h2>
-  <p class="muted">Each scenario has 2 absent, 1 late (arrives after the cutoff), and 1 proxy (the card is in the room, but the scenario says the real student is not — e.g., a friend brought it). Present cards in the room per scenario: 9 genuine + 1 proxy = 10 cards visible; 2 held back; late card enters after cutoff.</p>
+  <p class="muted">Each scenario: 2 absent, 1 of whom is <b>proxied</b> (a friend checked them in, or answers "present" for them in the roll call); 1 late (arrives after 8:05); 3 phoneless among those present. Cards on the table = 9. PINs are fictional and only for playing the student.</p>
   <div id="scenarioTables"></div>
-  <div class="note" style="margin-top:12px">How to simulate a proxy without a second person: put a small pencil dot on the back of the proxy card. The faculty only sees the front. Whether the approach could detect the proxy is itself a finding — record it honestly.</div>
 </section>
 
 <!-- ============ 4. RECORD SHEETS ============ -->
 <section id="record">
-  <span class="tag">Section 4</span>
-  <h2>Recording Sheet — Trial <span class="line" style="display:inline-block;width:60px"></span></h2>
+  <span class="tag">Section 4 · print 2 copies</span>
+  <h2>Recording Sheet — Trial <span class="line" style="display:inline-block;width:60px"></span> &nbsp;Approach <span class="line" style="display:inline-block;width:60px"></span></h2>
   <div class="grid2">
-    <div class="field"><label>Date / start clock time</label><div class="line"></div></div>
-    <div class="field"><label>Scenario used (1–4)</label><div class="line"></div></div>
+    <div class="field"><label>Date / clock time</label><div class="line"></div></div>
+    <div class="field"><label>Scenario (1–4)</label><div class="line"></div></div>
     <div class="field"><label>Faculty role played by</label><div class="line"></div></div>
     <div class="field"><label>Solo simulation? (Y/N)</label><div class="line"></div></div>
   </div>
-  <h3>Approach (one sentence)</h3><div class="line"></div><div class="line"></div>
+  <h3>Assumption + decision rule (copied before running)</h3><div class="line"></div><div class="line"></div>
   <h3>Prediction — written BEFORE running</h3>
   <div class="grid2">
-    <div class="field"><label>Predicted time (s)</label><div class="line"></div></div>
+    <div class="field"><label>Predicted faculty time (s)</label><div class="line"></div></div>
     <div class="field"><label>Predicted errors</label><div class="line"></div></div>
   </div>
-  <h3>Steps followed</h3>
+  <h3>Steps and times</h3>
   <table>
-    <tr><th style="width:40px">#</th><th>Step</th><th style="width:110px">Time at end (s)</th></tr>
+    <tr><th style="width:40px">#</th><th>Step</th><th style="width:120px">Time (s)</th></tr>
     <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr>
     <tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr>
     <tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr>
   </table>
   <h3>Results</h3>
   <table>
-    <tr><th>Total time (s)</th><td style="width:25%"></td><th>Seconds per student (÷12)</th><td style="width:25%"></td></tr>
+    <tr><th>Total faculty time (s)</th><td style="width:22%"></td><th>Trial 2 only: avg s per PC-lane check-in</th><td style="width:22%"></td></tr>
     <tr><th>Missed absentees</th><td></td><th>False absents</th><td></td></tr>
-    <tr><th>Proxy caught? (Y/N)</th><td></td><th>Late recorded correctly? (Y/N)</th><td></td></tr>
+    <tr><th>Proxy visible? (Y/N + how)</th><td></td><th>Late recorded correctly? (Y/N)</th><td></td></tr>
   </table>
   <h3>Where the process slowed down</h3><div class="tall"></div>
   <h3>Change made after this trial — and why</h3><div class="tall"></div>
   <h3>Raw observations (anything surprising)</h3><div class="tall"></div>
-  <p class="muted" style="font-size:11px;margin-top:8px">Print this page once per trial (2 trials minimum, 4 with counter-balance round).</p>
 </section>
 
-<!-- ============ 5. STOPWATCH ============ -->
-<section id="stopwatch" class="no-print tool">
+<!-- ============ 5. PC LANE ============ -->
+<section id="pclane" class="no-print tool">
   <span class="tag">Section 5 · On-screen</span>
-  <h2>Stopwatch Logger</h2>
-  <p class="muted">Press <b>Mark</b> each time the faculty finishes one student (or one step). Screenshot the log at the end as evidence. Nothing is saved or sent anywhere.</p>
-  <div class="row">
-    <label>Trial label <input id="swLabel" value="Trial 1 — Approach A"></label>
+  <h2>PC-Lane Simulator (phoneless students)</h2>
+  <p class="muted">Play the student: type the roll number, then the PIN, press Enter. Timing starts at your first keystroke in the roll box and stops when the check-in is accepted. Screenshot the log. Nothing is saved or sent anywhere.</p>
+  <div class="row"><label>Scenario <select id="pcScen"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+  <div class="kiosk">
+    <div style="font-size:13px" class="muted">Room 1 · Check-in kiosk · <span id="pcClock"></span></div>
+    <input id="pcRoll" placeholder="Roll number (e.g. S05)" autocomplete="off">
+    <input id="pcPin" placeholder="4-digit PIN" type="password" inputmode="numeric" autocomplete="off">
+    <div id="pcMsg" style="min-height:22px;font-size:14px"></div>
   </div>
+  <table style="margin-top:10px"><thead><tr><th>#</th><th>Roll</th><th>Accepted at</th><th>Seconds taken</th><th>Result</th></tr></thead><tbody id="pcLog"></tbody></table>
+  <p class="out" id="pcSummary"></p>
+  <div class="row"><button id="pcReset">Reset log</button></div>
+</section>
+
+<!-- ============ 6. PICKER ============ -->
+<section id="picker" class="no-print tool">
+  <span class="tag">Section 6 · On-screen</span>
+  <h2>Random ID-Check Picker (system-picked, logged)</h2>
+  <p class="muted">Draws names from the <b>checked-in list</b> of the chosen scenario, so the faculty cannot choose. 2 of 12 ≈ 8 of 60. The draw time is logged.</p>
+  <div class="row">
+    <label>Scenario <select id="pkScen"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <label>Names to draw <input type="number" id="pkK" value="2" min="1" max="10" style="width:70px"></label>
+    <button class="primary" id="pkDraw">Draw</button>
+  </div>
+  <div class="box out" id="pkOut">No draw yet.</div>
+</section>
+
+<!-- ============ 7. STOPWATCH ============ -->
+<section id="stopwatch" class="no-print tool">
+  <span class="tag">Section 7 · On-screen</span>
+  <h2>Stopwatch Logger</h2>
+  <p class="muted">Trial 1: Mark after each name. Trial 2: Mark after headcount, after compare, after each ID check. Type a note in each row. Screenshot at the end.</p>
+  <div class="row"><label>Trial label <input id="swLabel" value="Trial 1 — Roll call"></label></div>
   <div class="clock" id="swClock">0.0 s</div>
   <div class="row">
     <button class="primary" id="swStart">Start</button>
@@ -190,87 +213,130 @@
   <p class="out" id="swSummary"></p>
 </section>
 
-<!-- ============ 6. CALCULATOR ============ -->
+<!-- ============ 8. CALCULATOR ============ -->
 <section id="scale" class="no-print tool">
-  <span class="tag">Section 6 · On-screen</span>
-  <h2>Scale-to-60 Calculator</h2>
-  <p class="muted">Splits measured time into a fixed part (setup, opening the list, submitting — does not grow with class size) and a part that grows with the number of students. Results are <b>extrapolations</b>; label them as estimated.</p>
+  <span class="tag">Section 8 · On-screen</span>
+  <h2>Scale-to-60 Calculator + Decision Check</h2>
+  <p class="muted">Enter what you measured. Every output is an <b>extrapolation</b> — label it "estimated from 12-card trial".</p>
   <table>
-    <thead><tr><th></th><th>Approach A</th><th>Approach B</th></tr></thead>
-    <tbody>
-      <tr><td>Measured total time for 12 cards (s)</td><td><input type="number" id="tA" value="" step="0.1"></td><td><input type="number" id="tB" value="" step="0.1"></td></tr>
-      <tr><td>Fixed time inside that (s) — setup + submit</td><td><input type="number" id="fA" value="0" step="0.1"></td><td><input type="number" id="fB" value="0" step="0.1"></td></tr>
-      <tr><td>What grows with class size?</td>
-        <td><select id="mA"><option value="all">Every student</option><option value="exc">Only exceptions (absent/late)</option></select></td>
-        <td><select id="mB"><option value="all">Every student</option><option value="exc">Only exceptions (absent/late)</option></select></td></tr>
-      <tr><td>Units handled in trial (12 if every student; else no. of exceptions)</td><td><input type="number" id="uA" value="12"></td><td><input type="number" id="uB" value="12"></td></tr>
-      <tr><td>Units expected at 60 students</td><td><input type="number" id="vA" value="60"></td><td><input type="number" id="vB" value="60"></td></tr>
-      <tr><td>Errors in trial</td><td><input type="number" id="eA" value="0"></td><td><input type="number" id="eB" value="0"></td></tr>
-    </tbody>
+    <tr><th colspan="2">Trial 1 — Roll call</th></tr>
+    <tr><td>Measured total for 12 names (s)</td><td><input type="number" id="rcT" step="0.1"></td></tr>
+    <tr><td>Fixed part inside that (s) — opening list, submitting</td><td><input type="number" id="rcF" value="0" step="0.1"></td></tr>
+    <tr><th colspan="2">Trial 2 — 8:05 step (faculty)</th></tr>
+    <tr><td>Headcount time for the cards on the table (s)</td><td><input type="number" id="hcT" step="0.1"></td></tr>
+    <tr><td>Heads counted in trial</td><td><input type="number" id="hcN" value="9"></td></tr>
+    <tr><td>Compare with check-in count (s) — fixed</td><td><input type="number" id="cmT" step="0.1"></td></tr>
+    <tr><td>Average time per ID check (s)</td><td><input type="number" id="idT" step="0.1"></td></tr>
+    <tr><td>ID checks at 60 students (k)</td><td><input type="number" id="idK" value="8"></td></tr>
+    <tr><td>Heads at 60 students</td><td><input type="number" id="hc60" value="56"></td></tr>
+    <tr><th colspan="2">Trial 2 — PC lane (student time)</th></tr>
+    <tr><td>Average seconds per PC-lane check-in</td><td><input type="number" id="pcT" step="0.1"></td></tr>
+    <tr><td>Phoneless students at 60 (Situation 1 worst case)</td><td><input type="number" id="pcN" value="18"></td></tr>
   </table>
   <div class="row" style="margin-top:8px"><button class="primary" id="calc">Calculate</button></div>
-  <div class="box out" id="calcOut" style="margin-top:10px">Enter measured times, then Calculate.</div>
+  <div class="box out" id="calcOut" style="margin-top:10px">Enter measured numbers, then Calculate.</div>
+
+  <h3>Proxy catch probability (maths, not measured)</h3>
+  <p class="muted">Chance that k random ID checks among 60 checked-in hit at least one proxy: 1 − C(60−p, k) ÷ C(60, k). "6 proxies" is the upper bound suggested by Situation 5 (60 vs 54); the gap could also be students who left.</p>
+  <div id="probTable"></div>
+
   <h3>Formulas (for your appendix)</h3>
   <p class="out" style="font-size:13px">
-    seconds per unit = (measured total − fixed) ÷ units in trial<br>
-    estimated time at 60 = fixed + seconds per unit × units at 60<br>
-    throughput (units/min) = 60 ÷ seconds per unit<br>
-    expected errors at 60 = errors in trial × (units at 60 ÷ units in trial) &nbsp;<span class="muted">(assumes the error rate stays the same)</span><br>
-    budget check: estimated time at 60 vs 300 s faculty limit
+    roll call at 60 = fixed + (measured − fixed) ÷ 12 × 60<br>
+    8:05 step at 60 = headcount time × (heads at 60 ÷ heads in trial) + compare time + per-ID-check time × k<br>
+    PC lane capacity (students/min) = 60 ÷ seconds per check-in · 18 phoneless back-to-back = 18 × seconds per check-in<br>
+    Day B peak need ≈ 10 arrivals/min × 30% phoneless = 3/min → pass if capacity ≥ 3/min (≤ 20 s each)<br>
+    Assumes time per unit stays constant as the class grows; a solo trial cannot create a real queue.
   </p>
 </section>
 
 </main>
 
 <script>
-// ---------- Data (all fictional) ----------
 const students = [
   ["S01","Aarav Menon"],["S02","Diya Kapoor"],["S03","Rohan Iyer"],["S04","Meera Pillai"],
   ["S05","Kabir Sethi"],["S06","Ananya Rao"],["S07","Vikram Nair"],["S08","Sara Thomas"],
   ["S09","Arjun Bhat"],["S10","Nisha Kulkarni"],["S11","Dev Chatterjee"],["S12","Priya Varghese"]
 ];
+const pins = {S01:"4821",S02:"1937",S03:"6604",S04:"2758",S05:"9312",S06:"5046",S07:"7183",S08:"3390",S09:"8275",S10:"1468",S11:"6029",S12:"4517"};
+// absent[0] is proxied (checked in / answered for by a friend)
 const scenarios = [
-  {n:1, absent:["S04","S09"], late:"S11", proxy:"S07"},
-  {n:2, absent:["S02","S12"], late:"S05", proxy:"S10"},
-  {n:3, absent:["S06","S08"], late:"S01", proxy:"S03"},
-  {n:4, absent:["S03","S11"], late:"S09", proxy:"S06"}
+  {n:1, absent:["S04","S09"], late:"S11", phoneless:["S02","S06","S12"]},
+  {n:2, absent:["S10","S03"], late:"S05", phoneless:["S01","S07","S11"]},
+  {n:3, absent:["S08","S06"], late:"S01", phoneless:["S04","S09","S12"]},
+  {n:4, absent:["S06","S11"], late:"S09", phoneless:["S02","S05","S10"]}
 ];
+const $=id=>document.getElementById(id);
+const nameOf=r=>students.find(x=>x[0]===r)[1];
+const checkedIn=s=>students.map(x=>x[0]).filter(r=>!s.absent.includes(r)&&r!==s.late).concat([s.absent[0]]).sort();
 
 // Cards
-const grid = document.getElementById('cardGrid');
 students.forEach(([roll,name])=>{
   const d=document.createElement('div'); d.className='card';
   d.innerHTML=`<div class="org">Batch DEMO-01 · Room 1</div>
     <div><div class="roll">${roll}</div><div class="name">${name}</div></div>
-    <div class="meta">Course: Simulation Batch · Valid: Trial use only</div>
+    <div class="meta">Course: Simulation Batch · Trial use only</div>
     <div class="fict">FICTIONAL RECORD — created for an attendance experiment. Not a real person.</div>`;
-  grid.appendChild(d);
+  $('cardGrid').appendChild(d);
 });
 
-// Scenario tables
-const st=document.getElementById('scenarioTables');
+// Scenarios
 scenarios.forEach(s=>{
-  const name=r=>students.find(x=>x[0]===r)[1];
   const rows=students.map(([r,n])=>{
-    let status='Present — card in room', cls='';
-    if(s.absent.includes(r)) status='<b>ABSENT</b> — hold card back';
-    else if(s.late===r) status='<b>LATE</b> — bring card in after cutoff signal';
-    else if(s.proxy===r) status='<b>PROXY</b> — card in room, real student not here (dot on back)';
-    return `<tr><td>${r}</td><td>${n}</td><td>${status}</td></tr>`;
+    let st='Present — card on table';
+    if(r===s.absent[0]) st='<b>ABSENT + PROXIED</b> — card held back; Trial 1: someone answers "present"; Trial 2: appears in check-in list';
+    else if(s.absent.includes(r)) st='<b>ABSENT</b> — card held back';
+    else if(r===s.late) st='<b>LATE</b> — card arrives after the 8:05 signal';
+    else if(s.phoneless.includes(r)) st=`Present · <b>PHONELESS</b> — uses PC lane (PIN ${pins[r]})`;
+    return `<tr><td>${r}</td><td>${n}</td><td>${st}</td></tr>`;
   }).join('');
+  const ci=checkedIn(s);
   const t=document.createElement('div');
-  t.innerHTML=`<h3>Scenario ${s.n} &nbsp;<span class="muted" style="font-weight:400">— absent: ${s.absent.join(', ')} · late: ${s.late} · proxy: ${s.proxy}</span></h3>
-    <table><tr><th style="width:60px">Roll</th><th style="width:170px">Name</th><th>Status</th></tr>${rows}</table>
-    <p class="muted" style="font-size:12px;margin:4px 0 0">Answer key: genuine present on time = 8 · absent = 2 · late = 1 · proxy = 1.</p>`;
-  st.appendChild(t);
+  t.innerHTML=`<h3>Scenario ${s.n}</h3>
+    <table><tr><th style="width:60px">Roll</th><th style="width:150px">Name</th><th>Status</th></tr>${rows}</table>
+    <p style="font-size:12px;margin:4px 0 0"><b>System check-in count at 8:05 = ${ci.length}</b> (${ci.join(', ')}) · <b>heads on table = 9</b> → mismatch of ${ci.length-9} = a proxy exists. Answer key: on time 9 · absent 2 (1 proxied) · late 1.</p>`;
+  $('scenarioTables').appendChild(t);
 });
 
-// ---------- Stopwatch ----------
+// PC lane
+let pcStart=null, pcEntries=[];
+const fmt=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+setInterval(()=>{$('pcClock').textContent=fmt(new Date());},500);
+function pcRender(){
+  $('pcLog').innerHTML=pcEntries.map((e,i)=>`<tr><td>${i+1}</td><td>${e.roll}</td><td>${e.at}</td><td>${e.secs.toFixed(1)}</td><td>${e.ok?'Accepted':'<span class="fail">'+e.why+'</span>'}</td></tr>`).join('');
+  const ok=pcEntries.filter(e=>e.ok);
+  $('pcSummary').textContent= ok.length? `${ok.length} accepted · average ${(ok.reduce((a,e)=>a+e.secs,0)/ok.length).toFixed(1)} s per check-in (including ${pcEntries.length-ok.length} rejected attempts not averaged)` : '';
+}
+$('pcRoll').addEventListener('input',()=>{ if(pcStart===null) pcStart=performance.now(); });
+function pcSubmit(){
+  const roll=$('pcRoll').value.trim().toUpperCase(), pin=$('pcPin').value.trim();
+  if(!roll||!pin) return;
+  const secs=pcStart===null?0:(performance.now()-pcStart)/1000;
+  let ok=true, why='';
+  if(!pins[roll]){ok=false;why='Unknown roll';}
+  else if(pins[roll]!==pin){ok=false;why='Wrong PIN';}
+  else if(pcEntries.some(e=>e.ok&&e.roll===roll)){ok=false;why='Already checked in';}
+  pcEntries.push({roll,at:fmt(new Date()),secs,ok,why});
+  $('pcMsg').innerHTML= ok? `<span class="pass">✓ ${roll} checked in at ${fmt(new Date())}</span>` : `<span class="fail">✗ ${why}</span>`;
+  $('pcRoll').value=''; $('pcPin').value=''; pcStart=null; $('pcRoll').focus(); pcRender();
+}
+$('pcRoll').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();$('pcPin').focus();} });
+$('pcPin').addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();pcSubmit();} });
+$('pcReset').onclick=()=>{pcEntries=[];pcStart=null;$('pcMsg').textContent='';pcRender();};
+
+// Picker
+$('pkDraw').onclick=()=>{
+  const s=scenarios[+$('pkScen').value-1], k=Math.max(1,parseInt($('pkK').value)||2);
+  const pool=checkedIn(s).slice(), pick=[];
+  while(pick.length<k && pool.length){ const i=crypto.getRandomValues(new Uint32Array(1))[0]%pool.length; pick.push(pool.splice(i,1)[0]); }
+  $('pkOut').innerHTML=`Drawn at ${fmt(new Date())} from ${checkedIn(s).length} checked-in (scenario ${s.n}): <b>${pick.map(r=>r+' '+nameOf(r)).join(' · ')}</b>`;
+};
+
+// Stopwatch
 let t0=null, timer=null, marks=[], stopped=null;
-const $=id=>document.getElementById(id);
-function now(){return performance.now();}
-function elapsed(){return ((stopped??now())-t0)/1000;}
-function render(){ $('swClock').textContent = t0? elapsed().toFixed(1)+' s' : '0.0 s'; }
+const now=()=>performance.now();
+const elapsed=()=>((stopped??now())-t0)/1000;
+const render=()=>{ $('swClock').textContent = t0? elapsed().toFixed(1)+' s' : '0.0 s'; };
 function renderLog(){
   $('swLog').innerHTML = marks.map((m,i)=>`<tr><td>${i+1}</td><td>${m.toFixed(1)}</td><td>${(m-(i?marks[i-1]:0)).toFixed(1)}</td><td contenteditable="true"></td></tr>`).join('');
 }
@@ -280,29 +346,46 @@ $('swMark').onclick=()=>{ if(!t0||stopped) return; marks.push(elapsed()); render
 $('swStop').onclick=()=>{ stopped=now(); clearInterval(timer); render();
   $('swMark').disabled=true; $('swStop').disabled=true; $('swStart').disabled=false;
   const tot=elapsed();
-  $('swSummary').textContent=`${$('swLabel').value}: total ${tot.toFixed(1)} s · ${marks.length} marks · ${marks.length? (tot/marks.length).toFixed(2)+' s per mark':''}`; };
+  $('swSummary').textContent=`${$('swLabel').value}: total ${tot.toFixed(1)} s · ${marks.length} marks${marks.length? ' · '+(tot/marks.length).toFixed(2)+' s per mark':''}`; };
 $('swReset').onclick=()=>{ clearInterval(timer); t0=null; stopped=null; marks=[]; renderLog(); render();
   $('swStart').disabled=false; $('swMark').disabled=true; $('swStop').disabled=true; $('swSummary').textContent=''; };
 $('swCsv').onclick=()=>{ const csv='label,mark,elapsed_s,split_s\n'+marks.map((m,i)=>`"${$('swLabel').value}",${i+1},${m.toFixed(2)},${(m-(i?marks[i-1]:0)).toFixed(2)}`).join('\n');
   navigator.clipboard?.writeText(csv).then(()=>alert('CSV copied'),()=>prompt('Copy CSV:',csv)); };
-document.addEventListener('keydown',e=>{ if(e.code==='Space' && !$('swMark').disabled && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); $('swMark').click(); }});
+document.addEventListener('keydown',e=>{ if(e.code==='Space' && !$('swMark').disabled && !['INPUT','SELECT'].includes(document.activeElement.tagName) && !document.activeElement.isContentEditable){ e.preventDefault(); $('swMark').click(); }});
 
-// ---------- Calculator ----------
-function est(t,f,u,v,e){
-  if(!(t>0) || !(u>0)) return null;
-  const per=(t-f)/u, t60=f+per*v;
-  return {per, t60, thr: per>0? 60/per : Infinity, e60: e*(v/u)};
-}
-$('mA').onchange=()=>{ if($('mA').value==='all'){ $('uA').value=12; $('vA').value=60; } };
-$('mB').onchange=()=>{ if($('mB').value==='all'){ $('uB').value=12; $('vB').value=60; } };
+// Probability
+function comb(n,k){ if(k<0||k>n) return 0; let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+const pCatch=(p,k)=>1-comb(60-p,k)/comb(60,k);
+(function(){
+  const ks=[2,4,6,8,10], ps=[1,3,6];
+  let h='<table><tr><th>Proxies among 60</th>'+ks.map(k=>`<th>k = ${k}: per day / 5 days</th>`).join('')+'</tr>';
+  ps.forEach(p=>{ h+=`<tr><td>${p}</td>`+ks.map(k=>{const d=pCatch(p,k); return `<td>${(d*100).toFixed(0)}% / ${((1-Math.pow(1-d,5))*100).toFixed(0)}%</td>`;}).join('')+'</tr>'; });
+  $('probTable').innerHTML=h+'</table><p class="muted" style="font-size:12px">5-day figure assumes the same proxies recur daily and draws are independent.</p>';
+})();
+
+// Calculator
 $('calc').onclick=()=>{
   const g=id=>parseFloat($(id).value);
-  const A=est(g('tA'),g('fA'),g('uA'),g('vA'),g('eA')), B=est(g('tB'),g('fB'),g('uB'),g('vB'),g('eB'));
-  const line=(lbl,r)=> r? `<b>${lbl}</b>: ${r.per.toFixed(2)} s per unit · throughput ≈ ${isFinite(r.thr)?r.thr.toFixed(1):'∞'} units/min · <b>estimated ${r.t60.toFixed(0)} s (${(r.t60/60).toFixed(1)} min) at 60 students</b> · ${r.t60<=300?'within':'<span style="color:#b00020">over</span>'} the 300 s faculty limit · expected errors at 60 ≈ ${r.e60.toFixed(1)}`
-                         : `<b>${lbl}</b>: enter a measured time.`;
-  let out=line('Approach A',A)+'<br>'+line('Approach B',B);
-  if(A&&B) out+=`<br><br>Ratio A ÷ B at 60 students = <b>${(A.t60/B.t60).toFixed(2)}×</b>. <span class="muted">Estimated, not measured. Note the assumption that time per unit stays constant as the class grows.</span>`;
-  $('calcOut').innerHTML=out;
+  const out=[];
+  const rcT=g('rcT'), rcF=g('rcF')||0;
+  let rc60=null;
+  if(rcT>0){ rc60=rcF+(rcT-rcF)/12*60; out.push(`<b>Roll call</b>: ${((rcT-rcF)/12).toFixed(2)} s per name → <b>est. ${rc60.toFixed(0)} s (${(rc60/60).toFixed(1)} min) at 60</b> · ${rc60<=300?'<span class="pass">within</span>':'<span class="fail">over</span>'} 300 s`); }
+  else out.push('<b>Roll call</b>: enter the measured time.');
+  const hcT=g('hcT'), hcN=g('hcN'), cmT=g('cmT')||0, idT=g('idT'), idK=g('idK'), hc60=g('hc60');
+  let s60=null;
+  if(hcT>0&&hcN>0&&idT>0&&idK>0){
+    s60=hcT*(hc60/hcN)+cmT+idT*idK;
+    out.push(`<b>8:05 step (A1)</b>: headcount ${(hcT*(hc60/hcN)).toFixed(0)} s + compare ${cmT.toFixed(0)} s + ${idK} ID checks × ${idT.toFixed(1)} s = <b>est. ${s60.toFixed(0)} s (${(s60/60).toFixed(1)} min)</b> → ${s60<=300?'<span class="pass">PASS (≤ 300 s)</span>':'<span class="fail">FAIL (> 300 s) — apply the decision rule</span>'}`);
+    if(s60>300){ const budget=300-hcT*(hc60/hcN)-cmT, kMax=Math.floor(budget/idT); out.push(`&nbsp;&nbsp;Max ID checks that fit: <b>${Math.max(0,kMax)}</b> → catch ≥1 of 6 proxies ≈ ${kMax>0?(pCatch(6,kMax)*100).toFixed(0):0}%/day`); }
+    if(rc60) out.push(`&nbsp;&nbsp;Roll call ÷ 8:05 step = <b>${(rc60/s60).toFixed(2)}×</b>`);
+  } else out.push('<b>8:05 step</b>: enter headcount time, heads counted, and time per ID check.');
+  const pcT=g('pcT'), pcN=g('pcN');
+  if(pcT>0){
+    const cap=60/pcT;
+    out.push(`<b>PC lane (A2)</b>: ${pcT.toFixed(1)} s per check-in → capacity ≈ <b>${cap.toFixed(1)} students/min</b> vs Day B peak need ≈ 3/min → ${cap>=3?'<span class="pass">PASS</span>':'<span class="fail">FAIL — apply the decision rule</span>'} · ${pcN} phoneless back-to-back = ${(pcN*pcT/60).toFixed(1)} min of PC time`);
+  } else out.push('<b>PC lane</b>: enter the average seconds per check-in (from Section 5).');
+  out.push('<span class="muted">Estimated from a 12-card trial, not measured at 60. Assumes constant time per unit; a solo trial cannot create a real queue.</span>');
+  $('calcOut').innerHTML=out.join('<br>');
 };
 </script>
 </body>

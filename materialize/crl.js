@@ -38,13 +38,15 @@
         '<div class="wk-right"><div class="wk-kind rl"></div></div>' +
       '</div>' +
       '<div class="wk-body">' +
+        // case studies on the left, observations on the right
         '<ol class="wk-list">' +
           '<li class="wk-group" aria-hidden="true"><span>Case studies</span><span>' + pad(NP) + '</span></li>' +
           items.slice(0, NP).map(function (it, k) { return row(it, k); }).join('') +
+        '</ol>' +
+        '<ol class="wk-list">' +
           '<li class="wk-group" aria-hidden="true"><span>Observations</span><span>' + pad(items.length - NP) + '</span></li>' +
           items.slice(NP).map(function (it, k) { return row(it, k + NP); }).join('') +
         '</ol>' +
-        '<aside class="wk-aside" aria-hidden="true"><div class="wk-card"><div class="wk-frame"></div><p class="wk-cap"><span class="wk-cap-a"></span><span class="wk-cap-b"></span></p></div></aside>' +
       '</div>';
     holder.insertBefore(sec, holder.firstChild);
 
@@ -67,35 +69,21 @@
     var rNum = new Reel(sec.querySelector('.wk-num')), rName = new Reel(sec.querySelector('.wk-name')),
         rSub = new Reel(sec.querySelector('.wk-sub')), rKind = new Reel(sec.querySelector('.wk-kind'));
     var nameEl = sec.querySelector('.wk-name');
-    var frame = sec.querySelector('.wk-frame'), card = sec.querySelector('.wk-card');
-    var capA = sec.querySelector('.wk-cap-a'), capB = sec.querySelector('.wk-cap-b');
     var btns = [].slice.call(sec.querySelectorAll('.wk-r'));
-    var pics = items.map(function (it) {
-      var d = document.createElement('div');
-      if (it.img) { d.className = 'wk-pic'; d.innerHTML = '<img alt="" loading="lazy" decoding="async" src="' + encodeURI(it.img) + '">'; }
-      else if (it.logo) { d.className = 'wk-pic logo'; d.innerHTML = '<img alt="" loading="lazy" decoding="async" src="' + it.logo.src + '">'; }
-      else { d.className = 'wk-pic word'; d.textContent = it.name; }
-      frame.appendChild(d);
-      return d;
-    });
     var active = -1;
     function show(k) {
       if (k === active || !items[k]) return;
       var down = k < active;
       var it = items[k];
-      if (active >= 0) { btns[active].classList.remove('on'); pics[active].classList.remove('on'); }
+      if (active >= 0) btns[active].classList.remove('on');
       active = k;
       btns[k].classList.add('on');
-      pics[k].classList.add('on');
       var len = String(it.name).length;
       nameEl.style.setProperty('--fit', len <= 11 ? 1 : len <= 16 ? 0.78 : len <= 24 ? 0.6 : 0.48);
       rNum.set(pad(k + 1), down);
       rName.set(esc(it.name), down);
       rSub.set(esc(it.sub), down);
       rKind.set(it.kind === 'project' ? 'Case<br>study' : 'Obser&shy;vation', down);
-      capA.textContent = it.tag + ' ' + pad(it.i + 1);
-      capB.textContent = it.name;
-      card.style.setProperty('--rot', ((k % 3) - 1) * 1.2 + 'deg');
     }
     sec.addEventListener('mouseover', function (e) { var b = e.target.closest('.wk-r'); if (b) show(+b.dataset.k); });
     sec.addEventListener('focusin', function (e) { var b = e.target.closest('.wk-r'); if (b) show(+b.dataset.k); });

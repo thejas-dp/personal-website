@@ -3061,6 +3061,33 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   .nk-no { margin-bottom:2rem; }
   .nk-title { font-size:clamp(2rem,10vw,2.8rem); }
 }
+
+/* ═══════════════ SECTION PAGES WITHOUT THE LEFT BAR ═══════════════
+   The red sidebar is gone on every page; a slim top bar carries home and the four sections. */
+.spage { display:flex; flex-direction:column; }
+.spage .asp-layout { flex:1; min-height:0; height:auto; }
+.spage .asp-left { display:none !important; }
+.sp-bar { position:relative; z-index:30; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:1.5rem;
+  height:3.4rem; padding:0 2.8rem; background:#0c0c0c; color:#f2efe8; border-bottom:1px solid rgba(255,255,255,.08);
+  transform:translateY(-100%); transition:transform .7s cubic-bezier(.16,1,.3,1) .1s; }
+.spage.sp-active .sp-bar { transform:none; }
+.spage.sp-exit .sp-bar { transform:translateY(-100%); transition:transform .45s cubic-bezier(.76,0,.24,1) !important; }
+.sp-bar a, .sp-bar button { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:.8rem; letter-spacing:.16em; text-transform:uppercase;
+  color:inherit; text-decoration:none; background:none; border:0; padding:.6rem 0; opacity:.6; transition:opacity .2s; }
+.sp-bar a:hover, .sp-bar button:hover, .sp-bar a[aria-current="page"] { opacity:1; }
+.sp-bar a:focus-visible, .sp-bar button:focus-visible { outline:2px solid currentColor; outline-offset:3px; opacity:1; }
+.sp-bar-home { opacity:.85 !important; }
+.sp-bar-home span { margin-right:.35rem; }
+.sp-bar nav { display:flex; gap:1.6rem; }
+.sp-bar nav a sup { font-size:.62rem; margin-right:.3rem; letter-spacing:.06em; vertical-align:.25em; }
+.sp-bar nav a[aria-current="page"] { text-decoration:underline; text-underline-offset:.45em; text-decoration-thickness:1px; }
+#page-signal .sp-bar { background:#E01616; color:#140c0b; border-bottom:1px dashed rgba(20,12,11,.3); }
+@media (max-width:768px) {
+  .sp-bar { height:3rem; padding:0 1.2rem; gap:.8rem; }
+  .sp-bar nav { gap:.85rem; }
+  .sp-bar nav a sup { display:none; }
+  .sp-bar a, .sp-bar button { font-size:.7rem; letter-spacing:.1em; }
+}
 /* ═══════════════ TYPE & SPACING SYSTEM ═══════════════
    One scale for the whole site. Labels are readable (never under ~11px),
    body copy has one size and rhythm, stacked headings never touch, and
@@ -5648,6 +5675,19 @@ function renderFragments_UNUSED() {
  window.addEventListener('hashchange',route);
  route();
  document.querySelectorAll('.asp-nav-item[onclick]').forEach(function(el){const m=el.getAttribute('onclick').match(/navigateTo\('([^']+)'\)/);if(!m)return;const a=document.createElement('a');a.className=el.className;a.href='#'+m[1];a.innerHTML=el.innerHTML;el.replaceWith(a);});
+
+ /* slim top bar on every section page (replaces the left sidebar) */
+ (function(){
+   const items=[['page-about','01','Identity'],['page-ascent','02','Ascent'],['page-signal','03','Signal'],['page-contact','04','Connect']];
+   document.querySelectorAll('.spage').forEach(function(pg){
+     const bar=document.createElement('header');
+     bar.className='sp-bar';
+     bar.innerHTML='<button type="button" class="sp-bar-home" aria-label="Back to home"><span aria-hidden="true">(\u2190)</span>Home</button>'+
+       '<nav aria-label="Sections">'+items.map(function(it){return '<a href="#'+it[0]+'"'+(it[0]===pg.id?' aria-current="page"':'')+'><sup>('+it[1]+')</sup>'+it[2]+'</a>';}).join('')+'</nav>';
+     bar.querySelector('.sp-bar-home').addEventListener('click',function(){ window.showNav(); });
+     pg.insertBefore(bar,pg.firstChild);
+   });
+ })();
  /* Esc: close whatever is open inside a page first, then leave the page */
  document.addEventListener('keydown',function(e){
    if(e.key!=='Escape' || typeof _currentPage==='undefined' || !_currentPage || _currentPage==='page-home') return;

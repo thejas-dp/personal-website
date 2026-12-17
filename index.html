@@ -3178,6 +3178,14 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   .ab-sentence { white-space:normal; margin-bottom:.4rem; }
   .ab-field, .ab-hint { display:none; }
 }
+
+/* ── liquid glowing text (about/liquid.js): the HTML text stays for selection and
+   screen readers, a WebGL canvas over the panel draws it with lens, bloom and grain ── */
+.ab-gl { position:absolute; z-index:5; pointer-events:none; }
+html.ab-scene-text #abRoot .ab-ch,
+html.ab-scene-text #abRoot .ab-stmt .ab-l > span,
+html.ab-scene-text #abRoot .ab-mail .ab-l > span { -webkit-text-fill-color:transparent; }
+html.ab-scene-text #abRoot .ab-l > span::selection { -webkit-text-fill-color:#0b0b0b; }
 /* ═══════════════ TYPE & SPACING SYSTEM ═══════════════
    One scale for the whole site. Labels are readable (never under ~11px),
    body copy has one size and rhythm, stacked headings never touch, and
@@ -3397,6 +3405,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
     </div>
     <div class="asp-right">
       <div class="ab" id="abRoot">
+        
         <section class="ab-assemble" id="abAssemble" aria-label="Introduction">
           <div class="ab-stage">
             <div class="ab-field" aria-hidden="true"></div>
@@ -5600,6 +5609,7 @@ function renderFragments_UNUSED() {
 </script>
 <script defer src="/materialize/services.js"></script>
 <script defer src="/about/approach.js"></script>
+<script src="/about/liquid.js" defer></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 

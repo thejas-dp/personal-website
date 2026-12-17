@@ -43,7 +43,7 @@
         s.className = 'ab-ch';
         s.textContent = ch === ' ' ? '\u00a0' : ch;
         el.appendChild(s);
-        if (ch !== ' ') letters.push({ el: s, si: si });
+        if (ch !== ' ') letters.push({ el: s, si: si, ch: ch.toUpperCase() });
       });
     });
     // the drifting field of loose letters behind
@@ -64,6 +64,7 @@
       field.appendChild(a);
       ambient.push({ el: a, z: z });
     }
+    window.abScene = { stage: stage, letters: letters };     // read by about/liquid.js
     measure();
   }
 
@@ -78,6 +79,7 @@
         var z = 0.3 + r() * 1.9;
         return { x: r() * box.width - hx, y: r() * box.height - hy, z: z, rot: (r() - 0.5) * 70 };
       };
+      l.hx = hx; l.hy = hy;
       l.from = pick(); l.to = pick();
     });
     stage._h = box.height;
@@ -106,6 +108,7 @@
       l.el.style.opacity = (0.12 + 0.88 * settle).toFixed(3);
       var blur = Math.round(Math.abs(z - 1) * 4 * (1 - settle) * 2) / 2;
       l.el.style.filter = blur ? 'blur(' + blur + 'px)' : '';
+      l.x = x; l.y = y; l.z = z; l.rot = rot; l.o = 0.12 + 0.88 * settle; l.blur = blur;   // for about/liquid.js
     });
     // the field drifts up past the camera, near letters faster
     var H = stage._h || 800;

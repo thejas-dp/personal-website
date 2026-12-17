@@ -251,6 +251,13 @@
   /* ───────── paint the text where the browser put it ───────── */
   var range = document.createRange();
   var view = { t: 0, b: 0 };
+  // canvas only takes the keyword widths: pick the nearest one
+  var STR = [[50, 'ultra-condensed'], [62.5, 'extra-condensed'], [75, 'condensed'], [87.5, 'semi-condensed'], [100, 'normal'], [112.5, 'semi-expanded'], [125, 'expanded'], [150, 'extra-expanded'], [200, 'ultra-expanded']];
+  function stretchOf(cs) {
+    var v = parseFloat(cs.fontStretch) || 100, best = STR[4];
+    STR.forEach(function (s) { if (Math.abs(s[0] - v) < Math.abs(best[0] - v)) best = s; });
+    return best[1];
+  }
   function fontOf(cs) { return cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; }
   function caseOf(cs, s) { return cs.textTransform === 'uppercase' ? s.toUpperCase() : cs.textTransform === 'lowercase' ? s.toLowerCase() : s; }
 
@@ -296,6 +303,7 @@
         lastP = n.parentElement;
         cs = getComputedStyle(lastP);
         ctx.font = fontOf(cs);
+        if ('fontStretch' in ctx) ctx.fontStretch = stretchOf(cs);
         if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
         ctx.fillStyle = cs.color;
         var m = ctx.measureText('H');
@@ -319,7 +327,10 @@
     ctx.clearRect(0, 0, W, H);
     ctx.setTransform(DPR, 0, 0, DPR, -cr.left * DPR, -cr.top * DPR);   // draw in page (client) coordinates
     var alpha = parseFloat(getComputedStyle(scroller).opacity);
-    if (alpha > 0.001) [].forEach.call(root.querySelectorAll(LINES), function (el, i) { paintLine(el, i, alpha); });
+    // a detail that covers the page: draw only its lines
+    var sel = LINES, host = cfg.open && document.getElementById(cfg.open[0]);
+    if (host && host.classList.contains(cfg.open[1])) sel = cfg.open[2];
+    if (alpha > 0.001) [].forEach.call(root.querySelectorAll(sel), function (el, i) { paintLine(el, i, alpha); });
     gl.bindTexture(gl.TEXTURE_2D, textTex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -405,6 +416,6 @@
   // headings and main text of every section
   mount({ page: 'page-about', lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span, .ab-lead, .ab-fact-v, .ab-do-t' });
   mount({ page: 'page-ascent', lines: '.ao-head-title, .ao-row-name, .ao-row-compact-name, .ad-heading, .ad-history-title' });
-  mount({ page: 'page-signal', lines: '.nk-title .nk-line, .nk-name, .md-heading, .md-subtitle' });
+  mount({ page: 'page-signal', lines: '.wk-name .rl-i', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
 })();

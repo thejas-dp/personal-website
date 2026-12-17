@@ -3182,12 +3182,72 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
 /* ── liquid glowing text (about/liquid.js): the HTML text stays for selection and
    screen readers, a WebGL canvas over the panel draws it with lens, bloom and grain ── */
 .ab-gl { position:absolute; z-index:5; pointer-events:none; }
-.lq-on #abRoot .ab-ch,
-.lq-on #abRoot .ab-stmt .ab-l > span,
-.lq-on #abRoot .ab-mail .ab-l > span,
-#page-contact.lq-on .cn-headline,
-#page-contact.lq-on .cn-val { -webkit-text-fill-color:transparent; }
-.lq-on #abRoot .ab-l > span::selection, #page-contact.lq-on .cn-headline::selection, #page-contact.lq-on .cn-val::selection { -webkit-text-fill-color:#0b0b0b; }
+.lq-on .lq-t { -webkit-text-fill-color:transparent; }   /* the canvas draws these; the HTML stays for selection and screen readers */
+.lq-on .lq-t::selection, .lq-on .lq-t ::selection { -webkit-text-fill-color:#0b0b0b; }
+
+/* ═══════════════ RED EVERYWHERE: every section on the home red, white glowing type,
+   black labels and rules; links flip to near-black on hover ═══════════════ */
+.spage .asp-right, .spage .sp-bar, #page-signal .md-wrap, .ao-wrap, .ad-wrap { background:#E01616 !important; }
+.spage .sp-bar { color:#140c0b; border-bottom:1px dashed rgba(20,12,11,.3); }
+.spage .sp-bar [aria-current] { color:#fff; }
+.ad-wrap, .md-wrap { border-left-color:rgba(20,12,11,.3) !important; }
+
+/* About */
+.ab { --ink:#fff; --dim:rgba(255,255,255,.86); --red:#140c0b; --rule:rgba(20,12,11,.22); }
+.ab-open { border-top:0; padding-top:clamp(3rem,9vh,6rem); min-height:calc(100dvh - 3.4rem); display:flex; flex-direction:column; justify-content:center; }
+.ab-open .ab-tag { position:static; margin:0 0 2.4rem; }
+.ab-stmt--open { font-size:clamp(2.6rem,6.6vw,7.6rem); margin:0; }
+.ab-mail:hover { color:#140c0b; }
+
+/* Experiences */
+#page-ascent .ao-head-sub, #page-ascent .ad-desc { color:rgba(255,255,255,.86); }
+#page-ascent .ao-row-name, #page-ascent .ao-row-compact-name { color:#fff; }
+#page-ascent .ao-row:hover .ao-row-name, #page-ascent .ao-row:hover .ao-row-compact-name { color:#140c0b; }
+#page-ascent .ao-row-num, #page-ascent .ao-row-role-label, #page-ascent .ao-row-date, #page-ascent .ao-row-arrow,
+#page-ascent [class*="-label"], #page-ascent .ad-meta-value, #page-ascent .ad-history-date { color:rgba(20,12,11,.72); }
+#page-ascent .ao-divider { background:rgba(20,12,11,.22); }
+
+/* Work */
+#page-signal .nk-title, #page-signal .nk-name { color:#fff; }
+#page-signal .nk-row button:hover .nk-name, #page-signal .nk-row.mo-active .nk-name { color:#140c0b; }
+#page-signal .nk-name { transition:transform .35s cubic-bezier(.16,1,.3,1), color .3s; }
+#page-signal .md-heading, #page-signal .md-subtitle { color:#fff; }
+#page-signal .md-wrap { color:rgba(255,255,255,.88); }
+#page-signal [class*="md-"][class*="label"], #page-signal .md-role, #page-signal .md-fig-cap, #page-signal .md-src-date { color:rgba(20,12,11,.72); }
+
+/* detail panels: faint whites were tuned for black, lift them on red */
+.spage .ad-back,
+.spage .ad-desc,
+.spage .ad-did-num,
+.spage .ad-did-text,
+.spage .ad-history-date,
+.spage .ad-meta-label,
+.spage .ad-section-label,
+.spage .ad-topbar-label,
+.spage .md-back,
+.spage .md-body,
+.spage .md-callout,
+.spage .md-desc,
+.spage .md-fig-cap,
+.spage .md-measure li,
+.spage .md-metric-label,
+.spage .md-metric-sub,
+.spage .md-platform-label,
+.spage .md-platform-name,
+.spage .md-role,
+.spage .md-src-date,
+.spage .md-stat-label,
+.spage .md-topbar-label { color:rgba(255,255,255,.86) !important; }
+
+#page-ascent .ao-row-compact-year, #page-ascent .ao-row-compact-role, #page-ascent .ao-row-compact-arrow { color:rgba(20,12,11,.72) !important; }
+
+/* Contact */
+#page-contact .cn-label { color:rgba(20,12,11,.72); }
+#page-contact .cn-row { border-bottom-color:rgba(20,12,11,.22); }
+#page-contact .cn-row:hover .cn-val { color:#140c0b; }
+#page-contact .cn-row:hover .cn-arr { color:#140c0b; }
+#page-contact .cn-arr { color:rgba(20,12,11,.6); }
+#page-contact .cn-divider { background:rgba(20,12,11,.35); }
 /* ── HOME: no photo, heavy words that fill the red (size set by home/fit.js) ── */
 .ln-bg-img { display:none; }
 .ln-rows .ln-main-text { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:var(--ln-stretch,100%);
@@ -3414,20 +3474,9 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
     <div class="asp-right">
       <div class="ab" id="abRoot">
         
-        <section class="ab-assemble" id="abAssemble" aria-label="Introduction">
-          <div class="ab-stage">
-            <div class="ab-field" aria-hidden="true"></div>
-            <p class="ab-tag">01 — About</p>
-            <div class="ab-sentences">
-              <p class="ab-sentence">I'm Thejas dp,</p>
-              <p class="ab-sentence">a product manager</p>
-              <p class="ab-sentence">based in Bengaluru.</p>
-              <p class="ab-sentence">I build products and systems</p>
-              <p class="ab-sentence">that solve real problems at scale.</p>
-            </div>
-            <p class="ab-hint" aria-hidden="true">Keep scrolling</p>
-          </div>
-          <h2 class="sr-only">Thejas dp. I'm Thejas dp, a product manager based in Bengaluru. I build products and systems that solve real problems at scale.</h2>
+        <section class="ab-block ab-open" data-reveal aria-label="Introduction">
+          <p class="ab-tag">01 — About</p>
+          <h2 class="ab-stmt ab-stmt--open"><span class="ab-l" style="--col:0;--t:0"><span>I'm Thejas dp,</span></span><span class="ab-l" style="--col:3;--t:1"><span>a product manager</span></span><span class="ab-l" style="--col:1;--t:2"><span>based in Bengaluru.</span></span><span class="ab-l" style="--col:5;--t:3"><span>I build products</span></span><span class="ab-l" style="--col:2;--t:4"><span>and systems that solve</span></span><span class="ab-l" style="--col:4;--t:5"><span>real problems at scale.</span></span></h2>
         </section>
 
         <section class="ab-block ab-intro" data-reveal>

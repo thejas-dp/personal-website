@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   ABOUT + CONTACT — liquid glowing text
+   SECTION PAGES — liquid glowing text on headings and main text
 
    A port of how niceunderground.xyz/about renders its statements:
    1. the HTML text stays in the page (selectable, read by screen
@@ -84,7 +84,7 @@
     'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}' +
     'void main(){' +
     ' vec4 base=texture2D(L,v);' +
-    ' float m=smoothstep(.32,.5,abs(v.y-.5))*tilt;base=mix(base,texture2D(S,v),smoothstep(0.,.6,m));' +
+    ' float m=smoothstep(.42,.5,abs(v.y-.5))*tilt;base=mix(base,texture2D(S,v),smoothstep(0.,.6,m));' +
     ' vec3 bl=strength*(.44*texture2D(b0,v).rgb+.52*texture2D(b1,v).rgb+.6*texture2D(b2,v).rgb+.68*texture2D(b3,v).rgb+.76*texture2D(b4,v).rgb);' +
     ' vec3 lw=vec3(.2126,.7152,.0722);' +
     ' vec3 rgb=base.rgb+bl;float a=max(base.a,clamp(dot(bl,lw),0.,1.));' +
@@ -205,11 +205,13 @@
     ptr.ty = e.clientY / window.innerHeight * 2 - 1;
     dirty(1200);
   }, { passive: true });
-  scroller.addEventListener('scroll', function () { dirty(1400); }, { passive: true });   // masks keep sliding after the scroll stops
+  page.addEventListener('scroll', function () { dirty(1400); }, { passive: true, capture: true });   // any panel; masks keep sliding after the scroll stops
   window.addEventListener('resize', function () { resize(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty(400); });
   new MutationObserver(function () { dirty(1600); }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'], characterData: true, childList: true });
-  root.addEventListener('pointerover', function () { dirty(300); });
+  root.addEventListener('pointerover', function () { dirty(700); });   // hover colours ease in
+  root.addEventListener('pointerout', function () { dirty(700); });
+  root.addEventListener('click', function () { dirty(1800); });         // panels open and slide
 
   /* tiny tween runner for the arrival shock wave */
   var tweens = [];
@@ -248,30 +250,58 @@
 
   /* ───────── paint the text where the browser put it ───────── */
   var range = document.createRange();
-  var clip = { l: 0, t: 0, r: 0, b: 0 };
+  var view = { t: 0, b: 0 };
   function fontOf(cs) { return cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; }
   function caseOf(cs, s) { return cs.textTransform === 'uppercase' ? s.toUpperCase() : cs.textTransform === 'lowercase' ? s.toLowerCase() : s; }
 
-  function paintLine(el, i, alpha) {
-    var mask = el.parentElement;
-    var mr = mask.getBoundingClientRect();
-    if (!mr.width || mr.bottom < clip.t - 60 || mr.top > clip.b + 60) return;
+  // how visible the element really is: its own and its ancestors' opacity and
+  // visibility, plus the boxes that clip it (anything with overflow other than visible)
+  function context(el) {
     var cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden') return;
-    var ct = 2.2 - DEPTH[i % DEPTH.length];
+    if (cs.visibility === 'hidden') return null;
+    var o = 1, box = null;
+    for (var n = el; n && n !== scroller; n = n.parentElement) {
+      var c = n === el ? cs : getComputedStyle(n);
+      o *= parseFloat(c.opacity);
+      if (!(o > 0.004)) return null;
+      if (n !== el && (c.overflowX !== 'visible' || c.overflowY !== 'visible')) {
+        var r = n.getBoundingClientRect();
+        box = box ? { l: Math.max(box.l, r.left), t: Math.max(box.t, r.top), r: Math.min(box.r, r.right), b: Math.min(box.b, r.bottom) }
+                  : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      }
+    }
+    if (box && (box.r - box.l < 0.5 || box.b - box.t < 0.5)) return null;
+    return { o: o, box: box };
+  }
+
+  function paintLine(el, i, alpha) {
+    var er = el.getBoundingClientRect();
+    if (!er.width || er.bottom < view.t - 60 || er.top > view.b + 60) return;
+    if (!el.classList.contains('lq-t')) el.classList.add('lq-t');
+    var k = context(el);
+    if (!k) return;
+    // depth parallax, only for display type: small text stays locked to its labels
+    var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    var ct = (2.2 - DEPTH[i % DEPTH.length]) * Math.max(0, Math.min(1, (fs - 28) / 52));
     ctx.save();
-    ctx.translate(-ptr.px * ct * 16, -ptr.py * ct * 9);     // depth parallax
-    ctx.beginPath(); ctx.rect(mr.left, mr.top, mr.width, mr.height); ctx.clip();
-    ctx.font = fontOf(cs);
-    if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-    ctx.fillStyle = cs.color;
-    ctx.globalAlpha = alpha;
+    ctx.translate(-ptr.px * ct * 16, -ptr.py * ct * 9);
+    if (k.box) { ctx.beginPath(); ctx.rect(k.box.l, k.box.t, k.box.r - k.box.l, k.box.b - k.box.t); ctx.clip(); }
+    ctx.globalAlpha = alpha * k.o;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    var m = ctx.measureText('H');
-    var asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8;
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var lastP = null, cs, asc;
     for (var n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement !== lastP) {                        // style of this run of text
+        lastP = n.parentElement;
+        cs = getComputedStyle(lastP);
+        ctx.font = fontOf(cs);
+        if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+        ctx.fillStyle = cs.color;
+        var m = ctx.measureText('H');
+        asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8;
+      }
+      if (cs.visibility === 'hidden') continue;
       var re = /\S+/g, w;
       while ((w = re.exec(n.data))) {
         range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
@@ -282,45 +312,14 @@
     ctx.restore();
   }
 
-  function paintLetters(alpha) {
-    var S = cfg.letters && window.abScene;
-    if (!S || !S.letters.length) return;
-    var sr = S.stage.getBoundingClientRect();
-    if (sr.bottom < clip.t || sr.top > clip.b) return;
-    var cs = getComputedStyle(S.letters[0].el);
-    ctx.font = fontOf(cs);
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.fillStyle = cs.color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    var m = ctx.measureText('H');
-    var fs = parseFloat(cs.fontSize);
-    var mid = ((m.fontBoundingBoxAscent || fs * 0.8) - (m.fontBoundingBoxDescent || fs * 0.2)) / 2;
-    var canBlur = 'filter' in ctx;
-    S.letters.forEach(function (l) {
-      if (l.o == null || l.o < 0.01) return;
-      var ct = 2.2 - DEPTH[l.si % DEPTH.length];
-      ctx.save();
-      ctx.translate(sr.left + l.hx + l.x - ptr.px * ct * 16, sr.top + l.hy + l.y - ptr.py * ct * 9);
-      if (l.rot) ctx.rotate(l.rot * Math.PI / 180);
-      if (l.z !== 1) ctx.scale(l.z, l.z);
-      ctx.globalAlpha = l.o * alpha;
-      if (canBlur) ctx.filter = l.blur ? 'blur(' + l.blur + 'px)' : 'none';
-      ctx.fillText(l.ch, 0, mid);
-      ctx.restore();
-    });
-  }
-
   function paint() {
     var cr = cv.getBoundingClientRect();
-    clip.l = cr.left; clip.t = cr.top; clip.r = cr.right; clip.b = cr.bottom;
+    view.t = cr.top; view.b = cr.bottom;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.setTransform(DPR, 0, 0, DPR, -cr.left * DPR, -cr.top * DPR);   // draw in page (client) coordinates
     var alpha = parseFloat(getComputedStyle(scroller).opacity);
-    if (!(alpha > 0.001)) return;
-    paintLetters(alpha);
-    [].forEach.call(root.querySelectorAll(LINES), function (el, i) { paintLine(el, i, alpha); });
+    if (alpha > 0.001) [].forEach.call(root.querySelectorAll(LINES), function (el, i) { paintLine(el, i, alpha); });
     gl.bindTexture(gl.TEXTURE_2D, textTex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -403,6 +402,9 @@
   wake();
   }
 
-  mount({ page: 'page-about', letters: true, lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span' });
+  // headings and main text of every section
+  mount({ page: 'page-about', lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span, .ab-lead, .ab-fact-v, .ab-do-t' });
+  mount({ page: 'page-ascent', lines: '.ao-head-title, .ao-row-name, .ao-row-compact-name, .ad-heading, .ad-history-title' });
+  mount({ page: 'page-signal', lines: '.nk-title .nk-line, .nk-name, .md-heading, .md-subtitle' });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
 })();

@@ -2999,6 +2999,68 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
 .ln-intro-cap--in { opacity:1; transform:none; }
 .ln-intro-count { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:clamp(.7rem,1vw,.9rem); letter-spacing:.14em; color:#1a1a1a; transition:opacity .8s ease; }
 .ln-intro-count--out { opacity:0; }
+/* ═══════════════ SIGNAL — numbered service columns (materialize/services.js) ═══════════════ */
+@font-face { font-family:'Archivo Wide'; font-style:normal; font-weight:100 900; font-stretch:62% 125%; font-display:swap; src:url(/fonts/archivo-wdth.woff2) format('woff2'); }
+#page-signal .asp-right { background:#E01616; }
+#page-signal .md-wrap { background:#0c0c0c; }   /* the full write-up keeps its dark reading surface */
+#page-signal .mo-inner { padding:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+.nk { --ink:#140c0b; --rule:rgba(20,12,11,.3); position:relative; display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1fr) minmax(0,1fr);
+  min-height:100%; color:var(--ink); border-top:1px dashed var(--rule); }
+.nk::before { content:""; position:absolute; left:2.4rem; top:0; bottom:0; border-left:1px dashed var(--rule); pointer-events:none; }   /* guide */
+.nk-intro { padding:6.2rem 2.2rem 2rem 4rem; }
+.nk-kicker { margin:0 0 1rem; font:500 .95rem/1.3 'Inter',sans-serif; }
+.nk-lede { margin:0; max-width:26ch; font:400 .95rem/1.55 'Inter',sans-serif; color:rgba(20,12,11,.78); }
+.nk-col { padding:6.2rem 2.6rem 5rem; border-left:1px dashed var(--rule); min-width:0; }
+.nk-no { margin:0 0 clamp(3rem,7vh,5.5rem); font:400 1.05rem/1 'Inter',sans-serif; letter-spacing:.02em; }
+.nk-mark { display:block; width:clamp(64px,6.2vw,108px); margin-bottom:2rem; opacity:0; transform:rotate(-140deg) scale(.3); }
+.nk-in .nk-mark { animation:nkSpinIn 1.2s cubic-bezier(.16,1,.3,1) .12s both; }
+@keyframes nkSpinIn { from { opacity:0; transform:rotate(-140deg) scale(.3); } 40% { opacity:1; } to { opacity:1; transform:none; } }
+.nk-icon { display:block; width:100%; height:auto; color:var(--ink); transform:rotate(calc(var(--spin,0deg) * var(--dir,1))); transition:transform .12s linear; }
+.nk-icon--ccw { --dir:-1; }
+.nk-title { margin:0 0 clamp(2.4rem,5vh,3.6rem); font-family:'Archivo Wide','Inter',sans-serif; font-weight:900; font-stretch:125%;
+  font-size:clamp(1.9rem,3.3vw,3.5rem); line-height:.84; letter-spacing:-.025em; text-transform:uppercase; }
+.nk-line { display:block; overflow:hidden; padding-bottom:.05em; }
+.nk-line > span { display:block; transform:translateY(108%); transition:transform .95s cubic-bezier(.16,1,.3,1); }
+.nk-line + .nk-line > span { transition-delay:.08s; }
+.nk-in .nk-line > span { transform:none; transition-delay:.2s; }
+.nk-in .nk-line + .nk-line > span { transition-delay:.3s; }
+.nk:not(.nk-in) .nk-line > span { transition:none; }
+.nk-list { list-style:none; margin:0; padding:0; }
+.nk-row { position:relative; opacity:0; transform:translateY(14px); transition:opacity .55s ease, transform .8s cubic-bezier(.16,1,.3,1); }
+.nk-in .nk-row { opacity:1; transform:none; transition-delay:calc(.35s + var(--d,0ms)); }
+.nk:not(.nk-in) .nk-row { transition:none; }
+.nk-row button { display:grid; grid-template-columns:1.7rem 3.4rem minmax(0,1fr); grid-template-rows:auto auto; align-items:baseline; column-gap:0;
+  width:100%; padding:1.05rem 0 1rem; background:none; border:0; text-align:left; color:var(--ink); font:400 clamp(1rem,1.3vw,1.3rem)/1.25 'Inter',sans-serif; }
+.nk-dot { grid-row:1; align-self:center; width:7px; height:7px; border-radius:50%; background:rgba(20,12,11,.38); transition:background .25s, transform .25s; }
+.nk-num { grid-row:1; letter-spacing:.01em; }
+.nk-name { grid-row:1; transition:transform .35s cubic-bezier(.16,1,.3,1); }
+.nk-tag { grid-column:3; grid-row:2; margin-top:.3rem; font-size:.8rem; line-height:1.4; color:rgba(20,12,11,.62); transition:transform .35s cubic-bezier(.16,1,.3,1); }
+.nk-rule { position:absolute; left:0; right:0; bottom:0; height:0; border-bottom:1px dashed var(--rule); transform:scaleX(0); transform-origin:left center;
+  transition:transform .9s cubic-bezier(.65,0,.35,1); }
+.nk-in .nk-rule { transform:scaleX(1); transition-delay:calc(.3s + var(--d,0ms)); }
+.nk:not(.nk-in) .nk-rule { transition:none; }
+.nk-row button:hover .nk-dot, .nk-row button:focus-visible .nk-dot, .nk-row.mo-active .nk-dot { background:var(--ink); transform:scale(1.3); }
+.nk-row button:hover .nk-name, .nk-row button:hover .nk-tag, .nk-row button:focus-visible .nk-name { transform:translateX(8px); }
+.nk-row button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.nk-row.mo-active .nk-name { font-weight:600; }
+/* with the detail panel open the overview narrows to one column */
+.mat-outer.mat-open .nk { grid-template-columns:1fr; }
+.mat-outer.mat-open .nk-intro { display:none; }
+.mat-outer.mat-open .nk-col { padding:3rem 1.8rem 2rem; border-left:0; border-bottom:1px dashed var(--rule); }
+.mat-outer.mat-open .nk::before { display:none; }
+@media (max-width:1100px) and (min-width:769px) {
+  .nk { grid-template-columns:1fr 1fr; }
+  .nk-intro { grid-column:1 / -1; padding:4rem 2rem 0 4rem; }
+  .nk-col { padding-top:3.5rem; }
+}
+@media (max-width:768px) {
+  .nk { grid-template-columns:1fr; }
+  .nk::before { display:none; }
+  .nk-intro { padding:2.6rem 1.4rem .5rem; }
+  .nk-col { padding:2.6rem 1.4rem 3rem; border-left:0; border-top:1px dashed var(--rule); }
+  .nk-no { margin-bottom:2rem; }
+  .nk-title { font-size:clamp(2rem,10vw,2.8rem); }
+}
 /* ═══════════════ TYPE & SPACING SYSTEM ═══════════════
    One scale for the whole site. Labels are readable (never under ~11px),
    body copy has one size and rhythm, stacked headings never touch, and
@@ -3513,12 +3575,25 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
         <!-- Overview panel -->
         <div class="mo-wrap">
           <div class="mo-inner">
-            <div class="mo-head">
-              <div class="mo-head-eyebrow">03 SIGNALS</div>
-              <p class="mo-head-intro">Product case studies, interface observations, and design concepts.</p>
+            <div class="nk" id="nkRoot">
+              <div class="nk-intro">
+                <p class="nk-kicker">003 — Signals</p>
+                <p class="nk-lede">Product case studies, interface observations, and design concepts. Pick any line to open the full record.</p>
+              </div>
+              <section class="nk-col" aria-labelledby="nkCasesTitle">
+                <p class="nk-no">001</p>
+                <span class="nk-mark"><svg class="nk-icon nk-icon--cw" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><path transform="rotate(0 50 50)" d="M50 46 C47 33 46 20 50 6 C62 9 70 17 73 27 C66 37 58 43 50 46Z"/><path transform="rotate(72 50 50)" d="M50 46 C47 33 46 20 50 6 C62 9 70 17 73 27 C66 37 58 43 50 46Z"/><path transform="rotate(144 50 50)" d="M50 46 C47 33 46 20 50 6 C62 9 70 17 73 27 C66 37 58 43 50 46Z"/><path transform="rotate(216 50 50)" d="M50 46 C47 33 46 20 50 6 C62 9 70 17 73 27 C66 37 58 43 50 46Z"/><path transform="rotate(288 50 50)" d="M50 46 C47 33 46 20 50 6 C62 9 70 17 73 27 C66 37 58 43 50 46Z"/></g></svg></span>
+                <h2 class="nk-title" id="nkCasesTitle"><span class="nk-line"><span>Case</span></span><span class="nk-line"><span>Studies</span></span></h2>
+                <ol class="nk-list" id="nkCases"></ol>
+              </section>
+              <section class="nk-col" aria-labelledby="nkNotesTitle">
+                <p class="nk-no">002</p>
+                <span class="nk-mark"><svg class="nk-icon nk-icon--ccw" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="43" y="4" width="14" height="46" rx="2" transform="rotate(0 50 50)"/><rect x="43" y="4" width="14" height="46" rx="2" transform="rotate(60 50 50)"/><rect x="43" y="4" width="14" height="46" rx="2" transform="rotate(120 50 50)"/><rect x="43" y="4" width="14" height="46" rx="2" transform="rotate(180 50 50)"/><rect x="43" y="4" width="14" height="46" rx="2" transform="rotate(240 50 50)"/><rect x="43" y="4" width="14" height="46" rx="2" transform="rotate(300 50 50)"/><circle cx="50" cy="50" r="12"/></g></svg></span>
+                <h2 class="nk-title" id="nkNotesTitle"><span class="nk-line"><span>Observ</span></span><span class="nk-line"><span>—ations</span></span></h2>
+                <ol class="nk-list" id="nkNotes"></ol>
+              </section>
             </div>
-            <div class="mo-main-divider"></div>
-            <nav class="static-work-links" aria-label="Case study pages"><a href="/work/growx/">GrowX</a><a href="/work/loopx/">LoopX</a><a href="/work/consumer-flows/">Consumer User Flows</a><a href="/work/performance-motivation/">Performance Powered Motivation System</a><a href="/work/trust/">TRUST</a><a href="/work/statement-analyzer/">Statement Analyzer</a><a href="/work/hitha-agritech/">Hitha AgriTech</a><a href="/observations/">All observations and concepts</a></nav><div class="mo-list" id="moList"></div>
+            <nav class="static-work-links sr-only" aria-label="Case study pages"><a href="/work/growx/">GrowX</a><a href="/work/loopx/">LoopX</a><a href="/work/consumer-flows/">Consumer User Flows</a><a href="/work/performance-motivation/">Performance Powered Motivation System</a><a href="/work/trust/">TRUST</a><a href="/work/statement-analyzer/">Statement Analyzer</a><a href="/work/hitha-agritech/">Hitha AgriTech</a><a href="/observations/">All observations and concepts</a></nav>
           </div>
         </div>
         <!-- Detail panel -->
@@ -4076,6 +4151,7 @@ document.querySelectorAll('.ln-row').forEach(function(row){
         setTimeout(function(){ row.classList.add('ao-in'); }, 300 + i * 130);
       });
     } else if (pageEl.id === 'page-signal') {
+      if (window.nkReveal) window.nkReveal();
       /* ── SIGNAL: same 2-state system ── */
       var mOuter  = pageEl.querySelector('#matOuter');
       var moRows  = pageEl.querySelectorAll('.mo-row');
@@ -5433,6 +5509,7 @@ function renderFragments_UNUSED() {
 
 </script>
 <script defer src="/landing/intro.js"></script>
+<script defer src="/materialize/services.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 

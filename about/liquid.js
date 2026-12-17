@@ -26,14 +26,19 @@
   var coarse = mm('(pointer: coarse)');
   var DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
 
-  // one instance per page: { page, lines (selector inside the panel), letters (About's opening) }
+  // one canvas over the whole (single, long) page: { lines, overlay: [[panel, open class, lines]] }
   function mount(cfg) {
-  var page = document.getElementById(cfg.page);
-  if (!page) return;
-  var scroller = page.querySelector('.asp-right');
-  var root = scroller;
-  if (!scroller) return;
+  var page = document.documentElement;
+  var root = document.body;
   var LINES = cfg.lines;
+  // while a detail is open full screen, only its lines are drawn
+  function scope() {
+    for (var i = 0; i < cfg.overlay.length; i++) {
+      var o = cfg.overlay[i], host = document.getElementById(o[0]);
+      if (host && host.classList.contains(o[1])) return { el: host.querySelector(o[2]), sel: o[3] };
+    }
+    return { el: root, sel: LINES };
+  }
   var DEPTH = [2.1, 2.7, 1.75, 2.4];          // per-line depth, as in the original
 
   var cv = document.createElement('canvas');
@@ -165,9 +170,7 @@
   }
 
   function resize() {
-    var w = scroller.offsetWidth, h = scroller.offsetHeight;
-    cv.style.left = scroller.offsetLeft + 'px';
-    cv.style.top = scroller.offsetTop + 'px';
+    var w = document.documentElement.clientWidth, h = window.innerHeight;
     cv.style.width = w + 'px';
     cv.style.height = h + 'px';
     var nw = Math.max(2, Math.round(w * DPR)), nh = Math.max(2, Math.round(h * DPR));
@@ -205,7 +208,7 @@
     ptr.ty = e.clientY / window.innerHeight * 2 - 1;
     dirty(1200);
   }, { passive: true });
-  page.addEventListener('scroll', function () { dirty(1400); }, { passive: true, capture: true });   // any panel; masks keep sliding after the scroll stops
+  document.addEventListener('scroll', function () { dirty(1400); }, { passive: true, capture: true });   // page or any panel; masks keep sliding after the scroll stops
   window.addEventListener('resize', function () { resize(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty(400); });
   new MutationObserver(function () { dirty(1600); }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'], characterData: true, childList: true });
@@ -251,6 +254,13 @@
   /* ───────── paint the text where the browser put it ───────── */
   var range = document.createRange();
   var view = { t: 0, b: 0 };
+  // canvas only takes the keyword widths: pick the nearest one
+  var STR = [[50, 'ultra-condensed'], [62.5, 'extra-condensed'], [75, 'condensed'], [87.5, 'semi-condensed'], [100, 'normal'], [112.5, 'semi-expanded'], [125, 'expanded'], [150, 'extra-expanded'], [200, 'ultra-expanded']];
+  function stretchOf(cs) {
+    var v = parseFloat(cs.fontStretch) || 100, best = STR[4];
+    STR.forEach(function (s) { if (Math.abs(s[0] - v) < Math.abs(best[0] - v)) best = s; });
+    return best[1];
+  }
   function fontOf(cs) { return cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; }
   function caseOf(cs, s) { return cs.textTransform === 'uppercase' ? s.toUpperCase() : cs.textTransform === 'lowercase' ? s.toLowerCase() : s; }
 
@@ -260,7 +270,7 @@
     var cs = getComputedStyle(el);
     if (cs.visibility === 'hidden') return null;
     var o = 1, box = null;
-    for (var n = el; n && n !== scroller; n = n.parentElement) {
+    for (var n = el; n && n !== root; n = n.parentElement) {
       var c = n === el ? cs : getComputedStyle(n);
       o *= parseFloat(c.opacity);
       if (!(o > 0.004)) return null;
@@ -296,6 +306,7 @@
         lastP = n.parentElement;
         cs = getComputedStyle(lastP);
         ctx.font = fontOf(cs);
+        if ('fontStretch' in ctx) ctx.fontStretch = stretchOf(cs);
         if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
         ctx.fillStyle = cs.color;
         var m = ctx.measureText('H');
@@ -318,8 +329,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.setTransform(DPR, 0, 0, DPR, -cr.left * DPR, -cr.top * DPR);   // draw in page (client) coordinates
-    var alpha = parseFloat(getComputedStyle(scroller).opacity);
-    if (alpha > 0.001) [].forEach.call(root.querySelectorAll(LINES), function (el, i) { paintLine(el, i, alpha); });
+    var sc = scope();
+    if (sc.el) [].forEach.call(sc.el.querySelectorAll(sc.sel), function (el, i) { paintLine(el, i, 1); });
     gl.bindTexture(gl.TEXTURE_2D, textTex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -371,7 +382,7 @@
 
   /* ───────── run only while the About page is on screen ───────── */
   var running = false, needsPaint = true, mounted = false;
-  function shown() { return (page.classList.contains('sp-active') || page.classList.contains('sp-exit')) && !document.hidden; }
+  function shown() { return !document.hidden; }
   function loop(t) {
     if (!shown()) {
       running = false; last = 0;
@@ -385,13 +396,12 @@
   function wake() {
     if (!mounted) {
       mounted = true;
-      page.appendChild(cv);
+      document.body.appendChild(cv);
       page.classList.add('lq-on');
       resize();
     }
     if (!running && shown()) { running = true; needsPaint = true; dirty(1500); resize(); shock(); requestAnimationFrame(loop); }
   }
-  new MutationObserver(wake).observe(page, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', wake);
 
   cv.addEventListener('webglcontextlost', function (e) {
@@ -402,9 +412,12 @@
   wake();
   }
 
-  // headings and main text of every section
-  mount({ page: 'page-about', lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span, .ab-lead, .ab-fact-v, .ab-do-t' });
-  mount({ page: 'page-ascent', lines: '.ao-head-title, .ao-row-name, .ao-row-compact-name, .ad-heading, .ad-history-title' });
-  mount({ page: 'page-signal', lines: '.nk-title .nk-line, .nk-name, .md-heading, .md-subtitle' });
-  mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
+  // headings and main text of every section, and of the detail that is open
+  mount({
+    lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span, .ab-lead, .ab-fact-v, .ab-do-t, .xp-slot, .wk-name .rl-i, .cn-headline, .cn-val',
+    overlay: [
+      ['matOuter', 'mat-open', '.md-wrap', '.md-heading, .md-subtitle'],
+      ['ascentOuter', 'ascent-open', '.ad-wrap', '.ad-heading, .ad-history-title']
+    ]
+  });
 })();

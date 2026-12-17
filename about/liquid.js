@@ -415,7 +415,7 @@
 
   // headings and main text of every section
   mount({ page: 'page-about', lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span, .ab-lead, .ab-fact-v, .ab-do-t' });
-  mount({ page: 'page-ascent', lines: '.ao-head-title, .ao-row-name, .ao-row-compact-name, .ad-heading, .ad-history-title' });
+  mount({ page: 'page-ascent', lines: '.xp-slot', open: ['ascentOuter', 'ascent-open', '.ad-heading, .ad-history-title'] });
   mount({ page: 'page-signal', lines: '.wk-name .rl-i', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
 })();

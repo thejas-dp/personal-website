@@ -2989,16 +2989,6 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
 }
 .seo-faq{margin-top:3rem;padding-top:1.5rem;border-top:1px solid rgba(128,128,128,.3);font-size:.8rem;line-height:1.5;opacity:.7;max-width:60ch}.seo-faq h2{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .75rem;font-weight:600}.seo-faq dt{font-weight:600;margin-top:.6rem}.seo-faq dd{margin:0}.seo-faq a{color:inherit;text-decoration:underline}
 
-/* ── landing arrival animation (landing/intro.js) ── */
-.ln-intro { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
-.ln-intro-wall { position:absolute; inset:0; transform-style:preserve-3d; will-change:transform; }
-.ln-intro-line { position:absolute; left:0; white-space:nowrap; will-change:transform; backface-visibility:hidden; }
-.ln-intro-line span { display:inline-block; }
-.ln-intro-on .ln-main-text { visibility:hidden; }
-.ln-intro-cap { opacity:0; transform:translateY(60%); transition:opacity .6s ease, transform 1.1s cubic-bezier(.16,1,.3,1) !important; }
-.ln-intro-cap--in { opacity:1; transform:none; }
-.ln-intro-count { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:clamp(.7rem,1vw,.9rem); letter-spacing:.14em; color:#1a1a1a; transition:opacity .8s ease; }
-.ln-intro-count--out { opacity:0; }
 /* ═══════════════ SIGNAL — numbered service columns (materialize/services.js) ═══════════════ */
 @font-face { font-family:'Archivo Wide'; font-style:normal; font-weight:100 900; font-stretch:62% 125%; font-display:swap; src:url(/fonts/archivo-wdth.woff2) format('woff2'); }
 #page-signal .asp-right { background:#E01616; }
@@ -5550,7 +5540,6 @@ function renderFragments_UNUSED() {
 
 
 </script>
-<script defer src="/landing/intro.js"></script>
 <script defer src="/materialize/services.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>

@@ -3186,6 +3186,15 @@ html.ab-scene-text #abRoot .ab-ch,
 html.ab-scene-text #abRoot .ab-stmt .ab-l > span,
 html.ab-scene-text #abRoot .ab-mail .ab-l > span { -webkit-text-fill-color:transparent; }
 html.ab-scene-text #abRoot .ab-l > span::selection { -webkit-text-fill-color:#0b0b0b; }
+/* ── HOME: no photo, heavy words that fill the red (size set by home/fit.js) ── */
+.ln-bg-img { display:none; }
+.ln-rows .ln-main-text { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:var(--ln-stretch,100%);
+  font-size:var(--ln-size,clamp(3.2rem,min(15vw,20vh),16rem)); line-height:.8; letter-spacing:-.035em; }
+.ln-row--active .ln-main-text { font-weight:900; }
+.ln-rows { padding:.2rem 0 0; }
+.ln-row-inner { gap:clamp(.6rem,1.4vw,1.6rem); }
+.ln-num { font-size:clamp(.8rem,1.05vw,1.05rem); align-self:flex-start; margin-top:.9em; }
+@media (max-width:768px) { .ln-rows .ln-main-text { font-size:var(--ln-size,clamp(2.2rem,12vw,5rem)); } }
 /* ═══════════════ TYPE & SPACING SYSTEM ═══════════════
    One scale for the whole site. Labels are readable (never under ~11px),
    body copy has one size and rhythm, stacked headings never touch, and
@@ -3365,9 +3374,6 @@ html.ab-scene-text #abRoot .ab-l > span::selection { -webkit-text-fill-color:#0b
       </div>
     </div>
 
-    <div class="ln-bg-img">
-      <picture><source srcset="images/hero-768.webp 768w, images/hero-1536.webp 1536w" type="image/webp" sizes="100vw"/><img src="images/hero-1536.webp" alt="" width="1536" height="1024" fetchpriority="high"/></picture>
-    </div>
 
   </section>
 
@@ -5608,6 +5614,7 @@ function renderFragments_UNUSED() {
 
 </script>
 <script defer src="/materialize/services.js"></script>
+<script defer src="/home/fit.js"></script>
 <script defer src="/about/approach.js"></script>
 <script src="/about/liquid.js" defer></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>

@@ -3088,6 +3088,21 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
   .sp-bar nav a sup { display:none; }
   .sp-bar a, .sp-bar button { font-size:.7rem; letter-spacing:.1em; }
 }
+
+/* ═══════════════ HOME HERO — staggered words (from the mockup) ═══════════════ */
+.ln-row { border-top:0; }
+.ln-label-col { display:none; }
+.ln-row-inner { display:flex; align-items:center; gap:clamp(.9rem,2.2vw,2.4rem); padding:0 1.4rem; }
+.ln-text-col, .ln-num-col { flex:none; }
+.ln-main-text { font-size:clamp(3.2rem,min(17vw,21vh),17rem); }
+.ln-num { font-family:'Inter',sans-serif; font-weight:600; font-size:clamp(.7rem,.9vw,.9rem); line-height:1; letter-spacing:.04em; color:#1a1a1a; }
+.ln-row:hover .ln-num { font-weight:600; }
+.ln-rows .ln-row:nth-of-type(even) .ln-row-inner { justify-content:flex-end; }
+.ln-rows .ln-row:nth-of-type(even) .ln-num-col { order:-1; }
+@media (max-width:768px) {
+  .ln-row-inner { gap:.6rem; padding:0 1rem; }
+  .ln-main-text { font-size:clamp(2.4rem,13.6vw,5rem); }
+}
 /* ═══════════════ TYPE & SPACING SYSTEM ═══════════════
    One scale for the whole site. Labels are readable (never under ~11px),
    body copy has one size and rhythm, stacked headings never touch, and
@@ -3215,8 +3230,8 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
             <span class="ln-label">who i am</span>
             <span class="ln-back">(←)</span>
           </div>
-          <div class="ln-text-col"><span class="ln-main-text">IDENTITY</span></div>
-          <div class="ln-num-col"><span class="ln-num">(01)</span></div>
+          <div class="ln-text-col"><span class="ln-main-text">ABOUT</span></div>
+          <div class="ln-num-col"><span class="ln-num">01</span></div>
         </div>
       </a>
 
@@ -3226,8 +3241,8 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
             <span class="ln-label">my journey</span>
             <span class="ln-back">(←)</span>
           </div>
-          <div class="ln-text-col"><span class="ln-main-text">ASCENT</span></div>
-          <div class="ln-num-col"><span class="ln-num">(02)</span></div>
+          <div class="ln-text-col"><span class="ln-main-text">EXPERIENCES</span></div>
+          <div class="ln-num-col"><span class="ln-num">02</span></div>
         </div>
       </a>
 
@@ -3237,8 +3252,8 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
             <span class="ln-label">my work</span>
             <span class="ln-back">(←)</span>
           </div>
-          <div class="ln-text-col"><span class="ln-main-text">SIGNAL</span></div>
-          <div class="ln-num-col"><span class="ln-num">(03)</span></div>
+          <div class="ln-text-col"><span class="ln-main-text">WORK</span></div>
+          <div class="ln-num-col"><span class="ln-num">03</span></div>
         </div>
       </a>
 
@@ -3248,8 +3263,8 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
             <span class="ln-label">let's connect</span>
             <span class="ln-back">(←)</span>
           </div>
-          <div class="ln-text-col"><span class="ln-main-text">CONNECT</span></div>
-          <div class="ln-num-col"><span class="ln-num">(04)</span></div>
+          <div class="ln-text-col"><span class="ln-main-text">CONTACT</span></div>
+          <div class="ln-num-col"><span class="ln-num">04</span></div>
         </div>
       </a>
 
@@ -3604,7 +3619,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <div class="mo-inner">
             <div class="nk" id="nkRoot">
               <div class="nk-intro">
-                <p class="nk-kicker">003 — Signals</p>
+                <p class="nk-kicker">03 — Work</p>
                 <p class="nk-lede">Product case studies, interface observations, and design concepts. Pick any line to open the full record.</p>
               </div>
               <section class="nk-col" aria-labelledby="nkCasesTitle">
@@ -5678,7 +5693,7 @@ function renderFragments_UNUSED() {
 
  /* slim top bar on every section page (replaces the left sidebar) */
  (function(){
-   const items=[['page-about','01','Identity'],['page-ascent','02','Ascent'],['page-signal','03','Signal'],['page-contact','04','Connect']];
+   const items=[['page-about','01','About'],['page-ascent','02','Experiences'],['page-signal','03','Work'],['page-contact','04','Contact']];
    document.querySelectorAll('.spage').forEach(function(pg){
      const bar=document.createElement('header');
      bar.className='sp-bar';

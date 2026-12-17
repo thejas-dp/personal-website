@@ -94,7 +94,7 @@
       }
       wall.appendChild(line);
       var dist = home ? 0 : (k < 0 ? -k : k - info.length + 1);
-      lines.push({ el: line, spans: spans, home: home, dist: dist, period: period, base: info[0].x - HOME_COPY * period,
+      lines.push({ el: line, spans: spans, home: home, dist: dist, period: period, base: (home ? src.x : info[0].x) - HOME_COPY * period,
         // whole periods only, so every row lands looking exactly like its start
         travel: home ? 1 : 2 + (dist % 3), start: 0.03 + 0.02 * dist });
     }

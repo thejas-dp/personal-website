@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   ABOUT — liquid glowing text
+   ABOUT + CONTACT — liquid glowing text
 
    A port of how niceunderground.xyz/about renders its statements:
    1. the HTML text stays in the page (selectable, read by screen
@@ -21,16 +21,19 @@
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var page = document.getElementById('page-about');
-  var root = document.getElementById('abRoot');
-  if (!page || !root) return;
-  var scroller = root.closest('.asp-right');
   var mm = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
   var reduce = mm('(prefers-reduced-motion: reduce)');
   var coarse = mm('(pointer: coarse)');
   var DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 1.5);
 
-  var LINES = '.ab-stmt .ab-l > span, .ab-mail .ab-l > span';
+  // one instance per page: { page, lines (selector inside the panel), letters (About's opening) }
+  function mount(cfg) {
+  var page = document.getElementById(cfg.page);
+  if (!page) return;
+  var scroller = page.querySelector('.asp-right');
+  var root = scroller;
+  if (!scroller) return;
+  var LINES = cfg.lines;
   var DEPTH = [2.1, 2.7, 1.75, 2.4];          // per-line depth, as in the original
 
   var cv = document.createElement('canvas');
@@ -52,12 +55,12 @@
     ' float l=res.x/res.y;vec2 c=(v-.5)*vec2(l,1.);float d=max(length(c),1e-4);vec2 f=c/d;' +
     ' float pp=pull*d*exp(-6.*d*d);' +                                   // pinch toward the centre
     ' float g=(d-wave)/.11;float y=g*exp(-g*g)*waveAmp;' +                // expanding ring
-    ' float b=length(v-.5)*2.;float A=smoothstep(stir*-.25+.42,1.35,b);' + // only toward the edges
+    ' float b=length(v-.5)*2.;float A=smoothstep(stir*-.2+.6,1.6,b);' + // only toward the edges
     ' float th=atan(c.y,c.x);' +
     ' float T=(sin(th*7.+phase*.35)*sin(b*12.-phase*.6)*.5+sin(th*3.-phase*.21+b*5.)*.35)*(stir*.8+1.)+1.;' + // flowing ripple
     ' vec2 cm=c-mouse;float w=exp(-5.*dot(cm,cm));' +
-    ' float C=A*A*(edge+stir*.13)*T*(w*stir*1.6+1.)*min(l,1.);' +
-    ' vec2 M=cm*exp(-9.*dot(cm,cm))*(stir*.22+.05);' +                     // bulge under the pointer
+    ' float C=A*A*(edge+stir*.05)*T*(w*stir*1.6+1.)*min(l,1.);' +
+    ' vec2 M=cm*exp(-9.*dot(cm,cm))*(stir*.12+.03);' +                     // bulge under the pointer
     ' vec2 E=(f*(y-pp-C)-M)/vec2(l,1.);' +
     ' vec4 D=texture2D(t,clamp(v+E,0.,1.));vec4 I=texture2D(t,clamp(v+E*1.12,0.,1.));vec4 H=texture2D(t,clamp(v+E*1.24,0.,1.));' +
     ' gl_FragColor=vec4(D.r,I.g,H.b,I.a);}';
@@ -81,7 +84,7 @@
     'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}' +
     'void main(){' +
     ' vec4 base=texture2D(L,v);' +
-    ' float m=smoothstep(.15,.5,abs(v.y-.5))*tilt;base=mix(base,texture2D(S,v),smoothstep(0.,.6,m));' +
+    ' float m=smoothstep(.32,.5,abs(v.y-.5))*tilt;base=mix(base,texture2D(S,v),smoothstep(0.,.6,m));' +
     ' vec3 bl=strength*(.44*texture2D(b0,v).rgb+.52*texture2D(b1,v).rgb+.6*texture2D(b2,v).rgb+.68*texture2D(b3,v).rgb+.76*texture2D(b4,v).rgb);' +
     ' vec3 lw=vec3(.2126,.7152,.0722);' +
     ' vec3 rgb=base.rgb+bl;float a=max(base.a,clamp(dot(bl,lw),0.,1.));' +
@@ -183,7 +186,7 @@
 
   /* ───────── state ───────── */
   var lens = { pull: 0, wave: 0, waveAmp: 0, edge: 0.1, stir: 0, phase: 0, mx: 0, my: 0 };
-  var EDGE = 0.1;
+  var EDGE = 0.025;                                         // softer than the original: our text runs close to the edges
   var ptr = { impulse: 0, x: 0, y: 0, lx: 0, ly: 0, lt: 0, tx: 0, ty: 0, px: 0, py: 0 };
   var dirtyUntil = 0, shocking = false;
   function dirty(ms) { dirtyUntil = Math.max(dirtyUntil, performance.now() + (ms || 0)); }
@@ -205,7 +208,7 @@
   scroller.addEventListener('scroll', function () { dirty(1400); }, { passive: true });   // masks keep sliding after the scroll stops
   window.addEventListener('resize', function () { resize(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty(400); });
-  new MutationObserver(function () { dirty(1600); }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(function () { dirty(1600); }).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'], characterData: true, childList: true });
   root.addEventListener('pointerover', function () { dirty(300); });
 
   /* tiny tween runner for the arrival shock wave */
@@ -226,9 +229,9 @@
     tween('pull', 0, 0.09, t0, 0.55, 'in2');                 // inhale
     tween('pull', 0.09, 0, t0 + 0.55, 0.25, 'expo');         // release
     tween('wave', 0, 1.5, t0 + 0.55, 2.6, 'out2');           // ring travels out
-    tween('waveAmp', 0.11, 0, t0 + 0.55, 2.6, 'in2');
-    tween('edge', 0, 0.22, t0 + 0.7, 0.8, 'out2');           // edges swell, then settle
-    tween('edge', 0.22, EDGE, t0 + 1.5, 2.2, 'inOut2');
+    tween('waveAmp', 0.06, 0, t0 + 0.55, 2.6, 'in2');
+    tween('edge', 0, 0.08, t0 + 0.7, 0.8, 'out2');           // edges swell, then settle
+    tween('edge', 0.08, EDGE, t0 + 1.5, 2.2, 'inOut2');
   }
   function runTweens(now) {
     if (!tweens.length) { shocking = false; return; }
@@ -280,7 +283,7 @@
   }
 
   function paintLetters(alpha) {
-    var S = window.abScene;
+    var S = cfg.letters && window.abScene;
     if (!S || !S.letters.length) return;
     var sr = S.stage.getBoundingClientRect();
     if (sr.bottom < clip.t || sr.top > clip.b) return;
@@ -362,7 +365,7 @@
       pass(P.blur, b, { dir: [0, 1 / b.h], r: rad }, { t: a.t });
       src = b;
     }
-    pass(P.comp, null, { seed: seed, tilt: 1, strength: 0.68 }, {
+    pass(P.comp, null, { seed: seed, tilt: coarse ? 0 : 0.7, strength: 0.68 }, {
       L: RT.lens.t, S: RT.sB.t, b0: RT.mv[0].t, b1: RT.mv[1].t, b2: RT.mv[2].t, b3: RT.mv[3].t, b4: RT.mv[4].t
     });
   }
@@ -384,25 +387,22 @@
     if (!mounted) {
       mounted = true;
       page.appendChild(cv);
-      document.documentElement.classList.add('ab-scene-text');
+      page.classList.add('lq-on');
       resize();
     }
-    if (!running && shown()) { running = true; needsPaint = true; dirty(1500); requestAnimationFrame(loop); }
+    if (!running && shown()) { running = true; needsPaint = true; dirty(1500); resize(); shock(); requestAnimationFrame(loop); }
   }
   new MutationObserver(wake).observe(page, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', wake);
 
   cv.addEventListener('webglcontextlost', function (e) {
     e.preventDefault();
-    document.documentElement.classList.remove('ab-scene-text');   // fall back to the plain text
+    page.classList.remove('lq-on');                           // fall back to the plain text
     running = false;
-    page.classList.add('ab-gl-lost');
   });
-
-  var enter = window.aboutEnter;
-  window.aboutEnter = function () {
-    if (enter) enter.apply(this, arguments);
-    wake(); shock(); dirty(2000);
-  };
   wake();
+  }
+
+  mount({ page: 'page-about', letters: true, lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span' });
+  mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
 })();

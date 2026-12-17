@@ -3182,10 +3182,12 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
 /* ── liquid glowing text (about/liquid.js): the HTML text stays for selection and
    screen readers, a WebGL canvas over the panel draws it with lens, bloom and grain ── */
 .ab-gl { position:absolute; z-index:5; pointer-events:none; }
-html.ab-scene-text #abRoot .ab-ch,
-html.ab-scene-text #abRoot .ab-stmt .ab-l > span,
-html.ab-scene-text #abRoot .ab-mail .ab-l > span { -webkit-text-fill-color:transparent; }
-html.ab-scene-text #abRoot .ab-l > span::selection { -webkit-text-fill-color:#0b0b0b; }
+.lq-on #abRoot .ab-ch,
+.lq-on #abRoot .ab-stmt .ab-l > span,
+.lq-on #abRoot .ab-mail .ab-l > span,
+#page-contact.lq-on .cn-headline,
+#page-contact.lq-on .cn-val { -webkit-text-fill-color:transparent; }
+.lq-on #abRoot .ab-l > span::selection, #page-contact.lq-on .cn-headline::selection, #page-contact.lq-on .cn-val::selection { -webkit-text-fill-color:#0b0b0b; }
 /* ── HOME: no photo, heavy words that fill the red (size set by home/fit.js) ── */
 .ln-bg-img { display:none; }
 .ln-rows .ln-main-text { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:var(--ln-stretch,100%);

@@ -10,9 +10,7 @@
   'use strict';
   var root = document.getElementById('abRoot');
   if (!root) return;
-  // the page itself scrolls now (flow/flow.js); before that the panel did
-  var flow = document.documentElement.classList.contains('flow');
-  var scroller = flow ? null : root.closest('.asp-right');
+  var scroller = root.closest('.asp-right');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var blocks = [].slice.call(root.querySelectorAll('[data-reveal]'));
   var io = null;
@@ -28,11 +26,9 @@
   }
 
   window.aboutEnter = function () {
-    if (flow) return;
     scroller.scrollTop = 0;
     requestAnimationFrame(arm);
   };
   var page = document.getElementById('page-about');
-  if (flow) arm();
-  else if (page && page.classList.contains('sp-active')) window.aboutEnter();
+  if (page && page.classList.contains('sp-active')) window.aboutEnter();
 })();

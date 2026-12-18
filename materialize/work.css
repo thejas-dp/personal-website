@@ -25,24 +25,26 @@
 .kw { display:grid; grid-template-columns:minmax(13rem,26%) minmax(0,1fr); color:#fff; }
 .kw-side { position:sticky; top:0; align-self:start; display:flex; flex-direction:column; justify-content:center; gap:1.4rem; padding:0 1.4rem; }
 .kw-kicker { margin:0; font:700 .8rem/1 'Barlow Condensed',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#140c0b; }
-.kw-pick { display:flex; flex-direction:column; align-items:flex-start; gap:1.3rem; }
-/* each option says what it does: the shown list reads "Now showing",
-   the other reads "Switch to →" and sits in outline until hovered */
-.kw-pick button { display:flex; flex-direction:column; align-items:flex-start; gap:.45rem; background:none; border:0; padding:0; cursor:pointer; text-align:left; color:#fff; }
-.kw-cap { display:flex; align-items:center; gap:.45rem; font:700 .74rem/1 'Barlow Condensed',sans-serif; letter-spacing:.18em; text-transform:uppercase; color:#140c0b; }
-.kw-cap::before { content:''; width:.5rem; height:.5rem; border-radius:50%; background:#fff; }
-.kw-pick button[aria-pressed="true"] .kw-cap::after { content:'Now showing'; }
-.kw-pick button[aria-pressed="false"] .kw-cap::before { display:none; }
-.kw-pick button[aria-pressed="false"] .kw-cap::after { content:'Switch to \2192'; display:inline-block; transition:transform .3s; }
-.kw-pick button[aria-pressed="false"]:hover .kw-cap::after { transform:translateX(.35rem); }
-.kw-lab { display:flex; align-items:flex-start; gap:.4rem;
+/* the switch, as CRL's library does it ("Wheel, List"): two words on one
+   line, the other list at half strength; an underline draws in under it
+   on hover, and sweeps under it once when the page opens */
+.kw-pick { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.55em; row-gap:.3rem;
   font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase; letter-spacing:-.03em;
-  font-size:clamp(1.4rem,2.3vw,2.3rem); line-height:.95; transition:color .25s; }
-.kw-lab sup { font:700 .75rem/1 'Barlow Condensed',sans-serif; letter-spacing:.08em; margin-top:.15em; color:#fff; -webkit-text-stroke:0; }
-.kw-pick button[aria-pressed="true"] { cursor:default; }
-.kw-pick button[aria-pressed="false"] .kw-lab { color:transparent; -webkit-text-stroke:1.5px #fff; }
-.kw-pick button[aria-pressed="false"]:hover .kw-lab { color:#fff; }
-.kw-pick button:focus-visible { outline:2px solid #fff; outline-offset:6px; }
+  font-size:clamp(1.4rem,2.2vw,2.2rem); line-height:1; }
+.kw-pick button { display:inline-flex; align-items:baseline; background:none; border:0; padding:0 0 .14em; cursor:pointer; font:inherit; letter-spacing:inherit; text-transform:inherit; color:#fff;
+  opacity:.5; transition:opacity .3s; }
+.kw-pick button[aria-pressed="true"] { opacity:1; cursor:default; }
+.kw-pick button:hover { opacity:1; }
+.kw-pick sup { font:700 .42em/1 'Barlow Condensed',sans-serif; letter-spacing:.06em; margin:0 .05em 0 .2em; align-self:flex-start; }
+.kw-u { position:relative; white-space:nowrap; }
+.kw-u::after { content:''; position:absolute; left:0; right:0; bottom:-.12em; height:.09em; min-height:2px; background:currentColor;
+  transform:scaleX(0); transform-origin:right; transition:transform .45s cubic-bezier(.65,0,.35,1); }
+.kw-pick button[aria-pressed="false"]:hover .kw-u::after, .kw-pick button[aria-pressed="false"]:focus-visible .kw-u::after { transform:scaleX(1); transform-origin:left; }
+.kw-cue .kw-pick button[aria-pressed="false"] .kw-u::after { animation:kwCue 1.6s cubic-bezier(.65,0,.35,1) .9s 1 both; }
+.kw-cue .kw-pick button[aria-pressed="false"]:hover .kw-u::after { animation:none; }
+@keyframes kwCue { 0% { transform:scaleX(0); transform-origin:left; } 45% { transform:scaleX(1); transform-origin:left; }
+  55% { transform:scaleX(1); transform-origin:right; } 100% { transform:scaleX(0); transform-origin:right; } }
+.kw-pick button:focus-visible { outline:none; opacity:1; }
 .kw-hint { margin:0; max-width:18rem; font:400 .9rem/1.5 'Inter',sans-serif; color:rgba(255,255,255,.85); }
 .kw-list { list-style:none; margin:0; padding:45vh 1.4rem 50vh 0; display:flex; flex-direction:column; gap:clamp(5rem,16vh,10rem);
   transition:opacity .35s ease; }
@@ -60,14 +62,10 @@
 @media (max-width:900px) {
   .kw { grid-template-columns:1fr; }
   .kw-side { position:sticky; top:0; z-index:2; padding:1rem 1.2rem .9rem; background:#E01616; gap:.7rem; }
-  .kw-pick { flex-direction:row; gap:1.8rem; }
-  .kw-cap { font-size:.66rem; }
-  .kw-lab { font-size:1.15rem; white-space:nowrap; }
-  .kw-pick button[aria-pressed="false"] .kw-lab { -webkit-text-stroke-width:1px; }
-  .kw-list { gap:clamp(3.5rem,10vh,6rem); }
+  .kw-pick { font-size:clamp(.8rem,3.6vw,1.2rem); flex-wrap:nowrap; }
   .kw-hint { display:none; }
   .kw-list { padding:30vh 1.2rem 45vh; }
   .kw-n { display:none; }
   .kw-t { font-size:calc(clamp(2rem,10.5vw,3.6rem) * var(--fit,1)); }
 }
-@media (prefers-reduced-motion: reduce) { .kw-i { filter:none; opacity:1; } .kw-list { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .kw-cue .kw-pick button .kw-u::after { animation:none; } .kw-i { filter:none; opacity:1; } .kw-list { transition:none; } }

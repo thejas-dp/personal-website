@@ -28,8 +28,8 @@
     '<div class="kw-side">' +
       '<p class="kw-kicker">03 — Work</p>' +
       '<div class="kw-pick" role="group" aria-label="Choose a list">' +
-        '<button type="button" data-l="project" aria-pressed="true"><span class="kw-cap" aria-hidden="true"></span><span class="kw-lab">Case studies<sup>' + pad(LISTS.project.length) + '</sup></span></button>' +
-        '<button type="button" data-l="fragment" aria-pressed="false"><span class="kw-cap" aria-hidden="true"></span><span class="kw-lab">Observations<sup>' + pad(LISTS.fragment.length) + '</sup></span></button>' +
+        '<button type="button" data-l="project" aria-pressed="true"><span class="kw-u">Case studies</span><sup>(' + pad(LISTS.project.length) + ')</sup>,</button>' +
+        '<button type="button" data-l="fragment" aria-pressed="false"><span class="kw-u">Observations</span><sup>(' + pad(LISTS.fragment.length) + ')</sup></button>' +
       '</div>' +
       '<p class="kw-hint">Scroll through the list. Pick a title to open it.</p>' +
     '</div>' +
@@ -121,7 +121,10 @@
   holder.addEventListener('scroll', function () { if (goal === null) req(); }, { passive: true });
   window.addEventListener('resize', function () { plain(); req(); });
   new MutationObserver(function () {
-    if (document.getElementById('page-signal').classList.contains('sp-active')) requestAnimationFrame(update);
+    if (!document.getElementById('page-signal').classList.contains('sp-active')) return;
+    requestAnimationFrame(update);
+    // once, on arrival: the underline sweeps under the other list, to show it can be chosen
+    sec.classList.remove('kw-cue'); void sec.offsetWidth; sec.classList.add('kw-cue');
   }).observe(document.getElementById('page-signal'), { attributes: true, attributeFilter: ['class'] });
   [].forEach.call(document.querySelectorAll('#page-signal .md-back'), function (b) { b.textContent = '\u00d7 Close'; });
   fill();

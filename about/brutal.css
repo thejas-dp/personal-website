@@ -198,3 +198,48 @@
   #page-ascent .xp-top span:last-child { display:none; }
 }
 @media (max-width:768px) { .sp-bar nav a:first-child { border-left:0; } }
+
+/* ═════════ NO RULES, NO BLACK BARS ═════════
+   Keep the heavy wide type and the grid; separate things with space,
+   not with black lines or black fills. */
+:root { --bx-w:0px; }
+/* top bar: current page and hover are white text, not a black block */
+.sp-bar a[aria-current="page"], .spage .sp-bar [aria-current], .sp-bar a:hover, .sp-bar button:hover, .sp-bar a:focus-visible, .sp-bar button:focus-visible
+  { background:transparent !important; color:#fff !important; }
+.sp-bar a[aria-current="page"] { text-decoration:underline !important; text-decoration-thickness:3px !important; text-underline-offset:.4em !important; }
+/* About */
+#abRoot .bx-tag { background:none; color:var(--bx); padding:0 1.4rem; margin-bottom:1.2rem; }
+#abRoot .ab-block { padding-top:clamp(2.5rem,6vh,4rem); }
+#abRoot .bx-open { padding-top:clamp(2rem,5vh,3rem) !important; }
+.bx-mast { padding-top:1rem; }
+.bx-n { background:none; color:var(--bx); padding:0; font-size:.9rem; }
+#abRoot .ab-do-n { background:none; color:var(--bx); }
+.bx-path th { background:none; color:var(--bx); }
+#abRoot .bx-connect { background:none; }
+#abRoot .bx-connect .bx-tag { background:none; color:var(--bx); }
+#abRoot .bx-connect .ab-mail:hover, #abRoot .bx-connect .ab-mail:focus-visible { background:none; color:var(--bx); }
+/* Experiences */
+#page-ascent .xp-top { padding-top:1.4rem; }
+#page-ascent .xp-top span:first-child { background:none; color:var(--bx); }
+#page-ascent .xp-card { padding-left:0; }
+#page-ascent .xp-open { background:none; border:0; padding:0; color:#fff; }
+#page-ascent .xp-open:hover, #page-ascent .xp-open:focus-visible { background:none; color:var(--bx); }
+#page-ascent .xp-foot { padding:0 1.4rem 1.4rem; align-items:flex-end; }
+#page-ascent .xp-rail { height:2px; max-width:28rem; margin-bottom:.8rem; background:rgba(20,12,11,.25); }
+#page-ascent .xp-rail b { background:#fff; }
+#page-ascent .xp-count { background:none; padding:0; }
+#page-ascent .xp-count small { color:var(--bx); }
+/* Work */
+#page-signal .wk-kicker { margin:0; padding:0; background:none; color:var(--bx); }
+#page-signal .wk-group { background:none; color:var(--bx); padding:1.6rem 1.4rem .6rem; }
+#page-signal .wk-r { border-bottom:0; }
+#page-signal .wk-r.on, #page-signal .wk-r:focus-visible { background:none; color:#fff; }
+/* Contact */
+#page-contact .cn-label { background:none; color:var(--bx) !important; }
+#page-contact .cn-row:hover, #page-contact .cn-row:focus-visible { background:none; }
+#page-contact .cn-row:hover .cn-val, #page-contact .cn-row:hover .cn-arr { color:var(--bx) !important; }
+/* detail panels */
+.ad-topbar, .md-topbar { background:none !important; }
+.ad-topbar-label, .md-topbar-label { color:var(--bx) !important; }
+.ad-back, .md-back { color:#fff !important; border:0 !important; padding:.45rem 0 !important; }
+.ad-back:hover, .md-back:hover { background:none !important; color:var(--bx) !important; }

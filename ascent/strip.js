@@ -40,7 +40,7 @@
             }).join('') +
           '</div>' +
         '</div>' +
-        '<div class="xp-foot"><i class="xp-rail" aria-hidden="true"><b></b></i><p class="xp-count" aria-live="polite"><span class="xp-cur">00</span><small>/ ' + pad(N) + '</small></p></div>' +
+        '<div class="xp-foot"><p class="xp-count" aria-live="polite"><span class="xp-cur">00</span><small>/ ' + pad(N) + '</small></p></div>' +
       '</div>';
     holder.insertBefore(sec, holder.firstChild);
     var pin = sec.querySelector('.xp-pin');
@@ -48,7 +48,6 @@
     var slots = [].slice.call(track.children);
     var cards = [].slice.call(sec.querySelectorAll('.xp-card'));
     var cur = sec.querySelector('.xp-cur');
-    var rail = sec.querySelector('.xp-rail');
     var offs = [];
     function measure() {
       var H = holder.clientHeight;
@@ -70,7 +69,6 @@
         var e = f < 0.22 ? 0 : f > 0.78 ? 1 : (function (t) { return t * t * (3 - 2 * t); })((f - 0.22) / 0.56);   // rests on each one
         var x = i >= N ? offs[N] : offs[i] + (offs[i + 1] - offs[i]) * e;
         track.style.transform = 'translate3d(' + (-x).toFixed(1) + 'px,0,0)';
-        rail.style.setProperty('--p', (pos / N).toFixed(4));
         var a = Math.round(i + e);
         if (a !== active) {
           active = a;

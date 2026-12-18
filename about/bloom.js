@@ -76,7 +76,7 @@
   function build(t) {
     tris.length = 0;
     cylinder(0.045, -1.75, 0.02, 0.62);
-    var se = ease(t * 1.3);
+    var se = ease(t * 1.15);
     for (var k = 0; k < SEPAL.k; k++)
       petal(SEPAL.off + k * 2 * Math.PI / SEPAL.k, SEPAL.L, SEPAL.W, lerp(SEPAL.a0, SEPAL.a1, se), lerp(SEPAL.b0, SEPAL.b1, se), 0.25, SEPAL.tone, 0.05, -0.02);
     if (t > 0.35) dome(0.13 + 0.03 * t, 0.02, 0.55);
@@ -133,13 +133,15 @@
   var target = 0, shown = -1, spin = 0.4, last = 0, running = false;
   function frame(now) {
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-    if (!reduce) spin += dt * 0.35;
-    shown = shown < 0 ? target : shown + (target - shown) * Math.min(1, dt * 6);
+    if (!reduce) spin += dt * 0.22;
+    if (shown < 0) shown = target;
+    else { var gap = target - shown, step = Math.min(Math.abs(gap), Math.max(0.012, Math.abs(gap) * 0.9) * dt * 0.6); shown += gap > 0 ? step : -step; }
     render(shown, spin);
     if (running) requestAnimationFrame(frame);
   }
   window.auBloom = function (t, visible) {
     target = clamp(t);
+    if (reduce) shown = target;
     if (visible && !running) { running = true; last = 0; requestAnimationFrame(frame); }
     else if (!visible) running = false;
     if (reduce && !running) render(target, spin);

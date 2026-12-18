@@ -159,12 +159,14 @@
 @media (prefers-reduced-motion: reduce) { .au-band-track { animation:none; } }
 
 /* the dithered bud → flower, centred in the panel between the number and the word */
-.au-bloom { position:absolute; left:50%; top:50%; width:min(64vh,38vw); height:min(64vh,38vw); transform:translate(-50%,-60%);
+.au-bloom { position:absolute; left:50%; top:50%; width:min(84vh,52vw); height:min(84vh,52vw); transform:translate(-50%,-50%);
   image-rendering:pixelated; image-rendering:crisp-edges; pointer-events:none; z-index:0; }
 .au-proc-label, .au-proc-head, .au-proc-foot { position:relative; z-index:1; }
 .au-proc-label { position:relative; }
-@media (max-width:767px) { .au-bloom { width:min(62vw,40vh); height:min(62vw,40vh); top:26%; transform:translate(-50%,-50%); } }
+@media (max-width:767px) { .au-bloom { width:min(86vw,48vh); height:min(86vw,48vh); top:26%; transform:translate(-50%,-50%); } }
 
 /* "Founding member" leads the background, in the heavy wide type */
 .au-role { display:block; margin-bottom:.35em; font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%;
   text-transform:uppercase; letter-spacing:-.035em; font-size:1.05em; line-height:1; color:#fff; }
+/* the process closes the page; the quick answers sit a little below it */
+#page-about .au-proc + .seo-faq { padding-top:clamp(3rem,8vh,5rem) !important; }

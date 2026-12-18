@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   ABOUT — process (after kodeimmersive.com, "Our services")
+   ABOUT — process (after kodeimmersive.com, "Our services"), five stages
    Their Services component: a tall section with a full-screen panel
    pinned inside it; the scroll through it picks the stage
    (floor(progress × stages)). On each stage the digit after "00" rolls
@@ -20,13 +20,15 @@
       i: ['Enterprise discovery with banks and NBFCs', 'Problem statements', 'Opportunity sizing', 'Roadmaps and priorities'] },
     { t: 'Design', d: ['I', 'find where product, data and workflow touch', 'design the system, not the feature', 'and prototype it before it is built'],
       i: ['User flows and prototypes', 'Interfaces through to what ships', 'Agent behaviour and workflows', 'System logic'] },
-    { t: 'Ship', d: ['I', 'release small', 'watch what people do', 'and improve it'],
-      i: ['Launch plans', 'Experiments', 'Enterprise rollout', 'Product analytics'] },
-    { t: 'Grow', d: ['I', 'judge the work by revenue and activation', 'not by output', 'and care what it changed, not whose idea it was'],
-      i: ['Revenue and activation goals', 'Growth experiments', 'Customer feedback loops', 'Founding-team decisions with the CEO and CTO'] }
+    { t: 'Build', d: ['I', 'build it with engineering', 'release small', 'and get it live with real customers'],
+      i: ['Specs, built with the CTO', 'Small, frequent releases', 'Launch plans', 'Enterprise rollout'] },
+    { t: 'Measure', d: ['I', 'watch what people do', 'judge it by revenue and activation, not by output', 'and learn what to change'],
+      i: ['Revenue and activation goals', 'Product analytics', 'Customer feedback loops', 'Experiments'] },
+    { t: 'Grow', d: ['I', 'take what works to more customers', 'grow it with the sales team', 'and care what it changed, not whose idea it was'],
+      i: ['Growth experiments', 'Activation and adoption', 'Enterprise deals with the CEO', 'What to build next, with the CEO and CTO'] }
   ];
   var N = STAGES.length;
-  var PER = 1.15;                              // screens of scroll per stage
+  var PER = 1.6;                               // screens of scroll per stage
 
   var pin = sec.querySelector('.au-proc-pin');
   var roll = sec.querySelector('.au-proc-roll');
@@ -70,8 +72,9 @@
     show(Math.min(Math.floor(p * N), N - 1));
     var vis = y > -h * 0.35 && y < run + h * 0.5;
     sec.classList.toggle('au-proc-in', vis);
-    // the bud opens over the stages and is a full flower by the last one
-    if (window.auBloom) window.auBloom((p - 0.04) / 0.74, vis && page.classList.contains('sp-active'));
+    // a closed bud through the first stage; it opens over the rest and is a
+    // full flower on the last one
+    if (window.auBloom) window.auBloom((p - 1 / N) / (1 - 1.6 / N), vis && page.classList.contains('sp-active'));
   }
   var page = document.getElementById('page-about');
   var ticking = false;

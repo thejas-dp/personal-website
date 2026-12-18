@@ -54,14 +54,95 @@
       '<span class="dx-next-k">' + (label || ('Next ' + K.one.toLowerCase())) + ' \u2014 ' + pad(j + 1) + ' / ' + pad(d.length) + '</span>' +
       '<span class="dx-next-t">' + esc(K.name(d[j])) + '<i aria-hidden="true">\u2192</i></span></button>';
   }
+  // ── the write-up as an editorial page: a hero with the facts, then numbered
+  // chapters (one per label in the text), with a contents list pinned beside them
+  function words(el) { return (el.textContent || '').trim().split(/\s+/).length; }
+  function reflowMat(c) {
+    var K = KIND[M.kind], item = K.data()[M.idx];
+    var flat = [];
+    [].slice.call(c.children).forEach(function (n) {
+      if (n.classList.contains('md-section')) [].slice.call(n.children).forEach(function (x) { flat.push(x); });
+      else flat.push(n);
+    });
+    var hero = document.createElement('header');
+    hero.className = 'dx-hero';
+    var logo = document.getElementById('mdGhostText');
+    var kick = flat.filter(function (n) { return n.matches('.md-role, .md-platform-badge'); })[0];
+    var head = flat.filter(function (n) { return n.classList.contains('md-heading'); })[0];
+    var sub = flat.filter(function (n) { return n.classList.contains('md-subtitle'); })[0];
+    var rest = flat.filter(function (n) { return n !== kick && n !== head && n !== sub && !n.classList.contains('md-divider'); });
+    var chs = [], ch = null;
+    rest.forEach(function (n) {
+      if (n.matches('.md-section-label, .md-sec-label')) { ch = { t: n.textContent.trim(), nodes: [] }; chs.push(ch); return; }
+      if (!ch) { ch = { t: M.kind === 'project' ? 'Overview' : 'The observation', nodes: [] }; chs.push(ch); }
+      ch.nodes.push(n);
+    });
+    var min = Math.max(1, Math.round(words(c) / 230));
+    hero.innerHTML =
+      '<div class="dx-hero-top"><p class="dx-hero-k">' + K.one + ' ' + pad(M.idx + 1) + '</p><div class="dx-hero-logo">' + (logo ? logo.innerHTML : '') + '</div></div>' +
+      '<div class="dx-hero-t"></div>' +
+      '<div class="dx-hero-foot"><dl class="dx-facts">' +
+        (kick ? '<div><dt>' + (M.kind === 'project' ? 'Role' : 'Product') + '</dt><dd class="dx-kick"></dd></div>' : '') +
+        '<div><dt>Reading time</dt><dd>' + min + ' min</dd></div>' +
+        (chs.length > 1 ? '<div><dt>Chapters</dt><dd>' + pad(chs.length) + '</dd></div>' : '') + '</dl>' +
+        '<p class="dx-lead">' + esc(M.kind === 'project' ? (sub ? sub.textContent : item.subtitle) : (item.sub || '')) + '</p></div>';
+    if (head) hero.querySelector('.dx-hero-t').appendChild(head);
+    if (kick) { kick.classList.add('dx-kick-in'); hero.querySelector('.dx-kick').appendChild(kick); }
+    var doc = document.createElement('div');
+    doc.className = 'dx-doc' + (chs.length < 2 ? ' dx-doc--one' : '');
+    var toc = document.createElement('nav');
+    toc.className = 'dx-toc';
+    toc.setAttribute('aria-label', 'Chapters');
+    toc.innerHTML = '<p class="dx-toc-k">Contents</p><ol>' + chs.map(function (x, i) {
+      return '<li><button type="button" data-ch="' + i + '"><span>' + pad(i + 1) + '</span>' + esc(x.t) + '</button></li>';
+    }).join('') + '</ol>';
+    var body = document.createElement('div');
+    body.className = 'dx-chs';
+    chs.forEach(function (x, i) {
+      var sec = document.createElement('section');
+      sec.className = 'dx-ch';
+      sec.innerHTML = '<header class="dx-ch-h"><span class="dx-ch-n">' + pad(i + 1) + '</span><h3 class="dx-ch-t">' + esc(x.t) + '</h3></header>';
+      var b = document.createElement('div');
+      b.className = 'dx-ch-b';
+      x.nodes.forEach(function (n) { n.style.marginTop = ''; n.style.marginBottom = ''; b.appendChild(n); });
+      var first = b.querySelector(':scope > .md-body');
+      if (first && i === 0) first.classList.add('dx-first');
+      sec.appendChild(b);
+      body.appendChild(sec);
+    });
+    doc.appendChild(toc);
+    doc.appendChild(body);
+    c.innerHTML = '';
+    c.appendChild(hero);
+    c.appendChild(doc);
+  }
+  function tocSync(c) {
+    var secs = c.querySelectorAll('.dx-ch'), btns = c.querySelectorAll('.dx-toc button');
+    if (!secs.length) return;
+    var line = c.getBoundingClientRect().top + c.clientHeight * 0.35, cur = 0;
+    for (var i = 0; i < secs.length; i++) if (secs[i].getBoundingClientRect().top <= line) cur = i;
+    for (var k = 0; k < btns.length; k++) btns[k].setAttribute('aria-current', k === cur ? 'true' : 'false');
+  }
   function decorateMat() {
     mBar.innerHTML = mBarHTML();
     var c = document.getElementById('mdContent');
     var old = c.querySelector('.dx-next');
     if (old) old.remove();
+    if (!c.querySelector('.dx-doc')) reflowMat(c);
     c.insertAdjacentHTML('beforeend', nextHTML(M.kind, M.idx));
     c.scrollTop = 0;
+    tocSync(c);
   }
+  (function () {
+    var c = document.getElementById('mdContent'), t = false;
+    c.addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(function () { t = false; tocSync(c); }); } }, { passive: true });
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('.dx-toc button');
+      if (!b) return;
+      var sec = c.querySelectorAll('.dx-ch')[+b.dataset.ch];
+      if (sec) c.scrollTo({ top: sec.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 24, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  })();
   function swap(inner, run) {
     if (reduce) { run(); return; }
     inner.classList.add('dx-out');
@@ -142,13 +223,50 @@
   var aKicker = document.createElement('p');
   aKicker.className = 'ad-kicker';
   aContent.insertBefore(aKicker, aContent.firstChild);
+  // the profile as an editorial page: hero, the three facts, then two numbered chapters
+  (function () {
+    var hero = document.createElement('header');
+    hero.className = 'dx-hero';
+    hero.innerHTML = '<div class="dx-hero-top"></div><div class="dx-hero-t"></div>';
+    var top = hero.firstChild;
+    top.appendChild(aKicker);
+    var logo = document.createElement('div');
+    logo.className = 'dx-hero-logo';
+    top.appendChild(logo);
+    hero.querySelector('.dx-hero-t').appendChild(document.getElementById('adHeading'));
+    var foot = document.createElement('div');
+    foot.className = 'dx-hero-foot';
+    var meta = aContent.querySelector('.ad-meta-cols');
+    foot.appendChild(meta);
+    foot.appendChild(document.getElementById('adDesc'));
+    hero.appendChild(foot);
+    aContent.insertBefore(hero, aContent.firstChild);
+    var labels = [].slice.call(aContent.querySelectorAll(':scope > .ad-section-label'));
+    var doc = document.createElement('div');
+    doc.className = 'dx-chs dx-chs--full';
+    labels.forEach(function (lab, i) {
+      var block = lab.nextElementSibling;
+      var sec = document.createElement('section');
+      sec.className = 'dx-ch';
+      sec.innerHTML = '<header class="dx-ch-h"><span class="dx-ch-n">' + pad(i + 1) + '</span><h3 class="dx-ch-t">' + esc(title(lab.textContent.trim())) + '</h3></header>';
+      var b = document.createElement('div');
+      b.className = 'dx-ch-b';
+      b.appendChild(block);
+      sec.appendChild(b);
+      doc.appendChild(sec);
+      lab.remove();
+    });
+    aContent.insertBefore(doc, hero.nextSibling);
+  })();
   function decorateAsc() {
     var n = JOBS.length, j = JOBS[A.idx];
     aBar.innerHTML = '<p class="dx-where"><small>Experience</small><span class="dx-roll"><span>' + pad(A.idx + 1) + '</span></span><small>/ ' + pad(n) + '</small></p>' +
       '<div class="dx-ctl">' + JOBS.map(function (job, i) {
         return (i ? '<i aria-hidden="true">,</i>' : '') + '<button type="button" data-i="' + i + '" aria-current="' + (i === A.idx) + '"><b>' + esc(title(job.name)) + '</b></button>';
       }).join('') + '<button type="button" class="dx-close" data-a="close" aria-label="Close"><b>Close \u00d7</b></button></div>';
-    aKicker.textContent = title(j.name) + ' \u00b7 ' + j.period;
+    aKicker.textContent = 'Experience ' + pad(A.idx + 1) + ' \u00b7 ' + title(j.name);
+    var lg = asc.querySelector('.ad-logo-ghost'), hl = aContent.querySelector('.dx-hero-logo');
+    if (lg && hl) hl.innerHTML = lg.innerHTML;
     var old = aContent.querySelector('.dx-next');
     if (old) old.remove();
     var k = (A.idx + 1) % n;

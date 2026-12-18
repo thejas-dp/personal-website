@@ -1,0 +1,12 @@
+/* page transition, see site/pixel.js */
+.pt-canvas { position:fixed; inset:0; width:100%; height:100%; z-index:9000; pointer-events:none; visibility:hidden; }
+.pt-canvas.on { visibility:visible; pointer-events:auto; }
+.pt-canvas.named { view-transition-name:pt-squares; }
+html.pt-now *, html.pt-now *::before, html.pt-now *::after { transition:none !important; }
+::view-transition-group(root) { animation-duration:3.2s; }
+::view-transition-old(root) { animation:3.2s linear both ptHold; }
+::view-transition-new(root) { clip-path:var(--pt-clip, path('M0 0')); animation:3.2s linear both ptHold; }
+::view-transition-group(pt-squares) { animation-duration:3.2s; }
+::view-transition-old(pt-squares) { display:none; }
+::view-transition-new(pt-squares) { animation:3.2s linear both ptHold; }
+@keyframes ptHold { 0%, to { opacity:1; } }

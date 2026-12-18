@@ -164,3 +164,7 @@
 .au-proc-label, .au-proc-head, .au-proc-foot { position:relative; z-index:1; }
 .au-proc-label { position:relative; }
 @media (max-width:767px) { .au-bloom { width:min(62vw,40vh); height:min(62vw,40vh); top:26%; transform:translate(-50%,-50%); } }
+
+/* "Founding member" leads the background, in the heavy wide type */
+.au-role { display:block; margin-bottom:.35em; font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%;
+  text-transform:uppercase; letter-spacing:-.035em; font-size:1.05em; line-height:1; color:#fff; }

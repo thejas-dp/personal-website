@@ -417,7 +417,7 @@
   }
 
   // headings and main text of every section
-  mount({ page: 'page-about', lines: '.au-stmt .au-l > span, .au-mail .au-l > span, .au-num-v' });
+  mount({ page: 'page-about', lines: '.au-stmt .au-l > span, .au-num-v' });
   mount({ page: 'page-ascent', lines: '.xp-slot', open: ['ascentOuter', 'ascent-open', '.ad-heading, .ad-history-title'] });
   mount({ page: 'page-signal', lines: '.kw-t:not(.kw-plain)', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });

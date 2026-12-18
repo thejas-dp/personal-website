@@ -30,7 +30,7 @@
             jobs.map(function (j, i) { return '<button type="button" class="xp-slot xp-t" data-i="' + i + '"><span class="xp-t-name">' + esc(j.name) + '</span><sup>' + pad(i + 1) + '</sup></button>'; }).join('') +
           '</div>' +
           '<div class="xp-info">' +
-            '<div class="xp-card on" data-c="0"><p class="xp-role">' + N + ' companies, almost 4 years</p><p class="xp-meta">AI · Fintech · Growth · Design</p>' +
+            '<div class="xp-card on" data-c="0"><p class="xp-role">' + N + ' companies, 4 years</p><p class="xp-meta">AI · Fintech · Growth · Design</p>' +
               '<p class="xp-desc">From design intern to founding member. Keep scrolling to move through each role, or open one for the full record.</p></div>' +
             jobs.map(function (j, i) {
               return '<div class="xp-card" data-c="' + (i + 1) + '"><p class="xp-role">' + esc(j.role) + '</p>' +

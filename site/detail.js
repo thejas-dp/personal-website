@@ -87,6 +87,14 @@
         (chs.length > 1 ? '<div><dt>Chapters</dt><dd>' + pad(chs.length) + '</dd></div>' : '') + '</dl>' +
         '<p class="dx-lead">' + esc(M.kind === 'project' ? (sub ? sub.textContent : item.subtitle) : (item.sub || '')) + '</p></div>';
     if (head) hero.querySelector('.dx-hero-t').appendChild(head);
+    // the entry's own picture, full width under the opening, unless the write-up already shows it
+    var pic = item.img && ![].some.call(c.querySelectorAll('img'), function (im) { return (im.getAttribute('src') || '') === item.img; });
+    if (pic) {
+      var fig = document.createElement('figure');
+      fig.className = 'dx-hero-pic';
+      fig.innerHTML = '<img src="' + esc(item.img) + '" alt="" decoding="async">';
+      hero.appendChild(fig);
+    }
     if (kick) { kick.classList.add('dx-kick-in'); hero.querySelector('.dx-kick').appendChild(kick); }
     var doc = document.createElement('div');
     doc.className = 'dx-doc' + (chs.length < 2 ? ' dx-doc--one' : '');

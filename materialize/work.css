@@ -69,3 +69,10 @@
   .kw-t { font-size:calc(clamp(2rem,10.5vw,3.6rem) * var(--fit,1)); }
 }
 @media (prefers-reduced-motion: reduce) { .kw-cue .kw-pick button .kw-u::after { animation:none; } .kw-i { filter:none; opacity:1; } .kw-list { transition:none; } }
+
+/* the list you are on stands out: larger, full white, underlined;
+   the other is smaller and faint until hovered */
+.kw-pick button { font-size:.72em; opacity:.4; transition:opacity .3s, font-size .45s cubic-bezier(.2,.7,.2,1); }
+.kw-pick button[aria-pressed="true"] { font-size:1.25em; opacity:1; }
+.kw-pick button[aria-pressed="true"] .kw-u::after { transform:scaleX(1); transform-origin:left; height:.07em; min-height:3px; }
+.kw-pick button[aria-pressed="false"]:hover { opacity:1; }

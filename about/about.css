@@ -159,9 +159,11 @@
 @media (prefers-reduced-motion: reduce) { .au-band-track { animation:none; } }
 
 /* the dithered bud → flower, centred in the panel between the number and the word */
-.au-bloom { position:absolute; left:50%; top:50%; width:min(84vh,52vw); height:min(84vh,52vw); transform:translate(-50%,-50%);
-  image-rendering:pixelated; image-rendering:crisp-edges; pointer-events:none; z-index:0; }
-.au-proc-label, .au-proc-head, .au-proc-foot { position:relative; z-index:1; }
+.au-bloom { position:absolute; left:50%; top:50%; width:min(104vh,66vw); height:min(104vh,66vw); transform:translate(-50%,-50%);
+  image-rendering:pixelated; image-rendering:crisp-edges; pointer-events:none; z-index:2; }
+.au-proc-label, .au-proc-head { position:relative; z-index:1; }
+/* the flower sits in front of the big number and word; the text under the line stays on top of it */
+.au-proc-foot { position:relative; z-index:3; }
 .au-proc-label { position:relative; }
 @media (max-width:767px) { .au-bloom { width:min(86vw,48vh); height:min(86vw,48vh); top:26%; transform:translate(-50%,-50%); } }
 

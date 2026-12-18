@@ -52,6 +52,6 @@
   transform:translateY(100%); }
 .spage.sp-active .sn-dock { transform:none; }
 .spage.sp-exit .sn-dock { transform:translateY(100%); }
-@media (max-width:768px) { .spage .sn-dock { left:0; padding:.8rem 1.2rem .9rem; } .sn-dock nav { justify-content:flex-start; } }
+@media (max-width:768px) { .spage .sn-dock { left:0; padding:1.6rem 1.2rem .9rem; background:linear-gradient(to top,#E01616 55%,rgba(224,22,22,0)) !important; } .sn-dock nav { justify-content:flex-start; } }
 /* a full screen record has its own controls in that corner: the list steps aside */
 .spage:has(#matOuter.mat-open) .sn-dock, .spage:has(#ascentOuter.ascent-open) .sn-dock { transform:translateY(100%); pointer-events:none; }

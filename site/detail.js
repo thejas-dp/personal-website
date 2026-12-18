@@ -315,6 +315,12 @@
     if (page === 'page-signal' && mat.classList.contains('mat-open') && !mIndex.classList.contains('on')) { openMat(M.kind, M.idx + d); e.preventDefault(); }
     else if (page === 'page-ascent' && asc.classList.contains('ascent-open')) { openAsc(A.idx + d); e.preventDefault(); }
   }, true);
+  // frames that must never scroll (see the end of site/detail.css)
+  function pinFrame(el) {
+    if (!el) return;
+    el.addEventListener('scroll', function () { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } });
+  }
+  [].forEach.call(document.querySelectorAll('.spage, .spage .asp-layout, #page-ascent .xp-pin, #ascentOuter, #matOuter, #ascentOuter .ad-wrap, #matOuter .md-wrap'), pinFrame);
   // closing the panel also closes the index
   new MutationObserver(function () { if (!mat.classList.contains('mat-open')) showIndex(false); })
     .observe(mat, { attributes: true, attributeFilter: ['class'] });

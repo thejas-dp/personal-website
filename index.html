@@ -3482,6 +3482,8 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <h2 class="au-stmt"><span class="au-l" style="--col:0;--t:0"><span>I turn</span></span><span class="au-l" style="--col:5;--t:1"><span>messy AI</span></span><span class="au-l" style="--col:2;--t:2"><span>into products</span></span><span class="au-l" style="--col:0;--t:3"><span>people pay for.</span></span></h2>
         </section>
 
+        <div class="au-band" aria-hidden="true"><div class="au-band-track"><div><span>Product</span><i>—</i><span>Growth</span><i>—</i><span>Design</span><i>—</i><span>AI systems</span><i>—</i><span>Strategy</span><i>—</i><span>Launch</span><i>—</i></div><div><span>Product</span><i>—</i><span>Growth</span><i>—</i><span>Design</span><i>—</i><span>AI systems</span><i>—</i><span>Strategy</span><i>—</i><span>Launch</span><i>—</i></div></div></div>
+
         <section class="au-sec" data-reveal>
           <p class="au-label"><span>02</span>Background</p>
           <div class="au-body">
@@ -3495,29 +3497,25 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
             </div>
           </div>
         </section>
-        <section class="au-sec" data-reveal>
-          <p class="au-label"><span>03</span>How I work</p>
-          <div class="au-body">
-          <ol class="au-rows">
-            <li style="--t:0"><span class="au-n">01</span><h3 class="au-t">Problem first</h3><p class="au-d">If it can't be said in one line, it isn't clear yet.</p></li>
-            <li style="--t:1"><span class="au-n">02</span><h3 class="au-t">Systems, not features</h3><p class="au-d">Find where product, data and workflow touch, and design for that.</p></li>
-            <li style="--t:2"><span class="au-n">03</span><h3 class="au-t">Ship, then learn</h3><p class="au-d">Release small, watch what people do, improve it.</p></li>
-            <li style="--t:3"><span class="au-n">04</span><h3 class="au-t">Outcome over ego</h3><p class="au-d">What it changes matters more than whose idea it was.</p></li>
-          </ol>
+        <section class="au-proc" id="auProc" aria-label="Process">
+          <div class="au-proc-pin">
+            <p class="au-label au-proc-label"><span>03</span>Process</p>
+            <canvas class="au-bloom" id="auBloom" aria-hidden="true"></canvas>
+            <div class="au-proc-head">
+              <p class="au-proc-num" aria-hidden="true"><span>00</span><span class="au-proc-roll"></span></p>
+              <h3 class="au-proc-title"></h3>
+            </div>
+            <div class="au-proc-foot">
+              <p class="au-proc-desc"></p>
+              <ul class="au-proc-items"></ul>
+              <div class="au-proc-btns"><button type="button" data-d="-1">Prev</button><span aria-hidden="true">/</span><button type="button" data-d="1">Next</button></div>
+            </div>
           </div>
+          <noscript><p>Frame, design, ship, grow.</p></noscript>
         </section>
+
         <section class="au-sec" data-reveal>
-          <p class="au-label"><span>04</span>What I do</p>
-          <div class="au-body">
-          <ol class="au-rows">
-            <li style="--t:0"><span class="au-n">A</span><h3 class="au-t">Product &amp; growth</h3><p class="au-d">Roadmaps, experiments and launches judged by revenue and activation, not by output.</p></li>
-            <li style="--t:1"><span class="au-n">B</span><h3 class="au-t">Product design</h3><p class="au-d">I started as a designer: flows, prototypes and interfaces through to what ships.</p></li>
-            <li style="--t:2"><span class="au-n">C</span><h3 class="au-t">AI systems</h3><p class="au-d">Agent behaviour, workflows and system logic, taken from idea to enterprise rollout.</p></li>
-          </ol>
-          </div>
-        </section>
-        <section class="au-sec" data-reveal>
-          <p class="au-label"><span>05</span>Path</p>
+          <p class="au-label"><span>04</span>Path</p>
           <div class="au-body">
           <ol class="au-rows au-rows--path">
             <li style="--t:0"><span class="au-n">2022 — 26</span><h3 class="au-t">Niti AI</h3><p class="au-d">UX design intern → Founding product designer → Founding member, product &amp; growth</p></li>
@@ -3528,7 +3526,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           </div>
         </section>
         <section class="au-sec au-sec--end" data-reveal>
-          <p class="au-label"><span>06</span>Write to me</p>
+          <p class="au-label"><span>05</span>Write to me</p>
           <div class="au-body">
             <a class="au-mail" href="#page-contact"><span class="au-l" style="--col:0;--t:0"><span>poonthotathilthejas@gmail.com</span></span><span class="au-mail-go" aria-hidden="true">Contact →</span></a>
           </div>
@@ -5675,7 +5673,7 @@ function renderFragments_UNUSED() {
 <script defer src="/materialize/work.js"></script>
 <script defer src="/ascent/strip.js"></script>
 <script defer src="/home/fit.js"></script>
-<script defer src="/about/approach.js"></script>
+<script defer src="/about/approach.js"></script><script defer src="/about/bloom.js"></script><script defer src="/about/process.js"></script>
 <script src="/about/liquid.js" defer></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>

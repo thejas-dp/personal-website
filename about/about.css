@@ -100,3 +100,67 @@
   .au-l > span, [data-reveal] .au-lead, [data-reveal] .au-text, [data-reveal] .au-nums > div, [data-reveal] .au-rows li, [data-reveal] .au-mail-go, [data-reveal] .au-top
     { transform:none !important; opacity:1 !important; transition:none !important; }
 }
+
+/* ── process (after kodeimmersive.com, "Our services"), built by about/process.js ──
+   A tall section with a full-screen panel pinned inside it. Top: the label.
+   Middle: "00" + a rolling digit on the left, the stage word on the right,
+   a thin line drawn under them. Bottom: the "I …" lines, what it involves,
+   and Prev / Next. */
+.au-proc { position:relative; margin-top:clamp(4.5rem,14vh,9rem); }
+.au-proc-pin { position:sticky; top:0; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:clamp(1rem,2vw,2rem);
+  grid-template-rows:auto max(110px,18svh) auto auto 1fr; padding:1.6rem 0 clamp(2.2rem,6vh,4rem); overflow:hidden; }
+.au-proc-label { grid-column:1 / -1; grid-row:1; position:static; }
+.au-proc-head { grid-column:1 / -1; grid-row:3; position:relative; display:flex; justify-content:space-between; align-items:flex-end;
+  padding-bottom:.06em; margin-bottom:clamp(1.4rem,3.5vh,2.4rem);
+  font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:100%; text-transform:uppercase; letter-spacing:-.06em;
+  font-size:clamp(3.4rem,13vw,15rem); line-height:.8; color:#fff; }
+.au-proc-head::after { content:''; position:absolute; left:0; right:0; bottom:-.08em; height:1px; background:var(--dark);
+  transform:scaleX(0); transform-origin:left; transition:transform 0s; }
+.au-proc-in .au-proc-head::after { transform:scaleX(1); transition:transform 1.5s cubic-bezier(.4,0,.2,1) .2s; }
+.au-proc-num { display:flex; margin:0; }
+.au-proc-roll { display:grid; overflow:hidden; }
+.au-proc-roll span { grid-area:1 / 1; transition:transform .5s cubic-bezier(0,0,.2,1); }
+.au-proc-title { margin:0; font:inherit; letter-spacing:inherit; line-height:inherit; color:inherit; }
+.au-proc-swap .au-proc-title span { animation:auChar .5s linear var(--d,0s) both; }
+@keyframes auChar { from { opacity:0; } to { opacity:1; } }
+.au-proc-foot { grid-column:1 / -1; grid-row:4; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:inherit; align-items:start;
+  font:500 clamp(.85rem,1vw,1rem)/1.25 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.01em; }
+.au-proc-desc { grid-column:1 / 5; margin:0; color:#fff; }
+.au-proc-items { grid-column:7 / 11; list-style:none; margin:0; padding:0; display:flex; flex-direction:column; row-gap:.5em; color:var(--soft); }
+.au-proc-swap .au-proc-desc { animation:auFade .5s cubic-bezier(.2,.7,.2,1) both; }
+.au-proc-swap .au-proc-items li { animation:auFade .5s cubic-bezier(.2,.7,.2,1) calc(.08s + var(--n,0) * .05s) both; }
+@keyframes auFade { from { opacity:0; transform:translateY(.5em); } to { opacity:1; transform:none; } }
+.au-proc-btns { grid-column:11 / 13; justify-self:end; display:flex; gap:.6em; }
+.au-proc-btns button { background:none; border:0; padding:0; cursor:pointer; font:inherit; text-transform:inherit; letter-spacing:inherit; color:#fff; transition:opacity .2s, color .2s; }
+.au-proc-btns button:hover, .au-proc-btns button:focus-visible { color:var(--dark); outline:none; }
+.au-proc-btns .off { opacity:0; pointer-events:none; }
+.au-proc-btns span { transition:opacity .2s; }
+@media (max-width:767px) {
+  .au-proc-head { flex-direction:column; align-items:flex-start; font-size:clamp(3.6rem,24vw,7rem); padding-top:.2em; margin-bottom:1.4rem; }
+  .au-proc-head::after { top:0; bottom:auto; }
+  .au-proc-foot { grid-template-columns:1fr; row-gap:1.6rem; }
+  .au-proc-desc, .au-proc-items { grid-column:1; }
+  .au-proc-items { font-size:.8rem; }
+  .au-proc-btns { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-proc-swap .au-proc-title span, .au-proc-swap .au-proc-desc, .au-proc-swap .au-proc-items li { animation:none; }
+  .au-proc-roll span, .au-proc-in .au-proc-head::after { transition:none; }
+}
+
+/* ── banner: one band of heavy words running sideways, edge to edge ── */
+.au-band { margin:0 calc(var(--pad) * -1); background:#fff; color:#E01616; overflow:hidden; padding:.12em 0 .02em;
+  font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase; letter-spacing:-.045em;
+  font-size:clamp(2rem,4.6vw,5rem); line-height:1; white-space:nowrap; }
+.au-band-track { display:flex; width:max-content; animation:auBand 32s linear infinite; }
+.au-band-track > div { display:flex; flex:none; }
+.au-band span, .au-band i { padding-right:.32em; font-style:normal; }
+@keyframes auBand { to { transform:translate3d(-50%,0,0); } }
+@media (prefers-reduced-motion: reduce) { .au-band-track { animation:none; } }
+
+/* the dithered bud → flower, centred in the panel between the number and the word */
+.au-bloom { position:absolute; left:50%; top:50%; width:min(64vh,38vw); height:min(64vh,38vw); transform:translate(-50%,-60%);
+  image-rendering:pixelated; image-rendering:crisp-edges; pointer-events:none; z-index:0; }
+.au-proc-label, .au-proc-head, .au-proc-foot { position:relative; z-index:1; }
+.au-proc-label { position:relative; }
+@media (max-width:767px) { .au-bloom { width:min(62vw,40vh); height:min(62vw,40vh); top:26%; transform:translate(-50%,-50%); } }

@@ -28,8 +28,8 @@
     '<div class="kw-side">' +
       '<p class="kw-kicker">03 — Work</p>' +
       '<div class="kw-pick" role="group" aria-label="Choose a list">' +
-        '<button type="button" data-l="project" aria-pressed="true">Case studies<sup>' + pad(LISTS.project.length) + '</sup></button>' +
-        '<button type="button" data-l="fragment" aria-pressed="false">Observations<sup>' + pad(LISTS.fragment.length) + '</sup></button>' +
+        '<button type="button" data-l="project" aria-pressed="true"><span class="kw-cap" aria-hidden="true"></span><span class="kw-lab">Case studies<sup>' + pad(LISTS.project.length) + '</sup></span></button>' +
+        '<button type="button" data-l="fragment" aria-pressed="false"><span class="kw-cap" aria-hidden="true"></span><span class="kw-lab">Observations<sup>' + pad(LISTS.fragment.length) + '</sup></span></button>' +
       '</div>' +
       '<p class="kw-hint">Scroll through the list. Pick a title to open it.</p>' +
     '</div>' +

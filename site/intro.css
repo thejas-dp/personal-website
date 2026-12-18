@@ -1,0 +1,25 @@
+/* ═══════════════════════════════════════════════════════════════════
+   FIRST-LOAD INTRO — three symbols flicker through dozens of shapes in
+   hard, glitchy cuts, lock in one by one, the name decodes under them,
+   then the screen tears away in bands. Built by site/intro.js.
+   ═══════════════════════════════════════════════════════════════════ */
+.ti { position:fixed; inset:0; z-index:200000; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:clamp(1.4rem,4vh,2.6rem); color:#fff; pointer-events:auto; cursor:pointer; }
+.ti-bands { position:absolute; inset:0; display:flex; flex-direction:column; z-index:-1; }
+.ti-bands i { flex:1; background:#140c0b; margin-bottom:-1px; transition:transform .62s cubic-bezier(.7,0,.2,1); transition-delay:var(--d,0s); }
+.ti-row { display:flex; gap:clamp(.5rem,1.6vw,1.6rem); }
+.ti-row canvas { width:min(24vw,30vh); height:min(24vw,30vh); display:block; }
+.ti-name { margin:0; font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase;
+  letter-spacing:-.03em; font-size:clamp(1.1rem,2.6vw,2.2rem); line-height:1; min-height:1em; white-space:pre; }
+.ti-meta { position:absolute; left:clamp(1rem,2.5vw,2.5rem); right:clamp(1rem,2.5vw,2.5rem); bottom:clamp(1rem,3vh,2rem);
+  display:flex; justify-content:space-between; font:700 .72rem/1 'Barlow Condensed',sans-serif; letter-spacing:.24em; text-transform:uppercase;
+  color:rgba(255,255,255,.4); }
+.ti.out .ti-row, .ti.out .ti-name, .ti.out .ti-meta { opacity:0; transition:opacity .12s; }
+.ti.out .ti-bands i:nth-child(odd) { transform:translateX(-101%); }
+.ti.out .ti-bands i:nth-child(even) { transform:translateX(101%); }
+.ti.out { pointer-events:none; }
+.ti.shake .ti-row { transform:translate(var(--sx,0),var(--sy,0)); }
+@media (max-width:767px) {
+  .ti-row canvas { width:27vw; height:27vw; }
+  .ti-name { font-size:1.15rem; }
+}

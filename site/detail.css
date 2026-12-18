@@ -1,0 +1,142 @@
+/* ═══════════════════════════════════════════════════════════════════
+   FULL-SCREEN DETAIL — case studies, observations, experiences
+   Same language as the rest: the heavy wide type for names and numbers,
+   Barlow labels, Inter to read, white on red, space instead of rules.
+   A bar on top says where you are and lets you move: Prev, Next, All,
+   Close (on Experiences, the three companies by name). The write-up ends
+   on a big "Next" that opens the next one. "All" opens an index of every
+   case study and observation. Built by site/detail.js.
+   ═══════════════════════════════════════════════════════════════════ */
+:root { --dx-pad:clamp(1.2rem,3vw,2.8rem); }
+
+/* ── the bar ── */
+#matOuter .md-topbar > :not(.dx-bar), #ascentOuter .ad-topbar > :not(.dx-bar) { display:none !important; }
+#matOuter .md-topbar, #ascentOuter .ad-topbar { padding:0 !important; border:0 !important; background:#E01616 !important; height:auto !important; display:block !important; }
+.dx-bar { display:flex; align-items:baseline; justify-content:space-between; gap:1.2rem; padding:clamp(.9rem,2.2vh,1.3rem) var(--dx-pad) clamp(.7rem,1.8vh,1rem);
+  font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase; letter-spacing:-.03em;
+  font-size:clamp(.9rem,1.15vw,1.2rem); line-height:1; }
+.dx-where { margin:0; display:flex; align-items:baseline; gap:.7em; white-space:nowrap; }
+.dx-where small { font:700 .62em/1 'Barlow Condensed',sans-serif; letter-spacing:.2em; }
+.dx-roll { display:inline-grid; overflow:hidden; height:1.05em; }
+.dx-roll span { grid-area:1 / 1; animation:dxRoll .6s cubic-bezier(.65,0,.15,1) both; }
+@keyframes dxRoll { from { transform:translateY(105%); } to { transform:none; } }
+.dx-ctl { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; column-gap:.4em; row-gap:.2em; }
+.dx-ctl button { background:none; border:0; padding:0; margin:0; font:inherit; letter-spacing:inherit; text-transform:inherit; cursor:pointer;
+  position:relative; opacity:.55; transition:opacity .25s; }
+.dx-ctl button b { font-weight:inherit; position:relative; }
+.dx-ctl button b::after { content:''; position:absolute; left:0; right:0; bottom:-.16em; height:.09em; min-height:2px; background:currentColor;
+  transform:scaleX(0); transform-origin:right; transition:transform .4s cubic-bezier(.65,0,.35,1); }
+.dx-ctl button:hover, .dx-ctl button:focus-visible, .dx-ctl button[aria-current="true"] { opacity:1; outline:none; }
+.dx-ctl button:hover b::after, .dx-ctl button:focus-visible b::after, .dx-ctl button[aria-current="true"] b::after { transform:scaleX(1); transform-origin:left; }
+.dx-ctl sup { font:700 .5em/1 'Barlow Condensed',sans-serif; letter-spacing:.06em; margin-left:.15em; vertical-align:.9em; }
+.dx-ctl i { font-style:normal; margin-left:-.4em; }
+.dx-ctl .dx-close { margin-left:.9em; opacity:1; }
+:is(#page-signal,#page-ascent) .dx-ctl button[aria-current="true"], :is(#page-signal,#page-ascent) .dx-ctl button[aria-current="true"] * { color:#fff !important; cursor:default; }
+
+/* ── content in and out when switching ── */
+#matOuter .md-content, #ascentOuter .ad-content { transition:opacity .28s ease, transform .28s ease; }
+.dx-out #mdContent, .dx-out .ad-content, .dx-out .md-ghost, .dx-out .ad-logo-ghost { opacity:0 !important; transform:translateY(1.2rem); transition:opacity .25s ease, transform .25s ease !important; }
+
+/* ── the write-up ── */
+#matOuter .md-ghost, #ascentOuter .ad-logo-ghost { padding:clamp(1.4rem,4vh,2.6rem) var(--dx-pad) 0 !important; transition:opacity .28s, transform .28s; }
+#matOuter .md-ghost-brand, #ascentOuter .md-ghost-brand { height:clamp(2rem,3.2vw,3rem) !important; }
+#matOuter .md-content, #ascentOuter .ad-content { padding:clamp(1.2rem,3vh,2rem) var(--dx-pad) 0 !important; }
+
+#matOuter .md-role, #matOuter .md-platform-badge { display:block; border:0 !important; padding:0 !important; margin:0 0 1.1rem !important;
+  font:700 .78rem/1 'Barlow Condensed',sans-serif !important; letter-spacing:.2em !important; text-transform:uppercase; }
+#matOuter .md-platform-dot { display:inline-block; margin:0 .6em .15em; vertical-align:middle; background:#fff !important; }
+#matOuter .md-platform-name, #matOuter .md-platform-label { font:inherit !important; letter-spacing:inherit !important; }
+#matOuter .md-heading, #ascentOuter .ad-heading {
+  font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:900 !important; font-stretch:112.5%; text-transform:uppercase !important;
+  letter-spacing:-.05em !important; line-height:.86 !important; font-size:clamp(3.2rem,9.5vw,10.5rem) !important; margin:0 0 clamp(1.2rem,3vh,2rem) !important;
+  word-break:normal; overflow-wrap:anywhere; }
+#matOuter .md-heading--frag { font-size:clamp(2.4rem,6.4vw,7rem) !important; }
+#matOuter .md-subtitle, #matOuter .md-desc, #ascentOuter .ad-desc {
+  font:500 clamp(1.1rem,1.6vw,1.6rem)/1.3 'Inter',sans-serif !important; letter-spacing:-.01em !important; text-transform:none !important;
+  max-width:34em; margin:0 0 clamp(2.6rem,8vh,5rem) !important; }
+#matOuter .md-divider { height:0 !important; background:none !important; margin:clamp(1.6rem,5vh,3rem) 0 !important; }
+
+/* sections: the label on the left, the text in a reading column */
+#matOuter .md-section { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:clamp(1rem,2vw,2rem); margin:0 0 clamp(2.2rem,6vh,3.6rem) !important; }
+#matOuter .md-section > * { grid-column:4 / 11; }
+#matOuter .md-section > .md-section-label, #matOuter .md-section > .md-sec-label { grid-column:1 / 4; grid-row:1 / span 20; align-self:start; position:sticky; top:1rem; }
+#matOuter .md-section-label, #matOuter .md-sec-label, #ascentOuter .ad-section-label, #ascentOuter .ad-meta-label {
+  font:700 .78rem/1.2 'Barlow Condensed',sans-serif !important; letter-spacing:.2em !important; text-transform:uppercase; margin:0 0 .9rem !important; }
+#matOuter .md-body, #ascentOuter .ad-did-text {
+  font:400 clamp(1rem,1.12vw,1.12rem)/1.65 'Inter',sans-serif !important; max-width:40em !important; }
+#matOuter .md-body + .md-body { margin-top:1em; }
+#matOuter .md-num { font-family:inherit !important; font-weight:700 !important; font-size:1em !important; }
+#matOuter .md-callout { background:none !important; border:0 !important; padding:0 !important; margin:clamp(2.4rem,7vh,4.4rem) 0 !important; max-width:24em;
+  font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:800 !important; font-stretch:100%; text-transform:uppercase;
+  font-size:clamp(1.3rem,2.4vw,2.5rem) !important; line-height:1.08 !important; letter-spacing:-.03em !important; }
+#matOuter .md-callout .md-num { font-weight:inherit !important; }
+
+/* numbers */
+#matOuter .md-metrics, #matOuter .md-stats { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)) !important; gap:clamp(1.6rem,4vh,2.6rem) clamp(1rem,2vw,2rem) !important; border:0 !important; padding:0 !important; }
+#matOuter .md-metric-num, #matOuter .md-stat-val { font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:900 !important; font-stretch:112.5%;
+  font-size:clamp(3rem,6vw,6.4rem) !important; line-height:.9 !important; letter-spacing:-.05em !important; margin-bottom:.5rem !important; }
+#matOuter .md-metric-label, #matOuter .md-stat-label { font:700 .78rem/1.3 'Barlow Condensed',sans-serif !important; letter-spacing:.16em !important; text-transform:uppercase; }
+#matOuter .md-metric-sub { font:400 .9rem/1.45 'Inter',sans-serif !important; margin-top:.3rem; }
+#matOuter .md-measure, #matOuter .md-measure li, #matOuter .md-sources { border:0 !important; }
+#matOuter .md-measure li { font:400 1rem/1.55 'Inter',sans-serif !important; padding:.5rem 0 !important; }
+#matOuter .md-measure-n { font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:900 !important; font-size:1.1rem !important; min-width:2.2em; }
+#matOuter .md-fig-cap, #matOuter .md-src-date { font-size:.85rem !important; }
+#matOuter .md-frag-img { border:0 !important; background:none !important; }
+
+/* experience: period, place, discipline; the role history; what I did */
+#ascentOuter .ad-meta-cols { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:1.2rem clamp(1rem,2vw,2rem) !important; border:0 !important; padding:0 !important; margin:0 0 clamp(2.6rem,8vh,5rem) !important; }
+#ascentOuter .ad-meta-value { font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:900 !important; font-stretch:100%; font-size:clamp(1.05rem,1.6vw,1.6rem) !important; letter-spacing:-.03em !important; line-height:1.05 !important; }
+#ascentOuter .ad-history { margin:0 0 clamp(2.6rem,8vh,5rem) !important; }
+#ascentOuter .ad-history-row { border:0 !important; padding:.35rem 0 !important; display:flex !important; justify-content:space-between; align-items:baseline; gap:1rem; }
+#ascentOuter .ad-history-title { font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:900 !important; font-stretch:100%; text-transform:uppercase;
+  font-size:clamp(1.3rem,2.6vw,2.8rem) !important; letter-spacing:-.04em !important; line-height:1 !important; }
+#ascentOuter .ad-history-date { font:700 .8rem/1 'Barlow Condensed',sans-serif !important; letter-spacing:.16em !important; white-space:nowrap; }
+#ascentOuter .ad-did { gap:1.4rem !important; }
+#ascentOuter .ad-did-row { display:grid !important; grid-template-columns:3.2rem minmax(0,1fr); border:0 !important; padding:0 !important; }
+#ascentOuter .ad-did-num { font-family:'Archivo Wide','Antonio',sans-serif !important; font-weight:900 !important; font-size:1.1rem !important; }
+#ascentOuter .ad-kicker { margin:0 0 1.1rem; font:700 .78rem/1 'Barlow Condensed',sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+
+/* ── the end: a big "Next" ── */
+.dx-next { display:block; width:100%; margin:clamp(4rem,14vh,9rem) 0 0; padding:clamp(2rem,6vh,3.4rem) 0 clamp(2.4rem,8vh,4.4rem); background:none; border:0; cursor:pointer; text-align:left; }
+.dx-next-k { display:block; margin-bottom:1rem; font:700 .8rem/1 'Barlow Condensed',sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+.dx-next-t { display:inline-flex; align-items:baseline; gap:.25em; font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase;
+  font-size:clamp(2.6rem,8vw,9rem); line-height:.88; letter-spacing:-.05em; transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.dx-next-t i { font-style:normal; font-size:.6em; transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.dx-next:hover .dx-next-t, .dx-next:focus-visible .dx-next-t { transform:translateX(1.2rem); }
+.dx-next:hover .dx-next-t i, .dx-next:focus-visible .dx-next-t i { transform:translateX(.3em); }
+.dx-next:focus-visible { outline:none; }
+
+/* the write-up under the index is hidden, so its glow is not drawn over the index */
+.dx-ix-on #mdContent, .dx-ix-on .md-ghost { visibility:hidden; transition:visibility 0s .6s; }
+
+/* ── "All": every case study and observation, to jump to any ── */
+.dx-index { position:absolute; inset:0; z-index:8; display:flex; flex-direction:column; background:#E01616; overflow:hidden;
+  clip-path:inset(0 0 100% 0); visibility:hidden; transition:clip-path .6s cubic-bezier(.76,0,.24,1), visibility 0s .6s; }
+.dx-index.on { clip-path:inset(0); visibility:visible; transition:clip-path .6s cubic-bezier(.76,0,.24,1), visibility 0s; }
+.dx-index .dx-bar { flex-shrink:0; }
+.dx-index-body { flex:1; min-height:0; overflow-y:auto; padding:clamp(1rem,3vh,2rem) var(--dx-pad) 3rem; scrollbar-width:none; }
+.dx-index-body::-webkit-scrollbar { display:none; }
+.dx-list { list-style:none; margin:0; padding:0; columns:2 22rem; column-gap:clamp(1.4rem,4vw,4rem); }
+.dx-list li { break-inside:avoid; margin:0 0 clamp(.9rem,2.2vh,1.4rem); }
+.dx-list button { display:grid; grid-template-columns:2.6rem minmax(0,1fr); align-items:baseline; width:100%; background:none; border:0; padding:0; cursor:pointer; text-align:left; opacity:.6; transition:opacity .25s; }
+.dx-list button:hover, .dx-list button:focus-visible, .dx-list button[aria-current="true"] { opacity:1; outline:none; }
+.dx-list .n { font:700 .8rem/1 'Barlow Condensed',sans-serif; letter-spacing:.1em; }
+.dx-list .t { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase; letter-spacing:-.04em;
+  font-size:clamp(1.5rem,3vw,3rem); line-height:.95; }
+.dx-list .s { grid-column:2; margin-top:.35rem; font:400 .9rem/1.4 'Inter',sans-serif; }
+.dx-list button[aria-current="true"] .t { text-decoration:underline; text-decoration-thickness:.08em; text-underline-offset:.12em; }
+
+@media (max-width:767px) {
+  .dx-bar { flex-direction:column; align-items:flex-start; gap:.55rem; font-size:.9rem; font-stretch:100%; }
+  .dx-ctl { justify-content:flex-start; }
+  .dx-ctl .dx-close { margin-left:.5em; }
+  #matOuter .md-section { display:block; }
+  #matOuter .md-section > .md-section-label, #matOuter .md-section > .md-sec-label { position:static; }
+  #ascentOuter .ad-meta-cols { grid-template-columns:1fr !important; }
+  #ascentOuter .ad-history-row { flex-direction:column; gap:.3rem; }
+  .dx-list .t { font-size:1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-roll span, .dx-next-t, .dx-next-t i { animation:none; transition:none; }
+  .dx-index, .dx-index.on { transition:none; }
+}

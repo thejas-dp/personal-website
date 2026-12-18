@@ -91,7 +91,7 @@
   function render(t, spin) {
     build(t);
     zb.fill(1e9); sh.fill(-1);
-    var pitch = lerp(0.18, 0.62, ease(t)) + look.y, cs = Math.cos(spin + look.x), ss = Math.sin(spin + look.x), cpi = Math.cos(pitch), spi = Math.sin(pitch);
+    var pitch = lerp(0.18, 0.62, ease(t)) , cs = Math.cos(spin), ss = Math.sin(spin), cpi = Math.cos(pitch), spi = Math.sin(pitch);
     var D = 4.6, F = R * 1.55, cx = R / 2, cy = R / 2 + lerp(-R * 0.02, -R * 0.06, ease(t)), yo = 0.25;
     function view(p) {
       var x = p[0] * cs + p[2] * ss, z = -p[0] * ss + p[2] * cs, y = p[1] - yo;
@@ -130,29 +130,28 @@
     }
   }
 
-  var target = 0, shown = -1, spin = 0.4, last = 0, running = false;
-  // it turns a little toward the pointer
-  var look = { x: 0, y: 0 }, want = { x: 0, y: 0 };
-  if (!reduce) window.addEventListener('pointermove', function (e) {
-    want.x = (e.clientX / innerWidth - 0.5) * 1.1;
-    want.y = (e.clientY / innerHeight - 0.5) * 0.35;
-  }, { passive: true });
+  // it moves only with the scroll: how open it is and how far it has turned
+  // both follow the scroll position, eased, and nothing moves while it is still
+  var target = 0, shown = -1, turnT = 0, turn = 0, last = 0, running = false, drawn = '';
+  function spinOf(u) { return 0.4 + u * Math.PI * 1.35; }
   function frame(now) {
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-    if (!reduce) spin += dt * 0.22;
-    look.x += (want.x - look.x) * Math.min(1, dt * 2.5);
-    look.y += (want.y - look.y) * Math.min(1, dt * 2.5);
-    if (shown < 0) shown = target;
-    else { var gap = target - shown, step = Math.min(Math.abs(gap), Math.max(0.012, Math.abs(gap) * 0.9) * dt * 0.6); shown += gap > 0 ? step : -step; }
-    render(shown, spin);
-    if (running) requestAnimationFrame(frame);
+    var k = 1 - Math.exp(-dt * 3.2);
+    if (shown < 0) { shown = target; turn = turnT; }
+    else { shown += (target - shown) * k; turn += (turnT - turn) * k; }
+    if (Math.abs(target - shown) < 1e-4) shown = target;
+    if (Math.abs(turnT - turn) < 1e-4) turn = turnT;
+    var key = shown.toFixed(4) + '|' + turn.toFixed(4);
+    if (key !== drawn) { drawn = key; render(shown, spinOf(turn)); }
+    if (running && (shown !== target || turn !== turnT)) requestAnimationFrame(frame);
+    else running = false;
   }
-  window.auBloom = function (t, visible) {
+  window.auBloom = function (t, visible, u) {
     target = clamp(t);
-    if (reduce) shown = target;
-    if (visible && !running) { running = true; last = 0; requestAnimationFrame(frame); }
-    else if (!visible) running = false;
-    if (reduce && !running) render(target, spin);
+    turnT = clamp(u === undefined ? t : u);
+    if (!visible) { shown = target; turn = turnT; running = false; drawn = ''; return; }
+    if (reduce) { shown = target; turn = turnT; render(shown, spinOf(turn)); return; }
+    if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
   };
-  render(0, spin);
+  render(0, spinOf(0));
 })();

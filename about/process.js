@@ -3,9 +3,8 @@
    Their Services component: a tall section with a full-screen panel
    pinned inside it; the scroll through it picks the stage
    (floor(progress × stages)). On each stage the digit after "00" rolls
-   (translateY, .5s), the stage word's letters fade back in in random
-   order (.5s, spread over .35s), the "I …" lines fade in, and Prev / Next
-   jump the scroll to the stage. A thin line under the header draws in
+   (translateY), the stage word rolls with it in a mask, the "I …" lines
+   rise in line by line, and Prev / Next glide the scroll to the stage. A thin line under the header draws in
    once the panel is in place. No 3D object here.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -39,20 +38,24 @@
   var slash = sec.querySelector('.au-proc-btns span');
   roll.innerHTML = STAGES.map(function (s, k) { return '<span>' + (k + 1) + '</span>'; }).join('');
   var digits = [].slice.call(roll.children);
+  // the stage words sit stacked in one masked cell and roll like the digit
+  title.innerHTML = '<span class="au-proc-words">' + STAGES.map(function (s) { return '<span>' + esc(s.t) + '</span>'; }).join('') + '</span>';
+  var words = [].slice.call(title.firstChild.children);
   var cur = -1;
 
   function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function lines(arr) { return arr.map(function (x, n) { return '<span class="au-ml" style="--n:' + n + '"><span>' + esc(x) + '</span></span>'; }); }
   function show(k) {
     if (k === cur) return;
+    var up = k > cur;
     cur = k;
     var st = STAGES[k];
-    digits.forEach(function (el, v) { el.style.transform = 'translateY(' + (v * 100 - 100 * k) + '%)'; });
+    digits.forEach(function (el, v) { el.style.transform = 'translateY(' + (v - k) * 100 + '%)'; });
+    words.forEach(function (el, v) { el.style.transform = 'translateY(' + (v - k) * 105 + '%)'; el.setAttribute('aria-hidden', v === k ? 'false' : 'true'); });
     title.setAttribute('aria-label', st.t);
-    title.innerHTML = st.t.split('').map(function (c) {
-      return '<span aria-hidden="true" style="--d:' + (reduce ? 0 : Math.random() * 0.35).toFixed(3) + 's">' + esc(c) + '</span>';
-    }).join('');
-    desc.innerHTML = st.d.map(esc).join('<br>');
-    items.innerHTML = st.i.map(function (x, n) { return '<li style="--n:' + n + '">' + esc(x) + '</li>'; }).join('');
+    sec.classList.toggle('au-proc-down', !up);
+    desc.innerHTML = lines(st.d).join('');
+    items.innerHTML = lines(st.i).map(function (x) { return '<li>' + x + '</li>'; }).join('');
     sec.classList.remove('au-proc-swap'); void sec.offsetWidth; sec.classList.add('au-proc-swap');
     btns[0].classList.toggle('off', k === 0);
     btns[1].classList.toggle('off', k === N - 1);
@@ -74,7 +77,7 @@
     sec.classList.toggle('au-proc-in', vis);
     // a closed bud through the first stage; it opens over the rest and is a
     // full flower on the last one
-    if (window.auBloom) window.auBloom((p - 1 / N) / (1 - 1.6 / N), vis && page.classList.contains('sp-active'));
+    if (window.auBloom) window.auBloom((p - 1 / N) / (1 - 1.6 / N), vis && page.classList.contains('sp-active'), p);
   }
   var page = document.getElementById('page-about');
   var ticking = false;
@@ -85,11 +88,37 @@
     if (!b) return;
     var k = Math.max(0, Math.min(N - 1, cur + (+b.dataset.d)));
     var run = sec.offsetHeight - H();
-    scroller.scrollTop = top0() + run * (k + 0.5) / N;
-    update();
+    glideTo(top0() + run * (k + 0.5) / N);
   });
 
-  scroller.addEventListener('scroll', req, { passive: true });
+  // smooth wheel scrolling for the whole About page (as on Work): the wheel
+  // sets a goal and the page eases to it; touch and keys stay native
+  var goal = null, pos = 0;
+  function maxY() { return scroller.scrollHeight - scroller.clientHeight; }
+  function glide() {
+    if (goal === null) return;
+    pos += (goal - pos) * 0.075;
+    if (Math.abs(goal - pos) < 0.4) { pos = goal; goal = null; }
+    scroller.scrollTop = pos;
+    update();
+    if (goal !== null) requestAnimationFrame(glide);
+  }
+  function glideTo(y) {
+    var idle = goal === null;
+    if (idle) pos = scroller.scrollTop;
+    goal = Math.max(0, Math.min(maxY(), y));
+    if (reduce) { scroller.scrollTop = goal; goal = null; update(); return; }
+    if (idle) requestAnimationFrame(glide);
+  }
+  scroller.addEventListener('wheel', function (e) {
+    if (reduce || e.ctrlKey || window.innerWidth <= 900) return;
+    e.preventDefault();
+    var d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? scroller.clientHeight : 1);
+    glideTo((goal === null ? scroller.scrollTop : goal) + d);
+  }, { passive: false });
+  scroller.addEventListener('scroll', function () { if (goal === null) req(); }, { passive: true });
+  new MutationObserver(function () { if (!page.classList.contains('sp-active')) goal = null; })
+    .observe(page, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', function () { layout(); req(); });
   new MutationObserver(function () { if (page.classList.contains('sp-active')) { layout(); req(); } })
     .observe(page, { attributes: true, attributeFilter: ['class'] });

@@ -63,7 +63,7 @@
     kind = k;
     picks.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === k ? 'true' : 'false'); });
     list.classList.add('out');
-    setTimeout(function () { fill(); holder.scrollTop = 0; update(); list.classList.remove('out'); }, reduce ? 0 : 320);
+    setTimeout(function () { fill(); goal = null; pos = 0; holder.scrollTop = 0; update(); list.classList.remove('out'); }, reduce ? 0 : 320);
   }
   sec.addEventListener('click', function (e) {
     var p = e.target.closest('.kw-pick button');
@@ -95,9 +95,30 @@
       o.li.style.filter = wide && bl > 0.05 ? 'blur(' + bl.toFixed(2) + 'px)' : 'none';
     });
   }
+  // smooth wheel scrolling, as the reference does with Lenis: the wheel sets a
+  // goal and the list glides to it (touch and keyboard keep native scrolling)
+  var goal = null, pos = 0;
+  function max() { return holder.scrollHeight - holder.clientHeight; }
+  function glide() {
+    if (goal === null) return;
+    pos += (goal - pos) * 0.09;
+    if (Math.abs(goal - pos) < 0.4) { pos = goal; goal = null; }
+    holder.scrollTop = pos;
+    update();
+    if (goal !== null) requestAnimationFrame(glide);
+  }
+  holder.addEventListener('wheel', function (e) {
+    if (reduce || e.ctrlKey || window.innerWidth <= 900) return;
+    e.preventDefault();
+    var d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? holder.clientHeight : 1);
+    var idle = goal === null;
+    if (idle) pos = holder.scrollTop;
+    goal = Math.max(0, Math.min(max(), (idle ? pos : goal) + d));
+    if (idle) requestAnimationFrame(glide);
+  }, { passive: false });
   var ticking = false;
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-  holder.addEventListener('scroll', req, { passive: true });
+  holder.addEventListener('scroll', function () { if (goal === null) req(); }, { passive: true });
   window.addEventListener('resize', function () { plain(); req(); });
   new MutationObserver(function () {
     if (document.getElementById('page-signal').classList.contains('sp-active')) requestAnimationFrame(update);

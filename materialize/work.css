@@ -34,7 +34,7 @@
 .kw-pick button:hover { color:#140c0b; }
 .kw-pick button:focus-visible { outline:2px solid #fff; outline-offset:4px; }
 .kw-hint { margin:0; max-width:18rem; font:400 .9rem/1.5 'Inter',sans-serif; color:rgba(255,255,255,.85); }
-.kw-list { list-style:none; margin:0; padding:45vh 1.4rem 50vh 0; display:flex; flex-direction:column; gap:clamp(1.8rem,5vh,3.4rem);
+.kw-list { list-style:none; margin:0; padding:45vh 1.4rem 50vh 0; display:flex; flex-direction:column; gap:clamp(5rem,16vh,10rem);
   transition:opacity .35s ease; }
 .kw-list.out { opacity:0; }
 .kw-i { opacity:.2; filter:blur(5px); will-change:opacity, filter; }
@@ -52,6 +52,7 @@
   .kw-side { position:sticky; top:0; z-index:2; padding:1rem 1.2rem .9rem; background:#E01616; gap:.7rem; }
   .kw-pick { flex-direction:row; gap:1.2rem; }
   .kw-pick button { font-size:1.05rem; }
+  .kw-list { gap:clamp(3.5rem,10vh,6rem); }
   .kw-hint { display:none; }
   .kw-list { padding:30vh 1.2rem 45vh; }
   .kw-n { display:none; }

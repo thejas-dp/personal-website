@@ -1,0 +1,102 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ABOUT — one system, after the references
+   · Opening: niceunderground.xyz/about. One big statement staggered
+     across a 12-column grid, the glow on it, a lot of empty red.
+   · Everything after: kissbranding.co.uk/what-we-do. The same two
+     columns in every section: a small label on the left that stays put
+     while the section scrolls past, the content on the right.
+   · Lists: santalarch / CRL. One row style for every list (number,
+     title, line of text), separated by space, never by rules or boxes.
+   Three type sizes only: the statement, the row titles, the text.
+   ═══════════════════════════════════════════════════════════════════ */
+#page-about .asp-right { scroll-behavior:auto; }
+.au { --pad:clamp(1.2rem,2.4vw,2.8rem); --dark:#140c0b; --soft:rgba(255,255,255,.88);
+  position:relative; color:#fff; padding:0 var(--pad); }
+.au p, .au h2, .au h3, .au ol { margin:0; }
+.au ol { list-style:none; padding:0; }
+
+/* small labels: Barlow, dark, spaced */
+.au-k, .au-label, .au-n, .au-mail-go {
+  font:700 .78rem/1.2 'Barlow Condensed',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dark); }
+
+/* ── opening ── */
+.au-hero { min-height:calc(100dvh - 4.8rem); display:flex; flex-direction:column; justify-content:space-between;
+  padding:clamp(1.4rem,3vh,2.4rem) 0 clamp(3rem,10vh,7rem); }
+.au-top { display:flex; justify-content:space-between; align-items:flex-start; gap:2rem; }
+.au-k--r { text-align:right; }
+.au-stmt { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase;
+  letter-spacing:-.045em; font-size:clamp(2.6rem,7.2vw,9.4rem); line-height:.9; color:#fff; }
+.au-l { display:block; overflow:hidden; padding:0 0 .04em calc(var(--col,0) * 100% / 12); }
+.au-l > span { display:inline-block; transform:translateY(106%); transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--t,0) * .09s); }
+.ab-in .au-l > span { transform:none; }
+
+/* ── every section: label left (sticky), content right ── */
+.au-sec { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:clamp(1rem,2vw,2rem);
+  padding:clamp(4.5rem,14vh,9rem) 0 0; }
+.au-sec--end { padding-bottom:clamp(4.5rem,14vh,9rem); }
+.au-label { grid-column:1 / 4; align-self:start; position:sticky; top:1.6rem; display:flex; gap:.9rem; padding-top:.35rem; }
+.au-label span { color:#fff; }
+.au-body { grid-column:4 / 13; min-width:0; }
+
+/* background */
+.au-lead { max-width:24ch; font:500 clamp(1.6rem,2.7vw,2.9rem)/1.18 'Inter',sans-serif; letter-spacing:-.02em; color:#fff; }
+.au-text { max-width:54ch; margin-top:clamp(1.6rem,4vh,2.6rem) !important; margin-left:calc(100% * 3 / 9) !important;
+  font:400 clamp(1rem,1.15vw,1.15rem)/1.6 'Inter',sans-serif; color:var(--soft); }
+.au-nums { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:clamp(1rem,2vw,2rem); margin-top:clamp(3.5rem,10vh,6rem); }
+.au-num-v { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; letter-spacing:-.05em;
+  font-size:clamp(3.4rem,7vw,8rem); line-height:.85; color:#fff; }
+.au-num-s { margin-top:1rem !important; max-width:20ch; font:400 .95rem/1.45 'Inter',sans-serif; color:var(--soft); }
+
+/* one row style for every list */
+.au-rows { display:flex; flex-direction:column; gap:clamp(2.2rem,5.5vh,3.6rem); }
+.au-rows li { display:grid; grid-template-columns:7.5rem minmax(0,6fr) minmax(0,3fr); column-gap:clamp(1rem,2vw,2rem); align-items:baseline; }
+.au-rows--path li { grid-template-columns:7.5rem minmax(0,6fr) minmax(0,3fr); }
+.au-n { color:#fff; letter-spacing:.12em; }
+.au-t { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase;
+  letter-spacing:-.035em; font-size:clamp(1.5rem,2.7vw,3.1rem); line-height:.95; color:#fff; }
+.au-d { font:400 clamp(.95rem,1.05vw,1.05rem)/1.5 'Inter',sans-serif; color:var(--soft); }
+
+/* write to me */
+.au-mail { display:block; color:#fff; text-decoration:none; }
+.au-mail .au-l { padding-left:0; }
+.au-mail .au-l > span { font-family:'Archivo Wide','Antonio',sans-serif; font-weight:800; font-stretch:100%; letter-spacing:-.04em;
+  font-size:clamp(1.3rem,3.7vw,4.4rem); line-height:1.05; transition:transform 1.1s cubic-bezier(.16,1,.3,1), color .25s; }
+.au-mail-go { display:inline-block; margin-top:1.2rem; transition:transform .35s cubic-bezier(.2,.7,.2,1); }
+.au-mail:hover .au-l > span, .au-mail:focus-visible .au-l > span { color:var(--dark); }
+.au-mail:hover .au-mail-go, .au-mail:focus-visible .au-mail-go { transform:translateX(.6rem); }
+.au-mail:focus-visible { outline:none; }
+
+/* the rest of a section rises in after its label */
+[data-reveal] .au-lead, [data-reveal] .au-text, [data-reveal] .au-nums > div, [data-reveal] .au-rows li, [data-reveal] .au-mail-go, [data-reveal] .au-top {
+  opacity:0; transform:translateY(1.6rem); transition:opacity .9s ease, transform 1s cubic-bezier(.16,1,.3,1); transition-delay:calc(var(--t,0) * .08s + .1s); }
+.ab-in .au-lead, .ab-in .au-text, .ab-in .au-nums > div, .ab-in .au-rows li, .ab-in .au-mail-go, .ab-in .au-top { opacity:1; transform:none; }
+.ab-in .au-text { transition-delay:.2s; }
+
+/* quick answers: small, in the content column */
+#page-about .seo-faq { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:clamp(1rem,2vw,2rem);
+  margin:0 !important; padding:0 0 clamp(3rem,8vh,5rem) !important; border:0 !important; max-width:none !important; opacity:1 !important; color:var(--soft) !important; }
+#page-about .seo-faq h2 { grid-column:1 / 4; margin:0; font:700 .78rem/1.2 'Barlow Condensed',sans-serif !important; letter-spacing:.2em !important; color:var(--dark) !important; }
+#page-about .seo-faq dl { grid-column:4 / 11; margin:0; font:400 .92rem/1.55 'Inter',sans-serif; }
+#page-about .seo-faq dt { color:#fff !important; font-weight:600; margin-top:0; }
+#page-about .seo-faq dd { margin:0 0 1rem; }
+#page-about .seo-faq a { color:#fff; }
+
+@media (max-width:900px) {
+  .au-hero { min-height:calc(100dvh - 4.8rem); }
+  .au-stmt { font-size:clamp(2.3rem,12.5vw,4.6rem); }
+  .au-l { padding-left:0; }
+  .au-sec, #page-about .seo-faq { grid-template-columns:1fr; }
+  .au-label, .au-body, #page-about .seo-faq h2, #page-about .seo-faq dl { grid-column:1 / -1; }
+  .au-label { position:static; margin-bottom:2.4rem; }
+  #page-about .seo-faq h2 { margin-bottom:1rem; }
+  .au-text { margin-left:0 !important; }
+  .au-nums { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:2.4rem; }
+  .au-rows li, .au-rows--path li { grid-template-columns:3.2rem minmax(0,1fr); row-gap:.6rem; }
+  .au-rows--path li { grid-template-columns:5.2rem minmax(0,1fr); }
+  .au-d { grid-column:2; }
+  .au-mail .au-l > span { font-size:clamp(1rem,5.6vw,1.6rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-l > span, [data-reveal] .au-lead, [data-reveal] .au-text, [data-reveal] .au-nums > div, [data-reveal] .au-rows li, [data-reveal] .au-mail-go, [data-reveal] .au-top
+    { transform:none !important; opacity:1 !important; transition:none !important; }
+}

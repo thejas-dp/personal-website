@@ -1,8 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════
    FIRST-LOAD INTRO (see site/intro.css)
    The overlay markup is in index.html straight after <body>, so it covers
-   the page before anything else paints; an inline script there removes it
-   on later loads in the same tab session and for reduced motion.
+   the page before anything else paints. It plays on every full load of the
+   page (a refresh included); an inline script there removes it for reduced
+   motion.
    Timeline (≈3.4s): the three cells cut between random symbols every
    45–110ms, with slice-shift and colour-split glitch frames and the odd
    white flash; they lock one by one (Frame, Design, Grow); the name
@@ -150,7 +151,6 @@
     cancelAnimationFrame(raf);
     root.classList.remove('shake');
     root.classList.add('out');
-    try { sessionStorage.setItem('ti-seen', '1'); } catch (e) {}
     setTimeout(function () { root.remove(); document.documentElement.classList.remove('ti-on'); }, 1000);
   }
 

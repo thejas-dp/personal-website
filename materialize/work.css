@@ -92,8 +92,3 @@
   .kw-pick button[aria-pressed="true"] { font-size:1.1em; }
 }
 
-/* logos in the list: the brand mark above the note, in white */
-.kw-logo { display:block; height:1.5rem; width:auto; max-width:8rem; margin:0 0 .9rem; object-fit:contain; object-position:left center; filter:brightness(0) invert(1); }
-.kw-logo--tile { height:2.2rem; filter:none; border-radius:.45rem; }
-.kw-b:hover .kw-logo:not(.kw-logo--tile) { filter:brightness(0); }
-@media (max-width:900px) { .kw-logo { height:1.2rem; } }

@@ -240,6 +240,5 @@
    sight. overflow:clip makes them unscrollable; site/detail.js also resets any
    scroll that still happens. */
 .spage, .spage .asp-layout, #page-ascent .xp-pin, #ascentOuter, #matOuter, #ascentOuter .ad-wrap, #matOuter .md-wrap { overflow:clip !important; }
-/* the entry's own picture under the opening */
-.dx-hero-pic { grid-column:1 / -1; margin:clamp(1.6rem,4vh,3rem) 0 0; }
-.dx-hero-pic img { display:block; width:100%; max-height:78vh; object-fit:cover; }
+/* no pictures in the work records: screenshots and concept images stay out */
+#matOuter .md-fig, #matOuter .md-frag-img { display:none !important; }

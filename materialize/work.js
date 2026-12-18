@@ -16,17 +16,11 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 
-  // a logo and a picture for each entry: the brand from the page's own logo map,
-  // the entry's image, or else the first screenshot in its write-up
+  // a logo for each entry, from the page's own brand map
   function brandOf(key) { return (typeof BRAND_LOGOS !== 'undefined' && BRAND_LOGOS[String(key || '').toLowerCase()]) || null; }
-  function picOf(o) {
-    if (o.img) return o.img;
-    var m = JSON.stringify(o).match(/images\/(?!brands\/)[^"'\\)]+?\.(?:webp|png|jpe?g)/);
-    return m ? m[0] : '';
-  }
   var LISTS = {
-    project: projectData.map(function (p, i) { return { i: i, name: p.name, tag: 'Case study', desc: p.subtitle, logo: brandOf(p.name), pic: picOf(p) }; }),
-    fragment: fragmentData.map(function (f, i) { return { i: i, name: f.platform, tag: f.label, desc: f.sub || f.heading, logo: brandOf(f.platform), pic: picOf(f) }; })
+    project: projectData.map(function (p, i) { return { i: i, name: p.name, tag: 'Case study', desc: p.subtitle, logo: brandOf(p.name) }; }),
+    fragment: fragmentData.map(function (f, i) { return { i: i, name: f.platform, tag: f.label, desc: f.sub || f.heading, logo: brandOf(f.platform) }; })
   };
 
   var sec = document.createElement('section');
@@ -64,7 +58,6 @@
         '<span class="kw-c"><span class="kw-t" style="--fit:' + fit + '">' + esc(it.name) + '</span>' +
         '<span class="kw-d">' + (it.logo ? '<img class="kw-logo' + (it.logo.tile ? ' kw-logo--tile' : '') + '" src="' + esc(it.logo.src) + '" alt="' + esc(it.logo.name) + '" loading="lazy" decoding="async">' : '') +
         '<small>' + esc(it.tag) + '</small>' + esc(it.desc) + '</span>' +
-        (it.pic ? '<span class="kw-pic"><img src="' + esc(it.pic) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
         '</span></button></li>';
     }).join('');
     plain();

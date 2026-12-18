@@ -28,7 +28,7 @@
   name.innerHTML = 'Thejas dp'.split('').map(function (c, i) {
     return c === ' ' ? '<span class="au-ch" aria-hidden="true"><span style="--i:' + i + '">&nbsp;</span></span>'
                      : '<span class="au-ch" aria-hidden="true"><span style="--i:' + i + '">' + c + '</span></span>';
-  }).join('') + '<span class="au-home" aria-hidden="true">\u2190 Home</span>';
+  }).join('');
   name.addEventListener('click', function () { if (window.showNav) window.showNav(); });
   page.appendChild(name);
 
@@ -116,6 +116,9 @@
     var y = y0 + (y1 - y0) * p;
     name.style.transform = 'translate(-50%,' + y.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
     page.classList.toggle('au-past', scroller.scrollTop >= H * 0.7);
+    // the glow softens the screen's edges: once small and up in the bar, the name is plain
+    var small = p > 0.75;
+    if (small !== name.classList.contains('au-small')) { name.classList.toggle('au-small', small); if (small) name.classList.remove('lq-t'); }
     // the portrait drifts up slower than the page
     canvas.style.transform = 'translateY(' + (scroller.scrollTop * 0.2).toFixed(1) + 'px)';
   }

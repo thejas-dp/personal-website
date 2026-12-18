@@ -258,7 +258,7 @@
     STR.forEach(function (s) { if (Math.abs(s[0] - v) < Math.abs(best[0] - v)) best = s; });
     return best[1];
   }
-  function fontOf(cs) { return cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; }
+  function fontOf(cs, sc) { return cs.fontStyle + ' ' + cs.fontWeight + ' ' + (parseFloat(cs.fontSize) * (sc || 1)) + 'px ' + cs.fontFamily; }
   function caseOf(cs, s) { return cs.textTransform === 'uppercase' ? s.toUpperCase() : cs.textTransform === 'lowercase' ? s.toLowerCase() : s; }
 
   // how visible the element really is: its own and its ancestors' opacity and
@@ -281,7 +281,7 @@
     }
     // a sticky header that the text passes under hides it there too
     var cov = cfg.cover && page.querySelector(cfg.cover);
-    if (cov && cov.offsetHeight) {
+    if (cov && cov.offsetHeight && !(cfg.free && el.matches(cfg.free))) {
       var cb = cov.getBoundingClientRect().bottom;
       box = box ? { l: box.l, t: Math.max(box.t, cb), r: box.r, b: box.b } : { l: -1e4, t: cb, r: 1e4, b: 1e4 };
     }
@@ -305,25 +305,33 @@
     ctx.filter = k.blur > 0.05 ? 'blur(' + (k.blur * DPR).toFixed(2) + 'px)' : 'none';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+    var sc = el.offsetWidth ? er.width / el.offsetWidth : 1;
+    if (Math.abs(sc - 1) < 0.002) sc = 1;
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    var lastP = null, cs, asc;
+    var lastP = null, cs, asc, mask = null;
     for (var n = walk.nextNode(); n; n = walk.nextNode()) {
       if (n.parentElement !== lastP) {                        // style of this run of text
         lastP = n.parentElement;
         cs = getComputedStyle(lastP);
-        ctx.font = fontOf(cs);
+        ctx.font = fontOf(cs, sc);
         if ('fontStretch' in ctx) ctx.fontStretch = stretchOf(cs);
-        if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : (parseFloat(cs.letterSpacing) * sc) + 'px';
         ctx.fillStyle = cs.color;
         var m = ctx.measureText('H');
-        asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8;
+        asc = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * sc * 0.8;
+        // a letter that rises inside a mask: keep it inside the mask here too
+        var mk = lastP.parentElement, mcs = mk && mk !== el && getComputedStyle(mk);
+        mask = mcs && mcs.overflow !== 'visible' ? mk.getBoundingClientRect() : null;
       }
       if (cs.visibility === 'hidden') continue;
       var re = /\S+/g, w;
       while ((w = re.exec(n.data))) {
         range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
         var r = range.getBoundingClientRect();
-        if (r.width) ctx.fillText(caseOf(cs, w[0]), r.left, r.top + asc);
+        if (!r.width) continue;
+        if (mask) { ctx.save(); ctx.beginPath(); ctx.rect(mask.left, mask.top, mask.width, mask.height); ctx.clip(); }
+        ctx.fillText(caseOf(cs, w[0]), r.left, r.top + asc);
+        if (mask) ctx.restore();
       }
     }
     ctx.restore();
@@ -339,7 +347,7 @@
     // a detail that covers the page: draw only its lines
     var sel = LINES, host = cfg.open && document.getElementById(cfg.open[0]);
     if (host && host.classList.contains(cfg.open[1])) sel = cfg.open[2];
-    if (alpha > 0.001) [].forEach.call(root.querySelectorAll(sel), function (el, i) { paintLine(el, i, alpha); });
+    if (alpha > 0.001) [].forEach.call(page.querySelectorAll(sel), function (el, i) { paintLine(el, i, alpha); });
     gl.bindTexture(gl.TEXTURE_2D, textTex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -423,7 +431,7 @@
   }
 
   // headings and main text of every section
-  mount({ page: 'page-about', lines: '.au-stmt .au-l > span, .au-num-v' });
+  mount({ page: 'page-about', lines: '.au-name:not(.au-small), .au-stmt .au-l > span, .au-num-v', cover: '.sn:not(.sn-dock)', free: '.au-name' });
   mount({ page: 'page-ascent', lines: '.xp-slot', open: ['ascentOuter', 'ascent-open', '.ad-heading, .ad-history-title'] });
   mount({ page: 'page-signal', lines: '.kw-t:not(.kw-plain)', cover: '.kw-top', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });

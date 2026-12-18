@@ -13,5 +13,9 @@
 #page-ascent a:hover, #page-ascent a:hover *, #page-ascent button:hover, #page-ascent button:hover *, #page-ascent a:focus-visible, #page-ascent a:focus-visible *, #page-ascent button:focus-visible, #page-ascent button:focus-visible *, #page-ascent [onclick]:hover, #page-ascent [onclick]:hover *,
 #page-signal a:hover, #page-signal a:hover *, #page-signal button:hover, #page-signal button:hover *, #page-signal a:focus-visible, #page-signal a:focus-visible *, #page-signal button:focus-visible, #page-signal button:focus-visible *, #page-signal [onclick]:hover, #page-signal [onclick]:hover *,
 #page-contact a:hover, #page-contact a:hover *, #page-contact button:hover, #page-contact button:hover *, #page-contact a:focus-visible, #page-contact a:focus-visible *, #page-contact button:focus-visible, #page-contact button:focus-visible *, #page-contact [onclick]:hover, #page-contact [onclick]:hover * { color:#000 !important; }
+/* the same at ID strength, so it beats the white rule above everywhere */
+:is(#page-about,#page-ascent,#page-signal,#page-contact) :is(a,button,[onclick],[role="button"]):is(:hover,:focus-visible),
+:is(#page-about,#page-ascent,#page-signal,#page-contact) :is(a,button,[onclick],[role="button"]):is(:hover,:focus-visible) *
+  { color:#000 !important; }
 /* the list switch on Work: the list you are on is not a link */
 #page-signal .kw-pick button[aria-pressed="true"]:hover, #page-signal .kw-pick button[aria-pressed="true"]:hover * { color:#fff !important; }

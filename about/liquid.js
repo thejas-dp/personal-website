@@ -266,10 +266,12 @@
   function context(el) {
     var cs = getComputedStyle(el);
     if (cs.visibility === 'hidden') return null;
-    var o = 1, box = null;
+    var o = 1, box = null, blur = 0;
     for (var n = el; n && n !== scroller; n = n.parentElement) {
       var c = n === el ? cs : getComputedStyle(n);
       o *= parseFloat(c.opacity);
+      var fb = /blur\(([\d.]+)px\)/.exec(c.filter || '');
+      if (fb) blur += parseFloat(fb[1]);
       if (!(o > 0.004)) return null;
       if (n !== el && (c.overflowX !== 'visible' || c.overflowY !== 'visible')) {
         var r = n.getBoundingClientRect();
@@ -278,7 +280,7 @@
       }
     }
     if (box && (box.r - box.l < 0.5 || box.b - box.t < 0.5)) return null;
-    return { o: o, box: box };
+    return { o: o, box: box, blur: blur };
   }
 
   function paintLine(el, i, alpha) {
@@ -294,6 +296,7 @@
     ctx.translate(-ptr.px * ct * 16, -ptr.py * ct * 9);
     if (k.box) { ctx.beginPath(); ctx.rect(k.box.l, k.box.t, k.box.r - k.box.l, k.box.b - k.box.t); ctx.clip(); }
     ctx.globalAlpha = alpha * k.o;
+    ctx.filter = k.blur > 0.05 ? 'blur(' + (k.blur * DPR).toFixed(2) + 'px)' : 'none';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -416,6 +419,6 @@
   // headings and main text of every section
   mount({ page: 'page-about', lines: '.ab-stmt .ab-l > span, .ab-mail .ab-l > span, .ab-lead, .ab-fact-v, .ab-do-t' });
   mount({ page: 'page-ascent', lines: '.xp-slot', open: ['ascentOuter', 'ascent-open', '.ad-heading, .ad-history-title'] });
-  mount({ page: 'page-signal', lines: '.wk-name .rl-i', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
+  mount({ page: 'page-signal', lines: '.kw-t:not(.kw-plain)', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
 })();

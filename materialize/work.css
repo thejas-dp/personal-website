@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════════════════
+   WORK — pick a list, then scroll it (after kissbranding.co.uk/what-we-do)
+   Left: a label that stays put, with the two lists to choose from.
+   Right: the chosen list as huge titles. Each title sits faded and
+   blurred; as it crosses the middle of the panel it slides right and
+   comes into focus, then slides back and blurs again (scroll-scrubbed,
+   as their ServicesList: 70% → 30% of the screen, x 10rem, blur 5px).
+   A title opens the existing detail, which covers the page.
+   Built by materialize/work.js; scrolls only inside the Work page.
+   ═══════════════════════════════════════════════════════════════════ */
+#page-signal #nkRoot { display:none; }
+#page-signal .mo-inner { padding:0 !important; overflow-y:auto; overflow-x:hidden; height:100%; }
+/* the detail opens over the list instead of splitting the page */
+#page-signal .mat-outer { position:relative; }
+#page-signal .mat-track { display:block !important; width:100% !important; height:100%; transform:none !important; }
+#page-signal .mo-wrap { flex:none !important; width:100% !important; height:100%; }
+#page-signal .md-wrap { position:absolute !important; inset:0; width:100% !important; z-index:4; border:0 !important; display:flex; flex-direction:column;
+  visibility:hidden; pointer-events:none; clip-path:inset(100% 0 0 0); transition:clip-path .7s cubic-bezier(.76,0,.24,1), visibility 0s linear .7s !important; }
+#page-signal .mat-outer.mat-open .md-wrap { visibility:visible; pointer-events:auto; clip-path:inset(0 0 0 0); transition:clip-path .7s cubic-bezier(.76,0,.24,1), visibility 0s !important; }
+#page-signal .mat-outer.mat-closing .md-wrap { clip-path:inset(0 0 100% 0); }
+#page-signal .md-inner { flex:1; min-height:0; opacity:1 !important; transform:none !important; }
+@media (prefers-reduced-motion: reduce) { #page-signal .md-wrap { transition:none !important; } }
+
+
+.kw { display:grid; grid-template-columns:minmax(13rem,26%) minmax(0,1fr); color:#fff; }
+.kw-side { position:sticky; top:0; align-self:start; display:flex; flex-direction:column; justify-content:center; gap:1.4rem; padding:0 1.4rem; }
+.kw-kicker { margin:0; font:700 .8rem/1 'Barlow Condensed',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#140c0b; }
+.kw-pick { display:flex; flex-direction:column; align-items:flex-start; gap:.5rem; }
+.kw-pick button { display:flex; align-items:flex-start; gap:.4rem; background:none; border:0; padding:0; cursor:pointer; text-align:left;
+  font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase; letter-spacing:-.03em;
+  font-size:clamp(1.4rem,2.3vw,2.3rem); line-height:.95; color:rgba(20,12,11,.45); transition:color .25s; }
+.kw-pick button sup { font:700 .75rem/1 'Barlow Condensed',sans-serif; letter-spacing:.08em; margin-top:.15em; }
+.kw-pick button[aria-pressed="true"] { color:#fff; }
+.kw-pick button:hover { color:#140c0b; }
+.kw-pick button:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+.kw-hint { margin:0; max-width:18rem; font:400 .9rem/1.5 'Inter',sans-serif; color:rgba(255,255,255,.85); }
+.kw-list { list-style:none; margin:0; padding:45vh 1.4rem 50vh 0; display:flex; flex-direction:column; gap:clamp(1.8rem,5vh,3.4rem);
+  transition:opacity .35s ease; }
+.kw-list.out { opacity:0; }
+.kw-i { opacity:.2; filter:blur(5px); will-change:opacity, filter; }
+.kw-b { display:flex; align-items:flex-start; gap:1rem; width:100%; background:none; border:0; padding:0; cursor:pointer; text-align:left; color:#fff; }
+.kw-n { margin-top:.9em; font:500 1rem/1 'Inter',sans-serif; font-variant-numeric:tabular-nums; color:#fff; will-change:transform; }
+.kw-c { display:flex; flex-wrap:wrap; align-items:flex-end; column-gap:1.4rem; row-gap:.6rem; min-width:0; will-change:transform; }
+.kw-t { margin:0; font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%; text-transform:uppercase; letter-spacing:-.045em;
+  font-size:calc(clamp(2.6rem,6.6vw,8rem) * var(--fit,1)); line-height:.88; color:#fff; transition:color .25s; }
+.kw-d { margin:0 0 .5em; width:17.5rem; max-width:100%; font:400 .95rem/1.45 'Inter',sans-serif; color:#fff; }
+.kw-d small { display:block; margin-bottom:.35rem; font:700 .72rem/1 'Barlow Condensed',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:#140c0b; }
+.kw-b:hover .kw-t, .kw-b:focus-visible .kw-t { color:#140c0b; }
+.kw-b:focus-visible { outline:none; }
+@media (max-width:900px) {
+  .kw { grid-template-columns:1fr; }
+  .kw-side { position:sticky; top:0; z-index:2; padding:1rem 1.2rem .9rem; background:#E01616; gap:.7rem; }
+  .kw-pick { flex-direction:row; gap:1.2rem; }
+  .kw-pick button { font-size:1.05rem; }
+  .kw-hint { display:none; }
+  .kw-list { padding:30vh 1.2rem 45vh; }
+  .kw-n { display:none; }
+  .kw-t { font-size:calc(clamp(2rem,10.5vw,3.6rem) * var(--fit,1)); }
+}
+@media (prefers-reduced-motion: reduce) { .kw-i { filter:none; opacity:1; } .kw-list { transition:none; } }

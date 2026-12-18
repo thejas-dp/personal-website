@@ -279,6 +279,12 @@
                   : { l: r.left, t: r.top, r: r.right, b: r.bottom };
       }
     }
+    // a sticky header that the text passes under hides it there too
+    var cov = cfg.cover && page.querySelector(cfg.cover);
+    if (cov && cov.offsetHeight) {
+      var cb = cov.getBoundingClientRect().bottom;
+      box = box ? { l: box.l, t: Math.max(box.t, cb), r: box.r, b: box.b } : { l: -1e4, t: cb, r: 1e4, b: 1e4 };
+    }
     if (box && (box.r - box.l < 0.5 || box.b - box.t < 0.5)) return null;
     return { o: o, box: box, blur: blur };
   }
@@ -419,6 +425,6 @@
   // headings and main text of every section
   mount({ page: 'page-about', lines: '.au-stmt .au-l > span, .au-num-v' });
   mount({ page: 'page-ascent', lines: '.xp-slot', open: ['ascentOuter', 'ascent-open', '.ad-heading, .ad-history-title'] });
-  mount({ page: 'page-signal', lines: '.kw-t:not(.kw-plain)', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
+  mount({ page: 'page-signal', lines: '.kw-t:not(.kw-plain)', cover: '.kw-top', open: ['matOuter', 'mat-open', '.md-heading, .md-subtitle'] });
   mount({ page: 'page-contact', lines: '.cn-headline, .cn-val' });
 })();

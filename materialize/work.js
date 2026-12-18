@@ -24,18 +24,26 @@
   var sec = document.createElement('section');
   sec.className = 'kw';
   sec.setAttribute('aria-label', 'Work');
+  var WHAT = {
+    project: 'Case studies are whole projects I worked on: the problem, what I designed and built, and what it changed.',
+    fragment: 'Observations are short notes on products I use: one thing that works or doesn\u2019t, and what I would change.'
+  };
   sec.innerHTML =
-    '<div class="kw-side">' +
+    '<div class="kw-top">' +
       '<p class="kw-kicker">03 — Work</p>' +
       '<div class="kw-pick" role="group" aria-label="Choose a list">' +
-        '<button type="button" data-l="project" aria-pressed="true"><span class="kw-u">Case studies</span><sup>(' + pad(LISTS.project.length) + ')</sup>,</button>' +
+        '<button type="button" data-l="project" aria-pressed="true"><span class="kw-u">Case studies</span><sup>(' + pad(LISTS.project.length) + ')</sup></button>' +
+        '<span class="kw-sl" aria-hidden="true">/</span>' +
         '<button type="button" data-l="fragment" aria-pressed="false"><span class="kw-u">Observations</span><sup>(' + pad(LISTS.fragment.length) + ')</sup></button>' +
       '</div>' +
+    '</div>' +
+    '<div class="kw-side">' +
+      '<p class="kw-what" aria-live="polite">' + WHAT.project + '</p>' +
       '<p class="kw-hint">Scroll through the list. Pick a title to open it.</p>' +
     '</div>' +
     '<ol class="kw-list"></ol>';
   holder.insertBefore(sec, holder.firstChild);
-  var side = sec.querySelector('.kw-side'), list = sec.querySelector('.kw-list');
+  var side = sec.querySelector('.kw-side'), top = sec.querySelector('.kw-top'), what = sec.querySelector('.kw-what'), list = sec.querySelector('.kw-list');
   var picks = [].slice.call(sec.querySelectorAll('.kw-pick button'));
   var kind = 'project', items = [];
 
@@ -63,6 +71,8 @@
     kind = k;
     picks.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === k ? 'true' : 'false'); });
     list.classList.add('out');
+    what.classList.add('out');
+    setTimeout(function () { what.textContent = WHAT[k]; what.classList.remove('out'); }, reduce ? 0 : 260);
     setTimeout(function () { fill(); goal = null; pos = 0; holder.scrollTop = 0; update(); list.classList.remove('out'); }, reduce ? 0 : 320);
   }
   sec.addEventListener('click', function (e) {
@@ -77,7 +87,9 @@
   function update() {
     ticking = false;
     var H = holder.clientHeight;
-    side.style.height = window.innerWidth > 900 ? H + 'px' : '';
+    var th = top.offsetHeight;
+    sec.style.setProperty('--kw-top', th + 'px');
+    side.style.height = window.innerWidth > 900 ? (H - th) + 'px' : '';
     if (reduce) return;
     var top0 = holder.getBoundingClientRect().top, wide = window.innerWidth >= 1200;
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

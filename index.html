@@ -5808,6 +5808,9 @@ function renderFragments_UNUSED() {
        '<nav aria-label="Sections">'+items.map(function(it,k){return '<a href="#'+it[0]+'"'+(it[0]===pg.id?' aria-current="page"':'')+'><sup>'+it[1]+'</sup><b>'+it[2]+'</b>'+(k<items.length-1?'<i aria-hidden="true">,</i>':'')+'</a>';}).join('')+'</nav>';
      bar.querySelector('.sn-home').addEventListener('click',function(){ window.showNav(); });
      pg.insertBefore(bar,pg.firstChild);
+     /* the page list sits in the bottom right corner, not in the top bar */
+     const dock=document.createElement('div'); dock.className='sn sn-dock';
+     dock.appendChild(bar.querySelector('nav')); pg.appendChild(dock);
    });
  })();
  /* Esc: close whatever is open inside a page first, then leave the page */

@@ -46,3 +46,12 @@
 /* the glow layer stops at the top of the scroll area: fade its edge so the
    light runs softly up into the bar instead of ending on a hard line */
 .spage .ab-gl { -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 3.5rem); mask-image:linear-gradient(to bottom, transparent 0, #000 3.5rem); }
+
+/* the page list lives in the bottom right corner; the top bar keeps only the name */
+.spage .sn-dock { position:absolute; right:0; bottom:0; z-index:30; display:block; background:none !important; padding:clamp(.8rem,2vh,1.2rem) 1.4rem clamp(1rem,2.6vh,1.6rem);
+  transform:translateY(100%); }
+.spage.sp-active .sn-dock { transform:none; }
+.spage.sp-exit .sn-dock { transform:translateY(100%); }
+@media (max-width:768px) { .spage .sn-dock { left:0; padding:.8rem 1.2rem .9rem; } .sn-dock nav { justify-content:flex-start; } }
+/* a full screen record has its own controls in that corner: the list steps aside */
+.spage:has(#matOuter.mat-open) .sn-dock, .spage:has(#ascentOuter.ascent-open) .sn-dock { transform:translateY(100%); pointer-events:none; }

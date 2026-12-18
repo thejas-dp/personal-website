@@ -32,3 +32,12 @@
 #page-about.sp-active .au-name .au-ch > span { transform:none; }
 
 @media (prefers-reduced-motion: reduce) { .au-name .au-ch > span { transition:none; transform:none; } }
+
+/* the greeting over the name */
+.au-hi { position:absolute; z-index:32; margin:0; font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:112.5%;
+  text-transform:uppercase; letter-spacing:-.02em; line-height:1.1; color:#fff; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .3s; }
+#page-about.sp-active .au-hi { opacity:var(--hi,1); }
+.au-hi .au-ch { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.06em; }
+.au-hi .au-ch > span { display:inline-block; transform:translateY(105%); transition:transform .9s cubic-bezier(.16,1,.3,1) .25s; }
+#page-about.sp-active .au-hi .au-ch > span { transform:none; }
+@media (prefers-reduced-motion: reduce) { .au-hi .au-ch > span { transition:none; transform:none; } }

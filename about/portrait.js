@@ -31,6 +31,11 @@
   }).join('');
   name.addEventListener('click', function () { if (window.showNav) window.showNav(); });
   page.appendChild(name);
+  var hi = document.createElement('p');
+  hi.className = 'au-hi';
+  hi.innerHTML = '<span class="au-ch"><span style="--i:0">Hi, I\u2019m</span></span>';
+  page.appendChild(hi);
+  var hiH = 0;
 
   var BAYER = [0,48,12,60,3,51,15,63, 32,16,44,28,35,19,47,31, 8,56,4,52,11,59,7,55, 40,24,36,20,43,27,39,23,
                2,50,14,62,1,49,13,61, 34,18,46,30,33,17,45,29, 10,58,6,54,9,57,5,53, 42,26,38,22,41,25,37,21];
@@ -41,7 +46,7 @@
   var gw = 0, gh = 0, cell = 3, out = null;
   var W = 0, H = 0, full = 0, sMin = 1, nameH = 0, gut = 20, bar = 58;
   var dev = reduce ? 1 : 0, devStart = 0;   // develop-in progress
-  var p = 0, drawn = { dev: -1, p: -1 };
+  var p = 0, drawn = { dev: -1, p: -1, a: 0 };
 
   function layout() {
     W = page.clientWidth; H = scroller.clientHeight;
@@ -54,6 +59,11 @@
     var fs = 100 * (W - 2 * gut) / w;
     name.style.fontSize = fs + 'px';
     full = name.scrollWidth; nameH = name.offsetHeight;
+    hi.style.fontSize = Math.max(fs * 0.24, 18) + 'px';
+    // on a phone the glow bends the corner it sits in: there it is plain
+    hi.classList.toggle('au-plain', W < 700); if (W < 700) hi.classList.remove('lq-t');
+    hi.style.left = gut + 'px'; hi.style.top = gut + 'px';
+    hiH = hi.offsetHeight + fs * 0.06;
     sMin = Math.min(1, Math.max(150, Math.min(W * 0.12, 220)) / full);
     bar = Math.max(52, nameH * sMin + 30);
     page.style.setProperty('--au-bar', bar + 'px');
@@ -67,43 +77,72 @@
     return true;
   }
 
-  // draw the photo into the grid once per size; keep its luminance
+  // draw the photo once per size into its own square grid; keep its luminance
+  var S = 0, pl = null, cx = 0, base = 0, zbuf = null, ink = null;
   function sample() {
-    if (!img.naturalWidth || !gw) { src = null; return; }
-    var off = document.createElement('canvas');
-    off.width = gw; off.height = gh;
-    var o = off.getContext('2d');
-    o.fillStyle = '#fff'; o.fillRect(0, 0, gw, gh);
-    // portrait stands on the bottom edge, centred, a little under the name
+    if (!img.naturalWidth || !gw) { pl = null; return; }
     var size = W < 700 ? Math.min(gh * 0.8, gw * 1.55) : Math.min(gh * 0.9, gw * 0.62);
-    var x = (gw - size) / 2, y = gh - size;
-    o.drawImage(img, x, y, size, size);
-    var d = o.getImageData(0, 0, gw, gh).data;
-    src = new Float32Array(gw * gh);
-    for (var i = 0, j = 0; i < src.length; i++, j += 4) {
+    S = Math.round(size * 1.5);               // a denser grid than the screen: no holes when it turns
+    cx = gw / 2; base = gh;
+    var off = document.createElement('canvas');
+    off.width = S; off.height = S;
+    var o = off.getContext('2d');
+    o.drawImage(img, 0, 0, S, S);
+    var d = o.getImageData(0, 0, S, S).data;
+    pl = new Float32Array(S * S);
+    for (var i = 0, j = 0; i < pl.length; i++, j += 4) {
       var l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
       var v = l > 168 ? 1 : (l - 38) / (178 - 38);       // the grey wall drops out
       v = v < 0 ? 0 : v > 1 ? 1 : v;
       // lift the shadows so nothing goes solid: the darkest ink still has gaps
-      src[i] = v >= 1 ? 1 : 0.2 + 0.8 * Math.pow(v, 0.8);
+      pl[i] = v >= 1 ? 1 : 0.2 + 0.8 * Math.pow(v, 0.8);
     }
+    zbuf = new Float32Array(gw * gh);
+    ink = new Uint8Array(gw * gh);
   }
 
+  // like the flower (about/bloom.js): a solid seen in perspective, lit from
+  // the side and dithered cell by cell. The photo is wrapped on a half
+  // cylinder with its dark parts raised, so it turns like a head. It turns
+  // in as the page opens, and turns away and dissolves as the page scrolls.
+  var ang = 0, angGoal = 0;
   function render() {
-    if (!src || !out) return;
-    if (Math.abs(drawn.dev - dev) < 0.004 && Math.abs(drawn.p - p) < 0.002) return;
-    drawn.dev = dev; drawn.p = p;
-    var px = out.data, k = dev, gone = p * 0.95;
-    for (var y = 0, i = 0; y < gh; y++) {
-      var row = (y & 7) * 8;
+    if (!pl || !out) return;
+    if (Math.abs(drawn.dev - dev) < 0.004 && Math.abs(drawn.p - p) < 0.002 && Math.abs(drawn.a - ang) < 0.001) return;
+    drawn.dev = dev; drawn.p = p; drawn.a = ang;
+    zbuf.fill(-1e9); ink.fill(0);
+    var half = S / 2, sc = 1 / 1.5, R = half * 0.55, D = S * 2.2;
+    var cs = Math.cos(ang), sn = Math.sin(ang);
+    var hz = base - S * sc * 0.55;              // the eye line: about the face
+    var gone = p * 0.95, k = dev;
+    for (var v = 0; v < S; v++) {
+      var row = v * S, Y = v * sc;
       // develop from the bottom up: lower rows come in first
-      var rowK = k * 1.35 - (1 - y / gh) * 0.35;
-      for (var x = 0; x < gw; x++, i++) {
-        var t = (BAYER[row + (x & 7)] + 0.5) / 64, j = i * 4;
-        if (src[i] < t && t < rowK && t > gone) {
-          px[j] = INK[0]; px[j + 1] = INK[1]; px[j + 2] = INK[2]; px[j + 3] = 255;
-        } else px[j + 3] = 0;
+      var rowK = k * 1.35 - (1 - v / S) * 0.35;
+      if (rowK <= 0) continue;
+      for (var u = 0; u < S; u++) {
+        var lum = pl[row + u];
+        if (lum >= 1) continue;
+        var X = (u - half), nx = X / half;
+        var z = R * Math.sqrt(Math.max(0, 1 - nx * nx)) + (1 - lum) * S * 0.035;
+        var xr = X * cs + z * sn, zr = -X * sn + z * cs;
+        var f = D / (D - zr);
+        var sx = Math.round(cx + xr * sc * f), sy = Math.round(hz + (base - S * sc + Y - hz) * f);
+        if (sx < 0 || sy < 0 || sx >= gw || sy >= gh) continue;
+        var q = sy * gw + sx;
+        if (zr <= zbuf[q]) continue;
+        zbuf[q] = zr;
+        // light from the front left: the side turning away goes darker
+        var face = nx * cs - Math.sqrt(Math.max(0, 1 - nx * nx)) * sn;     // x of the turned normal
+        var shade = lum - Math.max(0, face) * 0.22 + Math.max(0, -face) * 0.08;
+        var t = (BAYER[(sy & 7) * 8 + (sx & 7)] + 0.5) / 64;
+        ink[q] = shade < t && t < rowK && t > gone ? 1 : 2;
       }
+    }
+    var px = out.data;
+    for (var i = 0, j = 0; i < ink.length; i++, j += 4) {
+      if (ink[i] === 1) { px[j] = INK[0]; px[j + 1] = INK[1]; px[j + 2] = INK[2]; px[j + 3] = 255; }
+      else px[j + 3] = 0;
     }
     ctx.putImageData(out, 0, 0);
   }
@@ -112,9 +151,11 @@
     var run = H * 0.7;
     p = run ? Math.min(1, Math.max(0, scroller.scrollTop / run)) : 0;
     var s = 1 + (sMin - 1) * p;
-    var y0 = gut, y1 = (bar - nameH * sMin) / 2;
+    var y0 = gut + hiH, y1 = (bar - nameH * sMin) / 2;
     var y = y0 + (y1 - y0) * p;
     name.style.transform = 'translate(-50%,' + y.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    hi.style.transform = 'translateY(' + (-p * hiH * 1.5).toFixed(1) + 'px)';
+    hi.style.setProperty('--hi', Math.max(0, 1 - p * 2.2).toFixed(3));
     page.classList.toggle('au-past', scroller.scrollTop >= H * 0.7);
     // the glow softens the screen's edges: once small and up in the bar, the name is plain
     var small = p > 0.75;
@@ -133,7 +174,11 @@
       dev = 1 - Math.pow(1 - u, 3);
       raf = requestAnimationFrame(frame);
     }
-    place(); render();
+    place();
+    angGoal = -0.75 * (1 - dev) + p * 0.9;
+    ang += (angGoal - ang) * (reduce ? 1 : 0.14);
+    if (Math.abs(angGoal - ang) > 0.001 && !raf) raf = requestAnimationFrame(frame);
+    render();
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -147,7 +192,7 @@
     if (on && !was) {
       requestAnimationFrame(function () {
         if (!layout()) return;
-        dev = reduce ? 1 : 0; devStart = 0; drawn.dev = -1;
+        dev = reduce ? 1 : 0; devStart = 0; drawn.dev = -1; ang = reduce ? 0 : -0.75;
         place(); kick();
       });
     }

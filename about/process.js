@@ -18,7 +18,7 @@
     { t: 'Frame', d: ['I', 'sit with the customer and the sales team', 'write the problem in one line', 'and agree what solving it is worth'],
       i: ['Enterprise discovery with banks and NBFCs', 'Problem statements', 'Opportunity sizing', 'Roadmaps and priorities'] },
     { t: 'Design', d: ['I', 'find where product, data and workflow touch', 'design the system, not the feature', 'and prototype it before it is built'],
-      i: ['User flows and prototypes', 'Interfaces through to what ships', 'Agent behaviour and workflows', 'System logic'] },
+      i: ['User flows and prototypes', 'Interfaces through to what ships', 'Workflows and automation', 'System logic'] },
     { t: 'Build', d: ['I', 'build it with engineering', 'release small', 'and get it live with real customers'],
       i: ['Specs, built with the CTO', 'Small, frequent releases', 'Launch plans', 'Enterprise rollout'] },
     { t: 'Measure', d: ['I', 'watch what people do', 'judge it by revenue and activation, not by output', 'and learn what to change'],

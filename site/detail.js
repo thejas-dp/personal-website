@@ -321,20 +321,26 @@
   // fail-safe: if a browser marks a panel open but its reveal never runs (the
   // clip-path / visibility transition), show it anyway shortly after
   function failSafe(outer, cls, wrapSel) {
-    var wrap = outer.querySelector(wrapSel), t = 0;
+    var wrap = outer.querySelector(wrapSel), timers = [];
+    var FORCE = ['visibility', 'clip-path', 'pointer-events', 'position', 'inset', 'z-index', 'opacity', 'transform', 'transition'];
+    function clear() { FORCE.forEach(function (k) { wrap.style.removeProperty(k); }); }
+    function check() {
+      if (!outer.classList.contains(cls)) return;
+      var cs = getComputedStyle(wrap), r = wrap.getBoundingClientRect();
+      var hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      var shown = cs.visibility === 'visible' && +cs.opacity > 0.5 && r.height > innerHeight * 0.5 &&
+        (!cs.clipPath || cs.clipPath === 'none' || /^inset\(0(px)?\)$/.test(cs.clipPath.replace(/ 0(px)?/g, ''))) &&
+        !!(hit && wrap.contains(hit));
+      if (shown) return;
+      // not on screen: lift it over everything and show it without the reveal
+      var set = { visibility: 'visible', 'clip-path': 'none', 'pointer-events': 'auto', position: 'fixed', inset: '0', 'z-index': '2147483000',
+        opacity: '1', transform: 'none', transition: 'none' };
+      Object.keys(set).forEach(function (k) { wrap.style.setProperty(k, set[k], 'important'); });
+    }
     new MutationObserver(function () {
-      clearTimeout(t);
-      if (!outer.classList.contains(cls)) { wrap.style.removeProperty('visibility'); wrap.style.removeProperty('clip-path'); wrap.style.removeProperty('pointer-events'); return; }
-      t = setTimeout(function () {
-        if (!outer.classList.contains(cls)) return;
-        var cs = getComputedStyle(wrap), r = wrap.getBoundingClientRect();
-        var hidden = cs.visibility !== 'visible' || (cs.clipPath && cs.clipPath !== 'none' && !/^inset\(0(px)?\)$/.test(cs.clipPath.replace(/ 0(px)?/g, ''))) || r.height < 40 || +cs.opacity < 0.5;
-        if (hidden) {
-          wrap.style.setProperty('visibility', 'visible', 'important');
-          wrap.style.setProperty('clip-path', 'none', 'important');
-          wrap.style.setProperty('pointer-events', 'auto', 'important');
-        }
-      }, 1100);
+      timers.forEach(clearTimeout); timers = [];
+      if (!outer.classList.contains(cls)) { clear(); return; }
+      timers = [setTimeout(check, 1000), setTimeout(check, 2500)];
     }).observe(outer, { attributes: true, attributeFilter: ['class'] });
   }
   failSafe(asc, 'ascent-open', '.ad-wrap');

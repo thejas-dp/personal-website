@@ -1,16 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════════
    ABOUT — 04 Approach: where I operate
-   Four disciplines as a Venn diagram, drawn like the flower in the
-   process section: low-resolution, 8×8 Bayer dither, hard pixels, the
-   site's near-black dots. More circles over a point, more dots there.
-   A tall section with a full-screen panel pinned inside it; the scroll
-   through it walks seven steps:
-     0  intro — four circles, apart
-     1–4 people, design, engineering, business — each one fills in turn
-     5  none is enough alone — the circles slide together
-     6  product — they close in and the centre turns solid white
-   Positions and densities follow the scroll continuously (eased, as the
-   flower does); the text on the left changes per step and rises in.
+   A Venn of the four disciplines, drawn like the flower in the process
+   section: low resolution, 8×8 Bayer dither, hard pixels, near-black dots;
+   more circles over a point, more dots there.
+   A tall section with a full-screen panel pinned inside it. It starts
+   empty; scrolling lands one circle at a time (people, design,
+   engineering, business), each overlapping the ones before, and its one
+   line of text appears beside it. When the fourth has landed, the centre
+   where all four meet turns white: Product. Everything follows the
+   scroll continuously, eased, as the flower does.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -20,56 +18,13 @@
   var page = document.getElementById('page-about');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var pin = sec.querySelector('.au-vn-pin');
-  var box = sec.querySelector('.au-vn-text');
-  var fig = sec.querySelector('.au-vn-fig');
   var cv = sec.querySelector('.au-vn-cv');
-  var tags = [].slice.call(sec.querySelectorAll('.au-vn-t'));
+  var lines = [].slice.call(sec.querySelectorAll('.au-vn-line'));
   var core = sec.querySelector('.au-vn-core');
-  var roll = sec.querySelector('.au-vn-roll');
+  var end = sec.querySelector('.au-vn-end');
 
-  function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-  var STEPS = [
-    { k: 'Where I operate', t: 'Four things', d: ['Good products need four things to be true at once.', 'I work across all four.'] },
-    { k: 'Understanding desirability', t: 'People', d: ['Users, their needs, behaviour and frustrations —', 'and which problems are worth solving.'],
-      q: 'Are we solving something people actually need?' },
-    { k: 'Creating the experience', t: 'Design', d: ['Turning problems into clear workflows', 'and interactions people understand and use.'],
-      q: 'Can people use this effectively?' },
-    { k: 'Establishing feasibility', t: 'Engineering', d: ['Technology, architecture and constraints —', 'how an idea becomes a working product.'],
-      q: 'Can we actually build this, and build it well?' },
-    { k: 'Establishing viability', t: 'Business', d: ['Commercial value, business models, growth,', 'resources and what the company needs first.'],
-      q: 'Does this create sustainable value?' },
-    { k: 'None of them is enough', t: 'Alone', l: [
-        ['People without engineering', 'ideas people want that cannot be built.'],
-        ['Engineering without people', 'impressive technology nobody needs.'],
-        ['Design without business', 'beautiful experiences with no model behind them.'],
-        ['Business without design', 'viable ideas that are hard to use.'] ] },
-    { k: 'Where they meet', t: 'Product', d: ['Product, design, enterprise AI, operations, growth —', 'to me they are parts of one problem, not separate jobs.', 'Systems thinking is the thread: how a decision in one', 'moves the other three.'],
-      s: 'I don\'t look at product as a single discipline. I look at it as the intersection of people, design, engineering and business.' }
-  ];
-  var N = STEPS.length;
-  var PER = 1.15;                               // screens of scroll per step
-
-  roll.innerHTML = STEPS.map(function (s, k) { return '<span>' + (k < 9 ? '0' : '') + (k + 1) + '</span>'; }).join('');
-  var digits = [].slice.call(roll.children);
-
-  function ml(x, n, cls) { return '<span class="au-ml' + (cls ? ' ' + cls : '') + '" style="--n:' + n + '"><span>' + x + '</span></span>'; }
-  var cur = -1;
-  function show(k) {
-    if (k === cur) return;
-    var up = k > cur; cur = k;
-    var st = STEPS[k], n = 0, h = '';
-    h += '<p class="au-vn-k">' + ml(esc(st.k), n++) + '</p>';
-    h += '<h3 class="au-vn-h">' + ml(esc(st.t), n++) + '</h3>';
-    if (st.d) h += '<p class="au-vn-d">' + st.d.map(function (x) { return ml(esc(x), n++); }).join('') + '</p>';
-    if (st.q) h += '<div class="au-vn-q"><p class="au-vn-qk">' + ml('The question', n++) + '</p><p class="au-vn-qv">' + ml(esc(st.q), n++) + '</p></div>';
-    if (st.l) h += '<ul class="au-vn-l">' + st.l.map(function (x) { return '<li>' + ml('<b>' + esc(x[0]) + '</b> ' + esc(x[1]), n++) + '</li>'; }).join('') + '</ul>';
-    if (st.s) h += '<p class="au-vn-s">' + ml(esc(st.s), n++) + '</p>';
-    box.innerHTML = h;
-    sec.classList.toggle('au-vn-down', !up);
-    sec.classList.remove('au-vn-swap'); void sec.offsetWidth; sec.classList.add('au-vn-swap');
-    digits.forEach(function (el, v) { el.style.transform = 'translateY(' + (v - k) * 100 + '%)'; });
-    tags.forEach(function (el, i) { el.classList.toggle('on', k === i + 1); });
-  }
+  var STEPS = 5;                                 // four circles, then the centre
+  var PER = 1;                                   // screens of scroll per step
 
   // ── the diagram ──
   var R = 200;                                   // render resolution (square)
@@ -79,33 +34,31 @@
   var B = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,
            3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
   var DIR = [[-1, -1], [1, -1], [-1, 1], [1, 1]];   // people, design, engineering, business
-  var RAD = 0.215;
+  var RAD = 0.235, D = 0.115;                       // circle radius and offset from the middle
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth(t) { t = clamp(t); return t * t * (3 - 2 * t); }
-  // how far each circle sits from the middle, by step position f (0…N)
-  function spread(f) {
-    if (f < 4.4) return lerp(0.262, 0.245, f / 4.4);
-    if (f < 5.3) return lerp(0.245, 0.125, smooth((f - 4.4) / 0.9));
-    if (f < 5.6) return 0.125;
-    return lerp(0.125, 0.09, smooth((f - 5.6) / 0.8));
-  }
-  function activity(f, i) { return smooth(1 - Math.abs(f - (i + 1.5)) * 1.5); }
+  // how far circle i has landed (0 = not there, 1 = in place), from the step position f
+  function landed(f, i) { return smooth((f - i - 0.15) / 0.7); }
+
   function render(f) {
-    var d = spread(f), act = [0, 1, 2, 3].map(function (i) { return activity(f, i); });
-    var glow = smooth((f - 5.75) / 0.6), quiet = smooth((f - 4.6) / 0.6);
-    var C = DIR.map(function (v) { return [0.5 + v[0] * d, 0.5 + v[1] * d]; });
-    var r2 = RAD * RAD;
+    var a = [0, 1, 2, 3].map(function (i) { return landed(f, i); });
+    var glow = smooth((f - 4.15) / 0.6);
+    // each circle slides in from further out and grows as it lands
+    var C = DIR.map(function (v, i) {
+      var off = D + (1 - a[i]) * 0.16;
+      return [0.5 + v[0] * off, 0.5 + v[1] * off, RAD * (0.55 + 0.45 * a[i])];
+    });
     for (var y = 0, o = 0; y < R; y++) {
       var fy = (y + 0.5) / R;
       for (var x = 0; x < R; x++, o += 4) {
         var fx = (x + 0.5) / R, dens = 0, inAll = 0;
         for (var i = 0; i < 4; i++) {
-          var dx = fx - C[i][0], dy = fy - C[i][1], q = dx * dx + dy * dy;
-          if (q < r2) {
+          if (a[i] <= 0.001) continue;
+          var dx = fx - C[i][0], dy = fy - C[i][1], q = Math.sqrt(dx * dx + dy * dy), r = C[i][2];
+          if (q < r) {
             inAll++;
-            var rim = clamp((1 - Math.sqrt(q) / RAD) * 9);   // a thin soft edge, so circles read as circles
-            dens += (0.16 + 0.5 * act[i] * (1 - quiet)) * (0.55 + 0.45 * rim);
+            var rim = clamp((1 - q / r) * 10);       // a soft edge, so each circle reads as a circle
+            dens += 0.24 * a[i] * (0.6 + 0.4 * rim);
           }
         }
         var th = B[(y & 7) * 8 + (x & 7)];
@@ -115,19 +68,15 @@
       }
     }
     ctx.putImageData(img, 0, 0);
-    // labels sit in each circle's outer lobe
-    tags.forEach(function (el, i) {
-      var lx = C[i][0] + DIR[i][0] * RAD * 0.42, ly = C[i][1] + DIR[i][1] * RAD * 0.42;
-      el.style.left = (lx * 100) + '%'; el.style.top = (ly * 100) + '%';
-      el.style.setProperty('--a', (0.55 + 0.45 * Math.max(act[i], quiet)).toFixed(3));
-    });
+    lines.forEach(function (el, i) { el.style.setProperty('--a', a[i].toFixed(3)); });
     core.style.setProperty('--g', glow.toFixed(3));
+    end.style.setProperty('--g', glow.toFixed(3));
   }
 
   // ── scroll ──
   function H() { return scroller.clientHeight; }
   function layout() {
-    sec.style.height = (H() * (N * PER + 0.6)) + 'px';
+    sec.style.height = (H() * (STEPS * PER + 1)) + 'px';
     pin.style.height = H() + 'px';
   }
   function top0() { return sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop; }
@@ -143,11 +92,8 @@
     ticking = false;
     var h = H(), run = sec.offsetHeight - h, y = scroller.scrollTop - top0();
     var p = Math.max(0, Math.min(1, y / run));
-    var f = p * N;
-    show(Math.min(Math.floor(f), N - 1));
+    target = p * (STEPS + 0.2);                  // a little hold at the end, fully lit
     var vis = y > -h && y < run + h;
-    sec.classList.toggle('au-vn-in', vis);
-    target = Math.min(f, N);
     if (!vis || !page.classList.contains('sp-active')) { shown = target; return; }
     if (reduce) { shown = target; render(shown); return; }
     if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
@@ -157,5 +103,5 @@
   window.addEventListener('resize', function () { layout(); req(); });
   new MutationObserver(function () { if (page.classList.contains('sp-active')) { layout(); req(); } })
     .observe(page, { attributes: true, attributeFilter: ['class'] });
-  layout(); show(0); render(0); req();
+  layout(); render(0); req();
 })();

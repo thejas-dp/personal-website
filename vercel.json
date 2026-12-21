@@ -37,12 +37,12 @@
   "redirects": [
     {
       "source": "/signal",
-      "destination": "/#page-work",
+      "destination": "/#portfolio",
       "permanent": true
     },
     {
       "source": "/signal/(.*)",
-      "destination": "/#page-work",
+      "destination": "/#portfolio",
       "permanent": true
     }
   ]

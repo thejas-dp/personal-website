@@ -23,7 +23,7 @@
     sec.setAttribute('aria-label', 'Experiences');
     sec.innerHTML =
       '<div class="xp-pin">' +
-        '<div class="xp-top"><span>02 — Experiences</span><span>Scroll ↓</span></div>' +
+        '<div class="xp-top"><span>02 — Career</span><span>Scroll ↓</span></div>' +
         '<div class="xp-stage">' +
           '<div class="xp-track">' +
             '<h2 class="xp-slot xp-intro on">Where I have worked</h2>' +

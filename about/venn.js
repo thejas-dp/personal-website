@@ -38,12 +38,12 @@
       q: 'Can we actually build this, and build it well?' },
     { k: 'Establishing viability', t: 'Business', d: ['Commercial value, business models, growth,', 'resources and what the company needs first.'],
       q: 'Does this create sustainable value?' },
-    { k: 'None is enough alone', t: 'Alone', l: [
+    { k: 'None of them is enough', t: 'Alone', l: [
         ['People without engineering', 'ideas people want that cannot be built.'],
         ['Engineering without people', 'impressive technology nobody needs.'],
         ['Design without business', 'beautiful experiences with no model behind them.'],
         ['Business without design', 'viable ideas that are hard to use.'] ] },
-    { k: 'Where they meet', t: 'Product', d: ['My work has spanned product, design, enterprise AI, operations and growth.', 'I don\'t treat them as separate jobs — they are parts of the same problem.', 'Systems thinking is the thread: seeing how a decision in one moves the other three.'],
+    { k: 'Where they meet', t: 'Product', d: ['Product, design, enterprise AI, operations, growth —', 'to me they are parts of one problem, not separate jobs.', 'Systems thinking is the thread: how a decision in one', 'moves the other three.'],
       s: 'I don\'t look at product as a single discipline. I look at it as the intersection of people, design, engineering and business.' }
   ];
   var N = STEPS.length;
@@ -88,7 +88,7 @@
     if (f < 4.4) return lerp(0.262, 0.245, f / 4.4);
     if (f < 5.3) return lerp(0.245, 0.125, smooth((f - 4.4) / 0.9));
     if (f < 5.6) return 0.125;
-    return lerp(0.125, 0.07, smooth((f - 5.6) / 0.8));
+    return lerp(0.125, 0.09, smooth((f - 5.6) / 0.8));
   }
   function activity(f, i) { return smooth(1 - Math.abs(f - (i + 1.5)) * 1.5); }
   function render(f) {

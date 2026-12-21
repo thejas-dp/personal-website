@@ -114,7 +114,7 @@
   padding-bottom:.06em; margin-bottom:clamp(1.4rem,3.5vh,2.4rem);
   font-family:'Archivo Wide','Antonio',sans-serif; font-weight:900; font-stretch:100%; text-transform:uppercase; letter-spacing:-.06em;
   font-size:clamp(3.4rem,13vw,15rem); line-height:.8; color:#fff; }
-.au-proc-head::after { content:''; position:absolute; left:0; right:0; bottom:-.08em; height:1px; background:var(--dark);
+.au-proc-head::after { display:none; content:''; position:absolute; left:0; right:0; bottom:-.08em; height:1px; background:var(--dark);
   transform:scaleX(0); transform-origin:left; transition:transform 0s; }
 .au-proc-in .au-proc-head::after { transform:scaleX(1); transition:transform 1.5s cubic-bezier(.4,0,.2,1) .2s; }
 .au-proc-num { display:flex; margin:0; }

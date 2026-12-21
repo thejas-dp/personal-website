@@ -54,6 +54,34 @@
       '<span class="dx-next-k">' + (label || ('Next ' + K.one.toLowerCase())) + ' \u2014 ' + pad(j + 1) + ' / ' + pad(d.length) + '</span>' +
       '<span class="dx-next-t">' + esc(K.name(d[j])) + '<i aria-hidden="true">\u2192</i></span></button>';
   }
+  // ── Baseline-style grid: a narrow rail on the left (where you are, the contents,
+  // then the title and the facts at its foot, pinned while you read) and a wide
+  // main column that opens on the lead as a big statement, then the chapters.
+  // Inside a chapter the text sits on three columns, the paragraphs staggered
+  // left and right; quotes, numbers and lists run the full width.
+  function grid(railTop, railFoot, mainTop) {
+    var g = document.createElement('div');
+    g.className = 'dx-grid';
+    g.innerHTML = '<aside class="dx-rail"><div class="dx-rail-top">' + railTop + '</div><div class="dx-rail-foot">' + railFoot + '</div></aside>' +
+      '<div class="dx-main">' + mainTop + '</div>';
+    return g;
+  }
+  function chapter(t, i, nodes) {
+    var sec = document.createElement('section');
+    sec.className = 'dx-ch';
+    sec.innerHTML = '<header class="dx-ch-h"><h3 class="dx-ch-t">' + esc(t) + '</h3><span class="dx-ch-n">' + pad(i + 1) + '</span></header>';
+    var b = document.createElement('div');
+    b.className = 'dx-ch-b';
+    var k = 0;
+    nodes.forEach(function (n) {
+      n.style.marginTop = ''; n.style.marginBottom = '';
+      if (n.matches('.md-body, .ad-did-text, p:not([class])')) n.classList.add(k++ % 2 ? 'dx-r' : 'dx-l');
+      else n.classList.add('dx-w');
+      b.appendChild(n);
+    });
+    sec.appendChild(b);
+    return sec;
+  }
   // ── the write-up as an editorial page: a hero with the facts, then numbered
   // chapters (one per label in the text), with a contents list pinned beside them
   function words(el) { return (el.textContent || '').trim().split(/\s+/).length; }
@@ -64,9 +92,6 @@
       if (n.classList.contains('md-section')) [].slice.call(n.children).forEach(function (x) { flat.push(x); });
       else flat.push(n);
     });
-    var hero = document.createElement('header');
-    hero.className = 'dx-hero';
-    var logo = document.getElementById('mdGhostText');
     var kick = flat.filter(function (n) { return n.matches('.md-role, .md-platform-badge'); })[0];
     var head = flat.filter(function (n) { return n.classList.contains('md-heading'); })[0];
     var sub = flat.filter(function (n) { return n.classList.contains('md-subtitle'); })[0];
@@ -78,43 +103,25 @@
       ch.nodes.push(n);
     });
     var min = Math.max(1, Math.round(words(c) / 230));
-    hero.innerHTML =
-      '<div class="dx-hero-top"><p class="dx-hero-k">' + K.one + ' ' + pad(M.idx + 1) + '</p><div class="dx-hero-logo">' + (logo ? logo.innerHTML : '') + '</div></div>' +
-      '<div class="dx-hero-t"></div>' +
-      '<div class="dx-hero-foot"><dl class="dx-facts">' +
+    var lead = M.kind === 'project' ? (sub ? sub.textContent : item.subtitle) : (item.sub || '');
+    var facts = '<dl class="dx-facts">' +
         (kick ? '<div><dt>' + (M.kind === 'project' ? 'Role' : 'Product') + '</dt><dd class="dx-kick"></dd></div>' : '') +
         '<div><dt>Reading time</dt><dd>' + min + ' min</dd></div>' +
-        (chs.length > 1 ? '<div><dt>Chapters</dt><dd>' + pad(chs.length) + '</dd></div>' : '') + '</dl>' +
-        '<p class="dx-lead">' + esc(M.kind === 'project' ? (sub ? sub.textContent : item.subtitle) : (item.sub || '')) + '</p></div>';
-    if (head) hero.querySelector('.dx-hero-t').appendChild(head);
-    if (kick) { kick.classList.add('dx-kick-in'); hero.querySelector('.dx-kick').appendChild(kick); }
-    var doc = document.createElement('div');
-    doc.className = 'dx-doc' + (chs.length < 2 ? ' dx-doc--one' : '');
-    var toc = document.createElement('nav');
-    toc.className = 'dx-toc';
-    toc.setAttribute('aria-label', 'Chapters');
-    toc.innerHTML = '<p class="dx-toc-k">Contents</p><ol>' + chs.map(function (x, i) {
+        (chs.length > 1 ? '<div><dt>Chapters</dt><dd>' + pad(chs.length) + '</dd></div>' : '') + '</dl>';
+    var toc = chs.length > 1 ? '<nav class="dx-toc" aria-label="Chapters"><p class="dx-toc-k">Contents</p><ol>' + chs.map(function (x, i) {
       return '<li><button type="button" data-ch="' + i + '"><span>' + pad(i + 1) + '</span>' + esc(x.t) + '</button></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol></nav>' : '';
+    var g = grid('<p class="dx-hero-k">' + K.one + ' ' + pad(M.idx + 1) + ' / ' + pad(K.data().length) + '</p>' + toc,
+      '<div class="dx-hero-t"></div>' + facts,
+      lead ? '<p class="dx-lead">' + esc(lead) + '</p>' : '');
+    if (head) g.querySelector('.dx-hero-t').appendChild(head);
+    if (kick) { kick.classList.add('dx-kick-in'); g.querySelector('.dx-kick').appendChild(kick); }
     var body = document.createElement('div');
-    body.className = 'dx-chs';
-    chs.forEach(function (x, i) {
-      var sec = document.createElement('section');
-      sec.className = 'dx-ch';
-      sec.innerHTML = '<header class="dx-ch-h"><span class="dx-ch-n">' + pad(i + 1) + '</span><h3 class="dx-ch-t">' + esc(x.t) + '</h3></header>';
-      var b = document.createElement('div');
-      b.className = 'dx-ch-b';
-      x.nodes.forEach(function (n) { n.style.marginTop = ''; n.style.marginBottom = ''; b.appendChild(n); });
-      var first = b.querySelector(':scope > .md-body');
-      if (first && i === 0) first.classList.add('dx-first');
-      sec.appendChild(b);
-      body.appendChild(sec);
-    });
-    doc.appendChild(toc);
-    doc.appendChild(body);
+    body.className = 'dx-chs' + (chs.length < 2 ? ' dx-chs--one' : '');
+    chs.forEach(function (x, i) { body.appendChild(chapter(x.t, i, x.nodes)); });
+    g.querySelector('.dx-main').appendChild(body);
     c.innerHTML = '';
-    c.appendChild(hero);
-    c.appendChild(doc);
+    c.appendChild(g);
   }
   function tocSync(c) {
     var secs = c.querySelectorAll('.dx-ch'), btns = c.querySelectorAll('.dx-toc button');
@@ -128,8 +135,8 @@
     var c = document.getElementById('mdContent');
     var old = c.querySelector('.dx-next');
     if (old) old.remove();
-    if (!c.querySelector('.dx-doc')) reflowMat(c);
-    c.insertAdjacentHTML('beforeend', nextHTML(M.kind, M.idx));
+    if (!c.querySelector('.dx-grid')) reflowMat(c);
+    (c.querySelector('.dx-main') || c).insertAdjacentHTML('beforeend', nextHTML(M.kind, M.idx));
     c.scrollTop = 0;
     tocSync(c);
   }
@@ -223,40 +230,30 @@
   var aKicker = document.createElement('p');
   aKicker.className = 'ad-kicker';
   aContent.insertBefore(aKicker, aContent.firstChild);
-  // the profile as an editorial page: hero, the three facts, then two numbered chapters
+  // the profile on the same grid: the rail holds where you are, the role and the
+  // three facts; the main column opens on what the job was, then two chapters
   (function () {
-    var hero = document.createElement('header');
-    hero.className = 'dx-hero';
-    hero.innerHTML = '<div class="dx-hero-top"></div><div class="dx-hero-t"></div>';
-    var top = hero.firstChild;
-    top.appendChild(aKicker);
+    var g = grid('', '<div class="dx-hero-t"></div>', '');
+    g.querySelector('.dx-rail-top').appendChild(aKicker);
     var logo = document.createElement('div');
     logo.className = 'dx-hero-logo';
-    top.appendChild(logo);
-    hero.querySelector('.dx-hero-t').appendChild(document.getElementById('adHeading'));
-    var foot = document.createElement('div');
-    foot.className = 'dx-hero-foot';
-    var meta = aContent.querySelector('.ad-meta-cols');
-    foot.appendChild(meta);
-    foot.appendChild(document.getElementById('adDesc'));
-    hero.appendChild(foot);
-    aContent.insertBefore(hero, aContent.firstChild);
+    g.querySelector('.dx-rail-top').appendChild(logo);
+    g.querySelector('.dx-hero-t').appendChild(document.getElementById('adHeading'));
+    g.querySelector('.dx-rail-foot').appendChild(aContent.querySelector('.ad-meta-cols'));
+    var main = g.querySelector('.dx-main');
+    var desc = document.getElementById('adDesc');
+    desc.classList.add('dx-lead');
+    main.appendChild(desc);
     var labels = [].slice.call(aContent.querySelectorAll(':scope > .ad-section-label'));
-    var doc = document.createElement('div');
-    doc.className = 'dx-chs dx-chs--full';
+    var body = document.createElement('div');
+    body.className = 'dx-chs';
     labels.forEach(function (lab, i) {
       var block = lab.nextElementSibling;
-      var sec = document.createElement('section');
-      sec.className = 'dx-ch';
-      sec.innerHTML = '<header class="dx-ch-h"><span class="dx-ch-n">' + pad(i + 1) + '</span><h3 class="dx-ch-t">' + esc(title(lab.textContent.trim())) + '</h3></header>';
-      var b = document.createElement('div');
-      b.className = 'dx-ch-b';
-      b.appendChild(block);
-      sec.appendChild(b);
-      doc.appendChild(sec);
+      body.appendChild(chapter(title(lab.textContent.trim()), i, [block]));
       lab.remove();
     });
-    aContent.insertBefore(doc, hero.nextSibling);
+    main.appendChild(body);
+    aContent.insertBefore(g, aContent.firstChild);
   })();
   function decorateAsc() {
     var n = JOBS.length, j = JOBS[A.idx];
@@ -270,7 +267,7 @@
     var old = aContent.querySelector('.dx-next');
     if (old) old.remove();
     var k = (A.idx + 1) % n;
-    aContent.insertAdjacentHTML('beforeend', '<button type="button" class="dx-next" data-next="' + k + '"><span class="dx-next-k">Next company \u2014 ' + pad(k + 1) + ' / ' + pad(n) + '</span>' +
+    aContent.querySelector('.dx-main').insertAdjacentHTML('beforeend', '<button type="button" class="dx-next" data-next="' + k + '"><span class="dx-next-k">Next company \u2014 ' + pad(k + 1) + ' / ' + pad(n) + '</span>' +
       '<span class="dx-next-t">' + esc(title(JOBS[k].name)) + '<i aria-hidden="true">\u2192</i></span></button>');
     aContent.scrollTop = 0;
   }

@@ -281,7 +281,7 @@
     }
     // a sticky header that the text passes under hides it there too
     var cov = cfg.cover && page.querySelector(cfg.cover);
-    if (cov && cov.offsetHeight && !(cfg.free && el.matches(cfg.free))) {
+    if (cov && cov.offsetHeight && !(cfg.free && el.matches(cfg.free)) && !(cfg.open && el.closest('#' + cfg.open[0]))) {
       var cb = cov.getBoundingClientRect().bottom;
       box = box ? { l: box.l, t: Math.max(box.t, cb), r: box.r, b: box.b } : { l: -1e4, t: cb, r: 1e4, b: 1e4 };
     }

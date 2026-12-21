@@ -3392,7 +3392,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
         </div>
       </a>
 
-      <a class="ln-row" href="#page-ascent" data-ln-target="page-ascent">
+      <a class="ln-row" href="#page-experiences" data-ln-target="page-ascent">
         <div class="ln-row-inner">
           <div class="ln-label-col">
             <span class="ln-label">my journey</span>
@@ -3403,7 +3403,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
         </div>
       </a>
 
-      <a class="ln-row" href="#page-signal" data-ln-target="page-signal">
+      <a class="ln-row" href="#page-work" data-ln-target="page-signal">
         <div class="ln-row-inner">
           <div class="ln-label-col">
             <span class="ln-label">my work</span>
@@ -3463,10 +3463,10 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-ascent')">
-          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">ASCENT</span>
+          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">EXPERIENCES</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-signal')">
-          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">SIGNAL</span>
+          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">WORK</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-contact')">
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
@@ -3557,7 +3557,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
       </div>
       <div class="asp-left-hero">
         <div class="asp-hero-num">(02)</div>
-        <div class="asp-hero-title">ASCENT</div>
+        <div class="asp-hero-title">EXPERIENCES</div>
         <button type="button" class="asp-hero-back" onclick="showNav()"><span aria-hidden="true">(←)</span> HOME</button>
       </div>
       <nav class="asp-left-nav">
@@ -3566,10 +3566,10 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
         <div class="asp-nav-item asp-nav-item--active">
-          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">ASCENT</span>
+          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">EXPERIENCES</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-signal')">
-          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">SIGNAL</span>
+          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">WORK</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-contact')">
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
@@ -3708,7 +3708,7 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
       </div>
       <div class="asp-left-hero">
         <div class="asp-hero-num">(03)</div>
-        <div class="asp-hero-title">SIGNAL</div>
+        <div class="asp-hero-title">WORK</div>
         <button type="button" class="asp-hero-back" onclick="showNav()"><span aria-hidden="true">(←)</span> HOME</button>
       </div>
       <nav class="asp-left-nav">
@@ -3717,10 +3717,10 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-ascent')">
-          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">ASCENT</span>
+          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">EXPERIENCES</span>
         </div>
         <div class="asp-nav-item asp-nav-item--active">
-          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">SIGNAL</span>
+          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">WORK</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-contact')">
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
@@ -3793,10 +3793,10 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           <span class="asp-nav-num">(01)</span><span class="asp-nav-label">IDENTITY</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-ascent')">
-          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">ASCENT</span>
+          <span class="asp-nav-num">(02)</span><span class="asp-nav-label">EXPERIENCES</span>
         </div>
         <div class="asp-nav-item" onclick="navigateTo('page-signal')">
-          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">SIGNAL</span>
+          <span class="asp-nav-num">(03)</span><span class="asp-nav-label">WORK</span>
         </div>
         <div class="asp-nav-item asp-nav-item--active">
           <span class="asp-nav-num">(04)</span><span class="asp-nav-label">CONNECT</span>
@@ -5815,7 +5815,7 @@ function renderFragments_UNUSED() {
  const goPage=window.navigateTo, goHome=window.showNav;
  window.navigateTo=function(id){
    goPage(id);
-   if(!routing && location.hash!=='#'+id) history.pushState({page:id},'','#'+id);
+   if(!routing && location.hash.split('/')[0]!=='#'+pub(id)) history.pushState({page:id},'','#'+pub(id));
  };
  window.showNav=function(){
    const fromPage=typeof _currentPage!=='undefined' && _currentPage && _currentPage!=='page-home';
@@ -5823,12 +5823,16 @@ function renderFragments_UNUSED() {
    if(!routing && fromPage && location.hash && location.hash!=='#page-home') history.pushState({page:'page-home'},'','#page-home');
  };
  window.navigateBack=window.showNav;
+ // the address bar uses the visible section names; the page ids inside stay as they were
+ const PUB={'page-ascent':'page-experiences','page-signal':'page-work'}, INT={'page-experiences':'page-ascent','page-work':'page-signal'};
+ function pub(id){ return PUB[id]||id; }
  function route(){
    routing=true;
-   const full=location.hash.slice(1)||'page-home', id=full.split('/')[0], sub=full.split('/')[1];
+   const full=location.hash.slice(1)||'page-home', raw=full.split('/')[0], sub=full.split('/')[1], id=INT[raw]||raw;
+   if(PUB[raw]) history.replaceState(history.state,'','#'+PUB[raw]+(sub?'/'+sub:''));
    if(allowed.includes(id)){ if(id==='page-home') window.showNav(); else window.navigateTo(id); }
    routing=false;
-   // a link straight to one company: #page-ascent/niti-ai, #page-ascent/procial, #page-ascent/fabrik
+   // a link straight to one company: #page-experiences/niti-ai, /procial, /fabrik
    if(id==='page-ascent' && sub && typeof ASCENT_JOBS!=='undefined'){
      const k=ASCENT_JOBS.findIndex(function(j){return j.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===sub;});
      if(k>=0) setTimeout(function(){ window.ascentSelect(null,k); },900);
@@ -5837,7 +5841,7 @@ function renderFragments_UNUSED() {
  window.addEventListener('popstate',route);
  window.addEventListener('hashchange',route);
  route();
- document.querySelectorAll('.asp-nav-item[onclick]').forEach(function(el){const m=el.getAttribute('onclick').match(/navigateTo\('([^']+)'\)/);if(!m)return;const a=document.createElement('a');a.className=el.className;a.href='#'+m[1];a.innerHTML=el.innerHTML;el.replaceWith(a);});
+ document.querySelectorAll('.asp-nav-item[onclick]').forEach(function(el){const m=el.getAttribute('onclick').match(/navigateTo\('([^']+)'\)/);if(!m)return;const a=document.createElement('a');a.className=el.className;a.href='#'+pub(m[1]);a.innerHTML=el.innerHTML;el.replaceWith(a);});
 
  /* slim top bar on every section page (replaces the left sidebar) */
  (function(){
@@ -5846,7 +5850,7 @@ function renderFragments_UNUSED() {
      const bar=document.createElement('header');
      bar.className='sn';
      bar.innerHTML='<button type="button" class="sn-home" aria-label="Thejas dp, back to home"><span aria-hidden="true">Thejas dp</span><span aria-hidden="true">\u2190 Home</span></button>'+
-       '<nav aria-label="Sections">'+items.map(function(it,k){return '<a href="#'+it[0]+'"'+(it[0]===pg.id?' aria-current="page"':'')+'><sup>'+it[1]+'</sup><b>'+it[2]+'</b>'+(k<items.length-1?'<i aria-hidden="true">,</i>':'')+'</a>';}).join('')+'</nav>';
+       '<nav aria-label="Sections">'+items.map(function(it,k){return '<a href="#'+pub(it[0])+'"'+(it[0]===pg.id?' aria-current="page"':'')+'><sup>'+it[1]+'</sup><b>'+it[2]+'</b>'+(k<items.length-1?'<i aria-hidden="true">,</i>':'')+'</a>';}).join('')+'</nav>';
      bar.querySelector('.sn-home').addEventListener('click',function(){ window.showNav(); });
      pg.insertBefore(bar,pg.firstChild);
      /* the page list sits in the bottom right corner, not in the top bar */

@@ -3518,6 +3518,19 @@ a:focus-visible,button:focus-visible {outline:3px solid white;outline-offset:-4p
           </div>
           <noscript><p>Frame, design, ship, grow.</p></noscript>
         </section>
+        <section class="au-vn" id="auVenn" aria-label="Approach">
+          <div class="au-vn-pin">
+            <p class="au-label au-vn-label"><span>04</span>Approach</p>
+            <div class="au-vn-text" aria-live="polite"></div>
+            <div class="au-vn-fig" aria-hidden="true">
+              <canvas class="au-vn-cv"></canvas>
+              <span class="au-vn-t" data-i="0">People</span><span class="au-vn-t" data-i="1">Design</span><span class="au-vn-t" data-i="2">Engineering</span><span class="au-vn-t" data-i="3">Business</span>
+              <span class="au-vn-core">Product</span>
+            </div>
+            <p class="au-vn-step" aria-hidden="true"><span class="au-vn-roll"></span><small>/ 07</small></p>
+          </div>
+          <noscript><p>Where I operate: people, design, engineering and business. Product is where they meet.</p></noscript>
+        </section>
 
         <section class="seo-faq" aria-labelledby="seo-faq-h">
           <h2 id="seo-faq-h">Quick answers</h2>
@@ -5679,7 +5692,7 @@ function renderFragments_UNUSED() {
 <script defer src="/materialize/work.js?v=20261221c"></script>
 <script defer src="/ascent/strip.js?v=20261221c"></script>
 <script defer src="/home/fit.js"></script>
-<script defer src="/about/approach.js?v=20261221c"></script><script defer src="/site/pixel.js?v=20261221c"></script><script defer src="/about/bloom.js?v=20261221c"></script><script defer src="/about/process.js?v=20261221c"></script>
+<script defer src="/about/approach.js?v=20261221c"></script><script defer src="/site/pixel.js?v=20261221c"></script><script defer src="/about/bloom.js?v=20261221c"></script><script defer src="/about/process.js?v=20261221c"></script><script defer src="/about/venn.js?v=20261221c"></script>
 <script defer src="/about/portrait.js?v=20261221c"></script><script src="/about/liquid.js?v=20261221c" defer></script><script src="/site/detail.js?v=20261221c" defer></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -5811,9 +5824,14 @@ function renderFragments_UNUSED() {
  window.navigateBack=window.showNav;
  function route(){
    routing=true;
-   const id=location.hash.slice(1)||'page-home';
+   const full=location.hash.slice(1)||'page-home', id=full.split('/')[0], sub=full.split('/')[1];
    if(allowed.includes(id)){ if(id==='page-home') window.showNav(); else window.navigateTo(id); }
    routing=false;
+   // a link straight to one company: #page-ascent/niti-ai, #page-ascent/procial, #page-ascent/fabrik
+   if(id==='page-ascent' && sub && typeof ASCENT_JOBS!=='undefined'){
+     const k=ASCENT_JOBS.findIndex(function(j){return j.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')===sub;});
+     if(k>=0) setTimeout(function(){ window.ascentSelect(null,k); },900);
+   }
  }
  window.addEventListener('popstate',route);
  window.addEventListener('hashchange',route);

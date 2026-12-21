@@ -322,7 +322,7 @@
   // clip-path / visibility transition), show it anyway shortly after
   function failSafe(outer, cls, wrapSel) {
     var wrap = outer.querySelector(wrapSel), timers = [];
-    var FORCE = ['visibility', 'clip-path', 'pointer-events', 'position', 'inset', 'z-index', 'opacity', 'transform', 'transition'];
+    var FORCE = ['visibility', 'clip-path', 'pointer-events', 'position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'z-index', 'opacity', 'transform', 'transition'];
     function clear() { FORCE.forEach(function (k) { wrap.style.removeProperty(k); }); }
     function check() {
       if (!outer.classList.contains(cls)) return;
@@ -333,8 +333,9 @@
         !!(hit && wrap.contains(hit));
       if (shown) return;
       // not on screen: lift it over everything and show it without the reveal
-      var set = { visibility: 'visible', 'clip-path': 'none', 'pointer-events': 'auto', position: 'fixed', inset: '0', 'z-index': '2147483000',
-        opacity: '1', transform: 'none', transition: 'none' };
+      // an explicit size, so it fills the screen even if the box around it has collapsed
+      var set = { visibility: 'visible', 'clip-path': 'none', 'pointer-events': 'auto', position: 'fixed', top: '0', left: '0', right: 'auto', bottom: 'auto',
+        width: '100vw', height: '100dvh', 'z-index': '2147483000', opacity: '1', transform: 'none', transition: 'none' };
       Object.keys(set).forEach(function (k) { wrap.style.setProperty(k, set[k], 'important'); });
     }
     new MutationObserver(function () {

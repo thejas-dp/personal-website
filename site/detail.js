@@ -318,6 +318,27 @@
     el.addEventListener('scroll', function () { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } });
   }
   [].forEach.call(document.querySelectorAll('.spage, .spage .asp-layout, #page-ascent .xp-pin, #ascentOuter, #matOuter, #ascentOuter .ad-wrap, #matOuter .md-wrap'), pinFrame);
+  // fail-safe: if a browser marks a panel open but its reveal never runs (the
+  // clip-path / visibility transition), show it anyway shortly after
+  function failSafe(outer, cls, wrapSel) {
+    var wrap = outer.querySelector(wrapSel), t = 0;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      if (!outer.classList.contains(cls)) { wrap.style.removeProperty('visibility'); wrap.style.removeProperty('clip-path'); wrap.style.removeProperty('pointer-events'); return; }
+      t = setTimeout(function () {
+        if (!outer.classList.contains(cls)) return;
+        var cs = getComputedStyle(wrap), r = wrap.getBoundingClientRect();
+        var hidden = cs.visibility !== 'visible' || (cs.clipPath && cs.clipPath !== 'none' && !/^inset\(0(px)?\)$/.test(cs.clipPath.replace(/ 0(px)?/g, ''))) || r.height < 40 || +cs.opacity < 0.5;
+        if (hidden) {
+          wrap.style.setProperty('visibility', 'visible', 'important');
+          wrap.style.setProperty('clip-path', 'none', 'important');
+          wrap.style.setProperty('pointer-events', 'auto', 'important');
+        }
+      }, 1100);
+    }).observe(outer, { attributes: true, attributeFilter: ['class'] });
+  }
+  failSafe(asc, 'ascent-open', '.ad-wrap');
+  failSafe(mat, 'mat-open', '.md-wrap');
   // closing the panel also closes the index
   new MutationObserver(function () { if (!mat.classList.contains('mat-open')) showIndex(false); })
     .observe(mat, { attributes: true, attributeFilter: ['class'] });

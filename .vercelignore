@@ -31,3 +31,6 @@
 /images/sales incentive image .png
 /images/ship value .png
 /images/waiting feels expensive.png
+
+# Only for testing on your own computer with npx serve (never reuse old files)
+/serve.json

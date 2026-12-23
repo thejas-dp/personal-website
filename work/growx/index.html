@@ -4,37 +4,36 @@
 <div class="md-divider"></div>
 
 <div class="md-section">
-  <h2>The Problem</h2>
-  <p class="md-body">Growth teams spend <span class="md-num">2–4 weeks</span> on experiments that should take <span class="md-num">2 days</span>. Not because execution is hard — because of the translation chain between intent and production. A PM has an idea. It goes into a PRD. The PRD goes to design. Design goes to engineering. Engineering scopes it, puts it in a sprint, builds it, hands it to QA, then ships it. Every link in that chain is a meeting, a dependency, a context-switch, or a sprint cycle that doesn't start for another ten days. By the time the experiment is live, the hypothesis is stale, the team has moved on, and the learning cost is buried under three other priorities. The average growth team runs fewer than <span class="md-num">1 experiment per PM per week</span>. That's not a talent problem. That's a systems problem. GrowX was built to delete the chain entirely.</p>
+  <h2>The idea that waited</h2>
+  <p class="md-body">Every growth team has the same graveyard. It is full of good ideas that never got tested.</p>
+  <p class="md-body">It usually starts on a Monday. A PM notices that new users stall on step three of onboarding and has a hunch about why. The fix is small, a checklist or a nudge. But the hunch has to travel. It becomes a PRD. The PRD goes to design. Design goes to engineering. Engineering scopes it, waits for a sprint, builds it, hands it to QA, and ships it. Every step is a meeting, a dependency or a sprint that doesn't start for another ten days.</p>
+  <p class="md-body">By the time the experiment is live, <span class="md-num">2–4 weeks</span> have passed for something that should take <span class="md-num">2 days</span>. The PM has moved on. The hypothesis is stale. The average growth team runs fewer than <span class="md-num">1 experiment per PM per week</span>.</p>
+  <p class="md-body">That is not a talent problem. It is a systems problem. The people with the ideas were not allowed to test them. So we asked a simple question: what if the person with the hypothesis could be the person who ships it?</p>
 </div>
 
 <div class="md-section">
-  <h2>The Solution — Frontend Module</h2>
-  <p class="md-body">The frontend module gives product and growth teams a no-code canvas for building in-app UI experiments without touching a single line of code. Teams can import directly from Figma, start from a library of pre-built experiment templates (onboarding checklists, feature nudges, modal flows, tooltip sequences, banners), or describe what they want in plain language and let the AI layer generate the component. The canvas supports drag-and-drop composition, live variant preview, device responsiveness checks, and inline copy editing. Every component is instrumented automatically — no manual tagging, no analytics events to define, no developer handoff required. The module was designed so that the person with the hypothesis — the PM, the growth lead, the designer — could be the same person who ships it.</p>
-</div>
-
-<div class="md-section">
-  <h2>The Solution — Backend Module</h2>
-  <p class="md-body">The backend module is a visual logic builder for the API and data layer that powers experiments — without writing code. Teams can import existing API definitions from Postman collections or OpenAPI specs, or build new logic using a node-based graph editor where conditions, transformations, triggers, and data sources are connected visually. For teams who prefer natural language, the prompt-to-logic feature converts a plain English description of the desired behavior — "show this variant only to users who signed up in the last 7 days and haven't completed onboarding step 3" — into a runnable logic graph. The backend module handles auth, rate limiting, error states, and retry logic automatically, so teams aren't building infrastructure — they're expressing intent. Every logic graph is version-controlled and diff-viewable, so rollbacks take seconds.</p>
-</div>
-
-<div class="md-section">
-  <h2>The Solution — Frontend Connected to Backend</h2>
-  <p class="md-body">The real unlock is the connection layer. GrowX binds the frontend UI module and the backend logic module into a single deployable experiment unit. A PM can define targeting rules (user segment, geography, device, plan tier, behavioral trigger), attach a UI variant, wire it to backend logic, set traffic splits, configure success metrics, and deploy — all without leaving the platform and without involving engineering. Every experiment ships with an auto-generated kill switch: one click to halt, roll back, or redirect 100% of traffic to the control. The instrumentation layer captures exposure, interaction, conversion, and downstream retention signals automatically and pipes them into the team's existing analytics stack via native integrations with Mixpanel, Amplitude, Segment, and custom webhooks.</p>
+  <h2>What we built</h2>
+  <p class="md-body">GrowX deletes the chain between an idea and a live experiment. It has three parts, and each one removes a handoff.</p>
+  <p class="md-body"><strong>The front end: a canvas, not a ticket.</strong> Teams build in-app experiments without writing code. They import from Figma, start from templates (onboarding checklists, feature nudges, modals, tooltip sequences, banners), or describe what they want in plain language and let the AI generate it. They drag, preview variants live, check every device and edit copy inline. Every component is instrumented automatically. There are no analytics events to define and no developer to wait for.</p>
+  <p class="md-body"><strong>The back end: logic you can see.</strong> Experiments need data and rules behind them. Teams import API definitions from Postman or OpenAPI, or connect conditions, triggers and data sources in a visual graph. Or they just say it: "show this variant only to users who signed up in the last 7 days and haven't finished onboarding step 3." GrowX turns that sentence into a working logic graph. It handles auth, rate limits, errors and retries, and every graph is version-controlled, so a rollback takes seconds.</p>
+  <p class="md-body"><strong>The connection: one unit you can ship.</strong> This is the real unlock. GrowX binds the UI and the logic into a single experiment. A PM sets the targeting (segment, geography, device, plan, behaviour), attaches a variant, wires the logic, sets the traffic split, picks the success metric and deploys, all in one place. Every experiment ships with a kill switch: one click halts it or sends all traffic back to control. Results flow into the tools teams already use, through native integrations with Mixpanel, Amplitude, Segment and custom webhooks.</p>
 </div>
 
 <div class="md-callout">Before: PRD → Design → Engineering → QA → ship in <span class="md-num">18 days</span> average.<br>After: describe intent → GrowX builds it → live experiment in <span class="md-num">6 hours</span>.</div>
 
-<div class="md-section" style="margin-top:1.8rem">
-  <h2>Workflow</h2>
-  <p class="md-body">The GrowX workflow was designed to compress the entire idea-to-insight loop into a single session. A growth PM describes the experiment in plain language — what they want to test, who they want to target, what they consider a win. GrowX uses that description to scaffold a UI variant, generate the targeting logic, suggest success metrics, and estimate sample size given current traffic volumes. The PM refines on the canvas, connects or imports their API logic, sets the traffic split, and hits deploy. The platform handles SDK injection, experiment registration, targeting enforcement, analytics instrumentation, and monitoring setup automatically. Once live, results surface in a dedicated experiment dashboard with statistical significance indicators, segment breakdowns, and auto-alerts when the experiment reaches significance or crosses a guardrail metric. The old workflow: <span class="md-num">18 days</span>, <span class="md-num">4–6 people</span>, <span class="md-num">34+ engineering hours</span> per experiment. The GrowX workflow: <span class="md-num">6 hours</span>, <span class="md-num">1 person</span>, under <span class="md-num">3 engineering hours</span> total — and only when a custom integration is needed.</p>
+<div class="md-section">
+  <h2>One sitting, idea to live</h2>
+  <p class="md-body">We designed the whole loop to fit into one working session.</p>
+  <p class="md-body">The PM describes the experiment: what to test, for whom, and what counts as a win. GrowX drafts the variant, writes the targeting logic, suggests success metrics and estimates the sample size from current traffic. The PM refines it on the canvas, connects the API logic, sets the split and presses deploy. SDK injection, experiment registration, targeting, instrumentation and monitoring all happen behind the scenes.</p>
+  <p class="md-body">Once live, results appear in a dashboard with significance indicators and segment breakdowns, and an alert fires when the experiment reaches significance or crosses a guardrail.</p>
+  <p class="md-body">The old way took <span class="md-num">18 days</span>, <span class="md-num">4–6 people</span> and <span class="md-num">34+ engineering hours</span> per experiment. The new way takes <span class="md-num">6 hours</span>, <span class="md-num">1 person</span> and under <span class="md-num">3 engineering hours</span>, and only when a custom integration is needed.</p>
 </div>
 
 <div class="md-divider"></div>
 
-<div class="md-section-label" style="margin-bottom:0.8rem">Success Metrics</div>
-<p class="md-body" style="margin-bottom:1.4rem">The platform was measured across two categories: operational efficiency (did it actually eliminate the engineering bottleneck?) and product impact (did faster experimentation produce better outcomes?). On efficiency, the results validated the core thesis — the time-to-launch compression was not marginal. On product impact, higher experiment velocity directly translated to better product decisions and measurable business outcomes, confirming that the volume of experiments run is a leading indicator of product improvement rate.</p>
-<div class="md-metrics" style="margin-bottom:1.8rem">
+<h2>What changed</h2>
+<p class="md-body">We judged GrowX on two questions. Did it actually remove the engineering bottleneck? And did running more experiments lead to better products? The answer to the first was not marginal. The answer to the second was that experiment volume turned out to be a leading indicator of how fast a product improves.</p>
+<div class="md-metrics">
   <div class="md-metric">
     <div class="md-metric-num">87%</div>
     <div class="md-metric-label">Time-to-launch reduction</div>
@@ -57,14 +56,12 @@
   </div>
 </div>
 
-<div class="md-divider"></div>
-
 <div class="md-section">
-  <h2>Impact</h2>
-  <p class="md-body">The downstream impact of running more experiments was not linear — it was compounding. Each experiment produced a signal. Signals shaped the next hypothesis. Teams that adopted GrowX went from running <span class="md-num">3–4 experiments per quarter</span> to running <span class="md-num">15–20</span>, which meant they were generating and validating product knowledge at <span class="md-num">4–5×</span> the rate of teams relying on the traditional engineering-dependent workflow. This showed up directly in activation, conversion, retention, and feature adoption numbers. The best-performing experiment — a progressive onboarding checklist variant — produced a <span class="md-num">38%</span> activation lift and a <span class="md-num">19%</span> improvement in week-one retention. Engineering cost recovery on that experiment alone happened in under <span class="md-num">6 weeks</span>. Across the portfolio, the platform paid back its build cost in engineering hours within the first quarter of rollout.</p>
+  <h2>Why it compounds</h2>
+  <p class="md-body">More experiments did not just add up. They compounded. Each result shaped the next hypothesis. Teams on GrowX went from <span class="md-num">3–4 experiments per quarter</span> to <span class="md-num">15–20</span>, so they were learning <span class="md-num">4–5×</span> faster than teams on the old engineering-dependent workflow.</p>
+  <p class="md-body">That learning showed up in activation, conversion, retention and feature adoption. The best single experiment, a progressive onboarding checklist, lifted activation by <span class="md-num">38%</span> and week-one retention by <span class="md-num">19%</span>. It paid back its engineering cost in under <span class="md-num">6 weeks</span>. Across the portfolio, the platform paid back its build cost in engineering hours within the first quarter.</p>
 </div>
-
-<div class="md-metrics" style="margin-bottom:1.8rem">
+<div class="md-metrics">
   <div class="md-metric">
     <div class="md-metric-num md-metric-num--hi">23%</div>
     <div class="md-metric-label">Avg activation lift</div>
@@ -92,16 +89,21 @@
 <div class="md-divider"></div>
 
 <div class="md-section">
-  <h2>Risks and Mitigation</h2>
-  <p class="md-body"><strong style="color:rgba(255,255,255,0.7)">Experiment quality degradation.</strong> The core risk of radically increasing experiment volume is that low-quality hypotheses flood the roadmap and dilute signal. Mitigated by building a mandatory hypothesis framing step into the GrowX workflow — every experiment requires a defined metric, a directional prediction, and a minimum detectable effect before deployment is enabled. Bad ideas get filtered structurally, not by committee.</p>
-  <p class="md-body" style="margin-top:1rem"><strong style="color:rgba(255,255,255,0.7)">Engineering trust and adoption resistance.</strong> Engineering teams were initially skeptical of a platform that was explicitly designed to remove their involvement. Mitigated by positioning GrowX as a tool that eliminates low-value experiment work (simple UI variants, basic targeting) so engineering capacity can focus on high-complexity, high-leverage infrastructure work. Adoption was anchored to eng team buy-in from day one, including a shared review process for the backend module architecture.</p>
-  <p class="md-body" style="margin-top:1rem"><strong style="color:rgba(255,255,255,0.7)">Instrumentation accuracy.</strong> Auto-generated analytics instrumentation carries the risk of silent errors — miscounted exposures, duplicated events, or missed conversions — that corrupt experiment results without anyone noticing. Mitigated by building a live validation layer that runs schema checks on every event before an experiment can go live, plus a post-launch audit dashboard that flags statistical anomalies in exposure curves within the first <span class="md-num">24 hours</span> of a live experiment.</p>
-  <p class="md-body" style="margin-top:1rem"><strong style="color:rgba(255,255,255,0.7)">Platform dependency lock-in.</strong> As teams build more experiments on GrowX, their experiment history and institutional knowledge becomes locked in a proprietary system. Mitigated by designing the data layer around an open schema with full CSV and JSON export at the experiment, variant, and metric level — and by ensuring analytics integrations write to the team's own warehouse, not a GrowX-controlled destination.</p>
+  <h2>What could go wrong</h2>
+  <p class="md-body">Making experiments easy creates new ways to fail. We designed for four of them from the start.</p>
+  <p class="md-body"><strong>Lots of bad experiments.</strong> If testing is free, weak ideas flood in and drown the signal. So GrowX won't deploy anything until it has a metric, a directional prediction and a minimum detectable effect. Bad ideas get filtered by the structure, not by a committee.</p>
+  <p class="md-body"><strong>Engineers who feel replaced.</strong> A tool built to remove engineering from experiments made engineers nervous. We positioned it as taking away the low-value work, simple variants and basic targeting, so engineers could focus on hard infrastructure. They reviewed the back-end architecture with us from day one.</p>
+  <p class="md-body"><strong>Numbers that quietly lie.</strong> Automatic tracking can miscount exposures or miss conversions without anyone noticing. Every event is schema-checked before an experiment goes live, and an audit dashboard flags odd exposure curves within the first <span class="md-num">24 hours</span>.</p>
+  <p class="md-body"><strong>Getting locked in.</strong> As experiment history grows, it shouldn't become hostage to one tool. The data uses an open schema, everything exports to CSV and JSON, and analytics write to the team's own warehouse, not ours.</p>
 </div>
 
 <div class="md-divider"></div>
 
 <div class="md-section">
-  <h2>The Insight</h2>
-  <p class="md-body">The core insight behind GrowX is about compounding, not speed. A team shipping <span class="md-num">20 experiments</span> a month and winning <span class="md-num">30%</span> of them doesn't just beat a team shipping <span class="md-num">4</span> and winning <span class="md-num">60%</span> on raw win count — they beat them on learning rate. Six wins versus two wins per month. Over a year that's <span class="md-num">72</span> validated product improvements against <span class="md-num">24</span>. The former team compounds knowledge. The gap widens. GrowX is a throughput machine built on a quality guardrail. It doesn't replace judgment — it removes the latency between judgment and validation. Speed without credibility is noise. GrowX produces both.</p>
-</div></main><footer><a href="mailto:poonthotathilthejas@gmail.com">Contact Thejas dp</a></footer></body></html>
+  <h2>What I learned</h2>
+  <p class="md-body">I used to think the goal was speed. It isn't. It's learning rate.</p>
+  <p class="md-body">A team that ships <span class="md-num">20 experiments</span> a month and wins <span class="md-num">30%</span> of them beats a team that ships <span class="md-num">4</span> and wins <span class="md-num">60%</span>. That's six wins a month against two. Over a year, <span class="md-num">72</span> validated improvements against <span class="md-num">24</span>. The gap keeps widening.</p>
+  <p class="md-body">GrowX doesn't replace judgment. It removes the wait between having a judgment and finding out whether it was right. Speed without rigour is noise, which is why every fast experiment had to pass a quality gate first. The best products aren't built by the teams with the best ideas. They're built by the teams that find out fastest which of their ideas are good.</p>
+</div>
+
+</main><footer><a href="mailto:poonthotathilthejas@gmail.com">Contact Thejas dp</a></footer></body></html>

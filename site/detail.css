@@ -199,9 +199,17 @@
 :is(#matOuter,#ascentOuter) .dx-ch-b > * { min-width:0; margin-top:0 !important; margin-bottom:clamp(1.8rem,5vh,3rem) !important; }
 /* paragraphs on two of the three columns, stepping left, right, left */
 .dx-ch-b > .dx-l { grid-column:1 / 3; }
-.dx-ch-b > .dx-r { grid-column:2 / 4; }
+.dx-ch-b > .dx-r { grid-column:1 / 3; }
 .dx-ch-b > .dx-w { grid-column:1 / -1; }
-:is(#matOuter,#ascentOuter) .dx-ch-b > :is(.md-body,p) { max-width:none !important; text-align:justify; hyphens:auto; text-wrap:pretty; }
+:is(#matOuter,#ascentOuter) .dx-ch-b > :is(.md-body,p) { max-width:none !important; text-align:left; hyphens:manual; text-wrap:pretty; }
+/* one reading column: short paragraphs sit close together; blocks (numbers, callouts, lists) keep their air */
+:is(#matOuter,#ascentOuter) .dx-ch-b > :is(.md-body,p).dx-l, :is(#matOuter,#ascentOuter) .dx-ch-b > :is(.md-body,p).dx-r { margin-bottom:1.15em !important; font-size:clamp(1rem,1.05vw,1.12rem) !important; line-height:1.62 !important; }
+:is(#matOuter,#ascentOuter) .dx-ch-b > .dx-w { margin-top:clamp(.8rem,2vh,1.4rem) !important; }
+/* key results under the lead */
+.dx-key { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(1.2rem,2.4vw,2.4rem); margin:0 0 clamp(4rem,12vh,7rem); padding:0; }
+.dx-key div { display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:.7rem; }
+.dx-key dd { margin:0; font:900 clamp(1.8rem,3vw,3.2rem)/.9 'Archivo Wide','Antonio',sans-serif; font-stretch:112.5%; letter-spacing:-.05em; white-space:nowrap; }
+.dx-key dt { font:600 .78rem/1.3 'Barlow Condensed',sans-serif; letter-spacing:.14em; text-transform:uppercase; }
 :is(#matOuter,#ascentOuter) .dx-ch:first-child .dx-ch-b > .md-body:first-of-type { font:500 clamp(1.1rem,1.4vw,1.4rem)/1.45 'Inter',sans-serif !important; letter-spacing:-.01em; text-align:left; }
 .dx-chs--one .dx-ch-h { display:none; }
 .dx-main > .dx-next { margin-top:0; }
@@ -213,7 +221,7 @@
 #page-signal #matOuter .dx-ch-b .md-callout, #page-signal #matOuter .dx-ch-b .md-callout * { color:#E01616 !important; }
 #page-signal #matOuter .dx-ch-b .md-callout .md-num { background:none; padding:0; }
 /* numbers in a grid of their own */
-.dx-ch-b .md-metrics, .dx-ch-b .md-stats { grid-template-columns:repeat(3,minmax(0,1fr)) !important; row-gap:clamp(2rem,6vh,3.4rem) !important; margin-top:clamp(1.6rem,4vh,2.4rem) !important; }
+.dx-ch-b .md-metrics, .dx-ch-b .md-stats { grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr)) !important; row-gap:clamp(2rem,6vh,3.4rem) !important; margin-top:clamp(1.6rem,4vh,2.4rem) !important; }
 /* pictures: two up, wide */
 .dx-ch-b .md-figs { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,2vw,2rem) !important; margin:clamp(2rem,6vh,3.4rem) 0 !important; }
 .dx-ch-b .md-fig { grid-column:span 2; }
@@ -235,6 +243,8 @@
 #ascentOuter .dx-ch-b .ad-did-text { max-width:30em !important; }
 
 @media (max-width:900px) {
+  .dx-key { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:1.8rem; margin-bottom:3.4rem; }
+  .dx-key dd { font-size:clamp(1.8rem,9vw,2.6rem); white-space:normal; }
   .dx-grid { display:block; }
   .dx-rail { position:static; height:auto; gap:1.6rem; margin-bottom:2.4rem; }
   .dx-rail .dx-toc { display:none; }

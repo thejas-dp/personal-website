@@ -111,9 +111,18 @@
     var toc = chs.length > 1 ? '<nav class="dx-toc" aria-label="Chapters"><p class="dx-toc-k">Contents</p><ol>' + chs.map(function (x, i) {
       return '<li><button type="button" data-ch="' + i + '"><span>' + pad(i + 1) + '</span>' + esc(x.t) + '</button></li>';
     }).join('') + '</ol></nav>' : '';
+    // results first: a case study opens with its headline numbers, before the story
+    var keys = [];
+    if (M.kind === 'project') {
+      if (item.stats && item.stats.length) keys = item.stats.map(function (x) { return [x.value, String(x.label).replace(/\n/g, ' ')]; });
+      else { var mb = c.querySelector('.md-metrics'); if (mb) keys = [].slice.call(mb.querySelectorAll('.md-metric')).map(function (m) {
+        var n = m.querySelector('.md-metric-num'), l = m.querySelector('.md-metric-label'); return [n ? n.textContent : '', l ? l.textContent : '']; }); }
+    }
+    var keyHtml = keys.length ? '<dl class="dx-key">' + keys.slice(0, 4).map(function (x) {
+      return '<div><dt>' + esc(x[1]) + '</dt><dd>' + esc(x[0]) + '</dd></div>'; }).join('') + '</dl>' : '';
     var g = grid('<p class="dx-hero-k">' + K.one + ' ' + pad(M.idx + 1) + ' / ' + pad(K.data().length) + '</p>' + toc,
       '<div class="dx-hero-t"></div>' + facts,
-      lead ? '<p class="dx-lead">' + esc(lead) + '</p>' : '');
+      (lead ? '<p class="dx-lead">' + esc(lead) + '</p>' : '') + keyHtml);
     if (head) g.querySelector('.dx-hero-t').appendChild(head);
     if (kick) { kick.classList.add('dx-kick-in'); g.querySelector('.dx-kick').appendChild(kick); }
     var body = document.createElement('div');

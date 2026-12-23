@@ -4,55 +4,36 @@
 <div class="md-divider"></div>
 
 <div class="md-section">
-  <h2>The Problem</h2>
-  <p class="md-body">NBFCs process hundreds to thousands of loan applications every day across distributed teams — internal sales and ops, credit and compliance, and third-party field operators. The coordination between these actors is what determines how fast and how accurately loans get processed. And in most operations, that coordination is entirely manual.</p>
-  <p class="md-body" style="margin-top:1rem">Data lives across phone calls, WhatsApp threads, spreadsheets, and physical paper trails. Handoffs between teams happen informally, which means ownership of any given application is implied rather than explicit — nobody is clearly responsible, so nobody is clearly accountable. Documents go missing, get duplicated, or arrive in the wrong format. Approvals depend on someone chasing someone else. Checkers send applications back to makers repeatedly because submissions are incomplete, and each loop adds days to the turnaround time.</p>
-  <p class="md-body" style="margin-top:1rem">The outcome at scale is predictable. Decisions are slow. Error rates are high. And nobody has a reliable, real-time view of where any application actually stands. The operation runs on individual effort and institutional memory rather than on a system — which means it doesn't scale, and it doesn't improve.</p>
-  <p class="md-body" style="margin-top:1rem">This wasn't a people problem. The teams were working hard. It was a coordination problem. There was no layer between the actors enforcing structure, making ownership explicit, or creating an auditable record of what happened and why.</p>
+  <h2>Where is my loan?</h2>
+  <p class="md-body">Follow a single loan application through an NBFC and you'll find it changes hands many times. Sales and ops start it. Credit and compliance check it. Third-party field operators collect documents and verify details. Hundreds to thousands of these move every day.</p>
+  <p class="md-body">Now ask a simple question: where is this application right now, and who has it?</p>
+  <p class="md-body">In most operations, nobody can say for sure. The information lives in phone calls, WhatsApp threads, spreadsheets and paper. Handoffs are informal, so ownership is implied, never explicit. When nobody is clearly responsible, nobody is clearly accountable. Documents go missing, get duplicated or arrive in the wrong format. Approvals wait for someone to chase someone else. Checkers send applications back to makers again and again because something is missing, and every loop adds days.</p>
+  <p class="md-body">The teams were working hard. That was the surprising part. This wasn't a people problem. It was a coordination problem. There was nothing between all these people enforcing order, making ownership clear, or keeping a record of what happened and why. The operation ran on effort and memory. It couldn't scale, and it couldn't get better.</p>
 </div>
 
 <div class="md-section">
-  <h2>The Solution</h2>
-  <p class="md-body">TRUST is a workflow orchestration and enforcement layer built for loan operations. It sits between the teams and tools already in place, enforcing structured progression, making ownership explicit at every stage, and turning a messy multi-actor human process into a governed, auditable system. It is not a loan origination system. It is not a CRM. It is the coordination layer that makes the existing operation actually work under load.</p>
-  <p class="md-body" style="margin-top:1rem">The platform is built around four core mechanics.</p>
-</div>
-
-<div class="md-section">
-  <h2>Role-Based Architecture</h2>
-  <p class="md-body">Every action in TRUST is mapped to a role — NBFC makers who initiate and input, ATSL makers who execute field and document tasks, checkers at both NBFC and ATSL levels who validate and gate progression, and admins who configure roles, access, and governance rules. Ownership is never implied. At every point in the process, one actor holds the application and knows what they need to do next. This eliminates the single biggest coordination failure in manual ops: the application that exists in a grey zone where everyone assumes someone else is handling it.</p>
-</div>
-
-<div class="md-section">
-  <h2>State Machine — Structured Lifecycle</h2>
-  <p class="md-body">Every loan moves through a non-skippable state machine: data capture, document upload, field execution, multi-level validation, and final approval or rejection. States cannot be skipped or reordered. This means silent failures — applications that stall without anyone noticing — are structurally impossible. Every bottleneck is visible and measurable. The process becomes debuggable in a way that a WhatsApp-based operation never could be.</p>
-</div>
-
-<div class="md-section">
-  <h2>Deviation Engine</h2>
-  <p class="md-body">Real loan operations are not clean. Documents go missing. Exceptions arise. Non-standard cases need extraordinary approval. TRUST handles this through a first-class deviation engine rather than forcing teams to work around the system. Deviations are explicitly triggered, tracked as their own objects with full audit trails, and resolved through controlled overrides. This was the design decision that separated a rigid workflow tool from a system that actually survives production reality.</p>
-</div>
-
-<div class="md-section">
-  <h2>Document Lifecycle Management</h2>
-  <p class="md-body">Documents are centrally stored, linked to application state, and permissioned by role. No more lost files, duplicated submissions, or compliance exposure from documents sitting in someone's email inbox. Every document is where it's supposed to be, accessible to the people who need it, and off-limits to those who don't.</p>
-  <p class="md-body" style="margin-top:1rem">I owned the full product surface — problem framing, system design, roles and permissions architecture, state machine design, deviation handling, verification logic, PRDs, user stories, acceptance criteria, sprint planning, IA and task flows, interaction design for all three actor types, design system, dev handoff, onboarding flows, and operational rollout planning.</p>
+  <h2>A system that coordinates</h2>
+  <p class="md-body">TRUST is the layer that makes the existing operation work under load. It isn't a loan origination system or a CRM. It sits between the teams and tools already in place, keeps every application moving in order, names exactly who owns it at each stage, and records everything. It rests on four ideas.</p>
+  <p class="md-body"><strong>Every action belongs to a role.</strong> NBFC makers start applications and enter data. ATSL makers do field and document work. Checkers at both NBFC and ATSL validate and decide what moves forward. Admins configure roles, access and rules. At every moment, exactly one person holds the application and knows what to do next. That removes the most common failure in manual ops: the application in a grey zone where everyone assumes someone else has it.</p>
+  <p class="md-body"><strong>Every loan follows the same path.</strong> Data capture, document upload, field work, multi-level checks, then approval or rejection. No skipping and no reordering. So an application can't quietly stall without anyone noticing. Every bottleneck becomes visible and measurable, and the process becomes something you can debug, which a WhatsApp group never is.</p>
+  <p class="md-body"><strong>Exceptions are first-class.</strong> Real loan operations are messy. Documents go missing. Unusual cases need special approval. Instead of forcing teams to work around the system, TRUST gives exceptions a proper home: a deviation is raised explicitly, tracked as its own record with a full history, and resolved through a controlled override. This is what separates a rigid workflow tool from a system that survives real life.</p>
+  <p class="md-body"><strong>Documents live with the application.</strong> Every document is stored centrally, linked to where the application is, and visible only to the roles that need it. No more lost files, duplicate uploads or compliance risk from attachments sitting in someone's inbox.</p>
+  <p class="md-body">I owned the whole product: problem framing, system design, the roles and permissions model, the state machine, deviation handling, verification logic, PRDs, user stories, acceptance criteria, sprint planning, information architecture and task flows, interaction design for all three types of user, the design system, dev handoff, onboarding and the operational rollout plan.</p>
 </div>
 
 <div class="md-callout">Before TRUST: people coordinated the system.<br>After TRUST: the system coordinates people.</div>
 
-<div class="md-section" style="margin-top:1.8rem">
-  <h2>Workflow</h2>
-  <p class="md-body">A maker opens a new application and is guided through structured data capture with explicit document requirements at each step. Nothing is left to interpretation. The system tells the maker exactly what is needed before the application can progress. Once submitted, ATSL operators receive a clear task with defined scope — what they need to collect, scan, or execute in the field — and the application cannot move forward until those tasks are marked complete.</p>
-  <p class="md-body" style="margin-top:1rem">The application then moves to the checker layer. Checkers work from a standardised validation view that surfaces exactly what they need to review and why. If the submission is complete and correct, they approve and the application progresses. If something is wrong, they send it back with an explicit reason attached — not a phone call, not a message, a structured send-back that creates a record and routes the application back to the right actor with full context.</p>
-  <p class="md-body" style="margin-top:1rem">Deviations are handled as first-class events throughout. When a document is missing, when a case is non-standard, when an exception needs escalation, the system routes it through a controlled override process rather than letting it fall into a WhatsApp thread.</p>
-  <p class="md-body" style="margin-top:1rem">At every point, admins and supervisors have real-time visibility into where every application sits, who owns it, how long it has been in its current state, and whether it is at risk of breaching its SLA. The operation is no longer dependent on someone having the right spreadsheet open.</p>
+<div class="md-section">
+  <h2>One application's journey</h2>
+  <p class="md-body">A maker opens a new application. TRUST guides them through it and tells them exactly which documents each step needs before the application can move. Nothing is left to interpretation.</p>
+  <p class="md-body">Once it's submitted, an ATSL operator gets a clear task: what to collect, scan or verify in the field. The application can't move on until that's done.</p>
+  <p class="md-body">Then it reaches a checker, who sees one standard view of exactly what to review and why. If everything is right, they approve and it moves on. If something is wrong, they send it back with a written reason. Not a phone call or a message, but a structured send-back that creates a record and returns the application to the right person with full context.</p>
+  <p class="md-body">When a document is missing or a case is unusual, it goes through a controlled override instead of disappearing into a WhatsApp thread. And at every moment, supervisors can see where each application is, who owns it, how long it has been there and whether it's about to miss its SLA. Nobody needs the right spreadsheet open anymore.</p>
 </div>
 
-<div class="md-divider"></div>
-
-<div class="md-section-label" style="margin-bottom:0.8rem">Success Metrics</div>
-<p class="md-body" style="margin-bottom:1.4rem">The north star metric is time-to-decision with quality — speed and correctness together. A fast decision based on incomplete information is not a good outcome. TRUST is designed to improve both simultaneously by eliminating the rework loops that slow things down and the document failures that create downstream risk.</p>
-<div class="md-metrics" style="margin-bottom:1.8rem">
+<h2>What changed</h2>
+<p class="md-body">We measured time to decision, with quality. Speed alone isn't the goal: a fast decision on incomplete information is a bad decision. TRUST improves both at once by removing the rework loops that slow things down and the document failures that create risk later.</p>
+<div class="md-metrics">
   <div class="md-metric">
     <div class="md-metric-num">41%</div>
     <div class="md-metric-label">TAT reduction</div>
@@ -74,8 +55,7 @@
     <div class="md-metric-sub">Same headcount, 2× volume</div>
   </div>
 </div>
-
-<div class="md-metrics" style="margin-bottom:1.8rem">
+<div class="md-metrics">
   <div class="md-metric">
     <div class="md-metric-num md-metric-num--hi">100%</div>
     <div class="md-metric-label">Real-time state visibility</div>
@@ -98,34 +78,29 @@
   </div>
 </div>
 
-<div class="md-divider"></div>
-
 <div class="md-section">
-  <h2>Impact</h2>
-  <p class="md-body">The impact of TRUST compounds across three dimensions: operational speed, error reduction, and governance quality.</p>
-  <p class="md-body" style="margin-top:1rem">On speed, the <span class="md-num">41%</span> reduction in TAT directly translates to faster disbursements and a better borrower experience. At a volume of <span class="md-num">500 applications a month</span>, reducing the median processing time by <span class="md-num">4.5 days</span> means the operation is consistently running <span class="md-num">2,250 fewer application-days in process</span> at any given time. That is capital deployed faster and risk resolved sooner.</p>
-  <p class="md-body" style="margin-top:1rem">On quality, the drop in rework loops from <span class="md-num">2.7 to 1.3 cycles per application</span> means checkers are spending their time on genuine validation rather than repeatedly correcting the same submission errors. The <span class="md-num">missing document rate reduction from 38% to 9%</span> at the checker stage alone eliminates one of the most expensive recurring failure modes in manual loan ops.</p>
-  <p class="md-body" style="margin-top:1rem">On throughput, the <span class="md-num">1.8×</span> improvement in applications processed per ops user means the operation can scale volume without a proportional increase in headcount. For a team of <span class="md-num">20 ops users</span>, this is the effective capacity of <span class="md-num">36 users</span> on the previous system.</p>
-  <p class="md-body" style="margin-top:1rem">On governance, having <span class="md-num">100% application traceability</span> with a full audit trail for every state transition, decision, and deviation means the operation can pass a compliance audit, identify systemic failure patterns, and improve over time. Before TRUST, none of that was possible because the data didn't exist in a structured form.</p>
+  <h2>Why it matters</h2>
+  <p class="md-body"><strong>Speed.</strong> A <span class="md-num">41%</span> cut in turnaround means faster disbursals and a better experience for borrowers. At <span class="md-num">500 applications a month</span>, taking <span class="md-num">4.5 days</span> off the median means <span class="md-num">2,250 fewer application-days in process</span> at any time. That's capital deployed sooner and risk resolved sooner.</p>
+  <p class="md-body"><strong>Quality.</strong> Send-backs fell from <span class="md-num">2.7 to 1.3 cycles per application</span>, so checkers spend their time actually checking instead of fixing the same mistakes. The <span class="md-num">missing document rate fell from 38% to 9%</span> at the checker stage, removing one of the most expensive recurring failures in manual loan ops.</p>
+  <p class="md-body"><strong>Capacity.</strong> Each ops user now handles <span class="md-num">1.8×</span> the applications, so volume can grow without hiring at the same pace. A team of <span class="md-num">20 ops users</span> now has the capacity of <span class="md-num">36</span>.</p>
+  <p class="md-body"><strong>Governance.</strong> With <span class="md-num">100% application traceability</span>, every transition, decision and exception is on record. The operation can pass an audit, see where it keeps failing and improve. Before TRUST, that data simply didn't exist.</p>
 </div>
 
 <div class="md-callout">Average ops team in the pilot recovered implementation cost within <span class="md-num">8 weeks</span> on headcount efficiency alone — before accounting for loan error reduction and compliance risk reduction from proper document management.</div>
 
-<div class="md-divider"></div>
-
 <div class="md-section">
-  <h2>Risks and Mitigation</h2>
-  <p class="md-body"><strong style="color:rgba(255,255,255,0.7)">Adoption friction.</strong> Structured systems change how people work, and ops teams under volume pressure have very little tolerance for tools that slow them down before they speed them up. The mitigation was role-specific UX designed around each actor's actual task — makers see a guided capture flow, checkers see a validation-focused interface, operators see a task list. Progressive disclosure keeps complexity out of the way until it's needed, and "what happens next" transparency was built into every screen so no actor is ever confused about their next action.</p>
-  <p class="md-body" style="margin-top:1rem"><strong style="color:rgba(255,255,255,0.7)">Flexibility versus control.</strong> A strict state machine can feel rigid, particularly for experienced ops staff who know when a rule should bend. The deviation engine was the direct answer to this: teams retain the ability to handle exceptions, but every exception is explicit, tracked, and approved through a controlled mechanism rather than handled informally outside the system.</p>
-  <p class="md-body" style="margin-top:1rem"><strong style="color:rgba(255,255,255,0.7)">Partial adoption.</strong> Teams using TRUST for some applications and falling back to manual coordination for others produces worse outcomes than either approach alone. The mitigation was designing the platform to make the manual fallback actively harder than using the system, combined with admin visibility into which applications are in the platform so supervisors can identify and address gaps.</p>
-  <p class="md-body" style="margin-top:1rem"><strong style="color:rgba(255,255,255,0.7)">Auditability trust.</strong> Whether ops and compliance teams would actually rely on TRUST's audit trail for regulatory and internal review required the audit log to be genuinely complete rather than a superficial record. Every state transition, every send-back, every deviation, every override is logged with actor, timestamp, and reason. The audit trail was designed to be court-admissible in intent, not just operationally useful.</p>
+  <h2>What could go wrong</h2>
+  <p class="md-body"><strong>People resist structure.</strong> Teams under pressure have no patience for tools that slow them down before they speed them up. So every role got a screen built around its own job: makers see guided capture, checkers see validation, operators see a task list. Complexity stays hidden until it's needed, and every screen says what happens next.</p>
+  <p class="md-body"><strong>Rules that can't bend.</strong> Experienced staff know when a rule should flex, and a strict state machine can feel rigid. The deviation engine is the answer: exceptions are still possible, but each one is explicit, tracked and approved.</p>
+  <p class="md-body"><strong>Half-adoption.</strong> Using TRUST for some applications and WhatsApp for others is worse than either. So we made the manual route harder than the system, and gave supervisors visibility into what wasn't in the platform yet.</p>
+  <p class="md-body"><strong>An audit trail nobody trusts.</strong> Compliance teams will only rely on a log that is genuinely complete. Every transition, send-back, deviation and override is logged with who, when and why. We designed it to hold up to scrutiny, not just to be operationally useful.</p>
 </div>
 
-<div class="md-divider"></div>
-
 <div class="md-section">
-  <h2>The Insight</h2>
-  <p class="md-body">The real product insight behind TRUST is deceptively simple: in a multi-actor operation, the system should be the coordinator — not the most organised person on the team.</p>
-  <p class="md-body" style="margin-top:1rem">Manual coordination is fragile. It depends on individuals knowing the process, following up consistently, and never dropping context across a handoff. When any of those things fail — and at scale they always do — the operation degrades. TRUST replaces individual coordination effort with structural enforcement. The workflow doesn't break when someone is busy, absent, or new. It behaves the same way every time because the rules are in the system, not in someone's head.</p>
-  <p class="md-body" style="margin-top:1rem">The deviation engine is where this philosophy is most visible. It would have been easier to build a rigid workflow and tell teams to conform to it. Instead TRUST was designed around the reality that exceptions are not edge cases in loan ops — they are a constant. Making deviations a first-class, auditable concept rather than something teams work around is what makes the platform trustworthy in production rather than just in a demo.</p>
-</div></main><footer><a href="mailto:poonthotathilthejas@gmail.com">Contact Thejas dp</a></footer></body></html>
+  <h2>What I learned</h2>
+  <p class="md-body">When many people share one process, the system should be the coordinator, not the most organised person on the team.</p>
+  <p class="md-body">Manual coordination is fragile. It depends on people knowing the process, following up every time and never losing context in a handoff. At scale, one of those always fails. TRUST puts the rules in the system instead of in someone's head, so the work behaves the same whether someone is busy, away or new.</p>
+  <p class="md-body">The deviation engine is where this shows most. It would have been easier to build a rigid workflow and tell people to comply. But in loan ops, exceptions aren't edge cases. They happen all the time. Giving them a proper, auditable place is what made TRUST trustworthy in production, not just in a demo.</p>
+</div>
+
+</main><footer><a href="mailto:poonthotathilthejas@gmail.com">Contact Thejas dp</a></footer></body></html>
